@@ -25,8 +25,8 @@ export const BALANCE = {
   feverDropsPerSec: 9,
   feverSpecialMult: 2.5,
   /** 盤面コイン数の上限目安（これを超えるとオート/無料投入を控える） */
-  autoCoinCap: 320,
-  freeCoinCap: 420,
+  autoCoinCap: 210,
+  freeCoinCap: 240,
   /** 無料コイン（コインの雨など）キューの放出速度 */
   freeQueuePerSec: 14,
   /** 転生 */

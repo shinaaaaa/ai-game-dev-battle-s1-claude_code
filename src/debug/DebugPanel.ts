@@ -117,10 +117,12 @@ export function mountDebugPanel(root: HTMLElement, game: GameAPI, stage: StageAP
         if (!confirm('セーブデータを削除して最初からにしますか？')) return;
         try {
           localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem('hoshikuzu-parade/ui-prefs/v1');
         } catch {
           /* noop */
         }
         game.resetAll();
+        location.reload();
       },
       'danger',
     ],

@@ -103,7 +103,10 @@ export class AudioManager implements AudioAPI {
       src.buffer = silent;
       src.connect(ctx.destination);
       src.start(0);
-      if (ctx.state !== 'running') await ctx.resume();
+      // iOS では resume() が解決しないことがあるため、タイムアウトを付けて次のタップで再試行できるようにする
+      if (ctx.state !== 'running') {
+        await Promise.race([ctx.resume(), new Promise<void>((r) => setTimeout(r, 800))]);
+      }
       if ((ctx.state as string) === 'running') {
         const first = !this.unlocked;
         this.unlocked = true;
