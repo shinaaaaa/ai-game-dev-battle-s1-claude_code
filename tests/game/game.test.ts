@@ -265,6 +265,25 @@ describe('Game', () => {
     expect(audio.bgm.at(-1)).toBe('main');
   });
 
+  it('fever cannot be extended forever by moon coins or slot roles', () => {
+    game.start();
+    const fe = record('fever:end');
+    for (let i = 0; i < 20; i++) collect('moon');
+    expect(game.triggerFever()).toBe(true);
+    const base = game.getDerived().feverRemainMs;
+    // フィーバー中に毎秒つきコインを大量回収し、スロットのフィーバー役も引き続ける
+    let elapsed = 0;
+    while (fe.length === 0 && elapsed < 600_000) {
+      for (let i = 0; i < 10; i++) collect('moon');
+      game.debug.forceSlot('fever');
+      game.tick(1000);
+      elapsed += 1000;
+    }
+    expect(fe.length).toBe(1);
+    // 延長は基本時間の 50% まで（スロット演出時間ぶんの余裕を見る）
+    expect(elapsed).toBeLessThanOrEqual(base * 1.5 + 10_000);
+  });
+
   it('auto drop spends coins, stops at the reserve and respects board cap', () => {
     store.data.upgrades.orgel = 5;
     store.data.coins = 30;
