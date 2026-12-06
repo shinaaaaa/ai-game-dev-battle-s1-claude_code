@@ -304,7 +304,7 @@ export class Stage implements StageAPI {
       const imp = this.syncPiece(it);
       if (imp > maxImpact) maxImpact = imp;
       if (this.checkFall(it, false)) {
-        this.scene.remove(it.object);
+        this.disposeItemObject(it);
         this.items.splice(i, 1);
       }
     }
@@ -376,6 +376,15 @@ export class Stage implements StageAPI {
       return true;
     }
     return false;
+  }
+
+  /** アイテムの3Dオブジェクトをシーンから外し、ジオメトリを解放する（マテリアルは itemVisuals 側でキャッシュ共有） */
+  private disposeItemObject(it: Item): void {
+    this.scene.remove(it.object);
+    it.object.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.geometry.dispose();
+    });
   }
 
   private removeBody(p: Piece): void {
@@ -959,7 +968,7 @@ export class Stage implements StageAPI {
     for (const c of this.coins) this.removeBody(c);
     for (const it of this.items) {
       this.removeBody(it);
-      this.scene.remove(it.object);
+      this.disposeItemObject(it);
     }
     this.coins = [];
     this.items = [];
