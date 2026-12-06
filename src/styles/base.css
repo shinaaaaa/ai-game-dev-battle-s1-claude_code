@@ -1,0 +1,22 @@
+:root {
+  --c-pink: #ffb7d5;
+  --c-lavender: #c9b6ff;
+  --c-mint: #b5f0e0;
+  --c-sky: #b8dcff;
+  --c-cream: #fff6e9;
+  --c-lemon: #fff3a8;
+  --c-ink: #5b4a78;
+  --c-ink-soft: #8a78a8;
+  --game-w: min(100vw, calc(100dvh * 9 / 16));
+  --game-h: min(100dvh, calc(100vw * 16 / 9));
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  color: var(--c-ink);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2150; touch-action: none; user-select: none; -webkit-user-select: none; }
+body { display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #4b3a80, #1d1638); }
+#app { position: relative; width: var(--game-w); height: var(--game-h); overflow: hidden; background: linear-gradient(#ffd9ec, #d9ccff); }
+#stage, #ui { position: absolute; inset: 0; }
+#ui { pointer-events: none; }
+#ui > * { pointer-events: auto; }
+.hud-stub { position: absolute; top: 8px; left: 8px; font-weight: 800; }
