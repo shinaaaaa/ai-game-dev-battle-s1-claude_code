@@ -43,15 +43,21 @@ export const CHUCKER_Y = 1.08;
 /** ゲート中心の z（投入コインが CHUCKER_Y を横切る平均位置） */
 export const CHUCKER_Z = DROP_Z + 0.17;
 /** 入賞判定の半幅（x, width=1）。コイン中心がこの内側を通れば入賞 */
-export const CHUCKER_HALF_W = 0.26;
+export const CHUCKER_HALF_W = 0.2;
 /** 入賞判定の奥行き方向の許容（z, 片側） */
 export const CHUCKER_HALF_D = 0.5;
 /** 枠（リム）の太さ。中心がここを通ると枠に当たって弾かれる */
 export const CHUCKER_RIM = 0.16;
-/** 往復の振れ幅（中心からの最大 x） */
+/** 往復の振れ幅（中心からの最大 x）。実際は CHUCKER_VIS_MAX_X で頭打ち */
 export const CHUCKER_RANGE = 1.75;
+/** ゲートの見た目（星の外周）の右端がここを超えないようにする（奥の壁前のユニコーン飾り x ±1.64〜 と重ねない） */
+export const CHUCKER_VIS_MAX_X = 1.6;
+/** 見た目の外半径（width=1）。buildChuckerMesh の星の先端まで */
+export const CHUCKER_OUTER_R = CHUCKER_HALF_W + 0.12 + CHUCKER_RIM + 0.06;
 /** 往復周期（秒, speed=1） */
-export const CHUCKER_PERIOD = 3.0;
+export const CHUCKER_PERIOD = 2.0;
+/** 往復の波形（0 = 正弦波, 1 に近いほど三角波）。端での停留を短くして狙う難しさを出す */
+export const CHUCKER_WAVE_K = 0.9;
 
 /* ---- 払い出し（コインシャワー/ジャックポット） ---- */
 /** 払い出しキューの上限（これを超えた分は捨てずに盤上上限までに収まるよう圧縮して降らせる） */

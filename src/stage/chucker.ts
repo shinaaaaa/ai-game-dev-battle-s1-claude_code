@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import type { ChuckerParams } from '../core/contracts';
-import { CHUCKER_HALF_D, CHUCKER_HALF_W, CHUCKER_PERIOD, CHUCKER_RANGE, CHUCKER_RIM, CHUCKER_Y, CHUCKER_Z, HALF_W } from './constants';
+import { CHUCKER_HALF_D, CHUCKER_HALF_W, CHUCKER_OUTER_R, CHUCKER_PERIOD, CHUCKER_RANGE, CHUCKER_RIM, CHUCKER_VIS_MAX_X, CHUCKER_WAVE_K, CHUCKER_Y, CHUCKER_Z } from './constants';
 
 /**
  * ほしのゲート（チャッカー）の見た目。**ビジュアル担当が差し替える前提の単純なメッシュ**。
  *
  * 約束ごと（差し替え時もこれを守れば Stage 側の変更は不要）:
  * - 原点が輪の中心。輪は XZ 平面（水平）に寝かせ、上から落ちるコインが通り抜ける向き。
- * - 輪の内側の半径 ≒ `innerRadius`（= 入賞判定の半幅 + 少し）。枠の外半径 ≒ innerRadius + CHUCKER_RIM。
+ * - 輪の内側の半径 ≒ `innerRadius`（= 入賞判定の半幅 + 少し）。外周（星の先端）は CHUCKER_OUTER_R 以内に収める
+ *   （ゲートは外周が x = ±CHUCKER_VIS_MAX_X を超えない範囲で往復する＝奥の壁前のユニコーン飾りと重ならない）。
  * - 幅のアップグレードは Chucker が group.scale を一様に変えて反映する（メッシュ側で考慮不要）。
  * - 入賞時は Chucker.pulse が 1 → 0 に減衰する（0..1）。光らせたい場合は `onPulse` で参照できる。
  */
 export function buildChuckerMesh(innerRadius: number): THREE.Object3D {
-  const outer = innerRadius + CHUCKER_RIM + 0.14;
+  const outer = innerRadius + CHUCKER_RIM + 0.06;
   const valley = innerRadius + CHUCKER_RIM * 0.75;
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
@@ -62,7 +63,7 @@ export class Chucker {
   private baseScale = 1;
 
   constructor(visual?: THREE.Object3D) {
-    this.visual = visual ?? buildChuckerMesh(CHUCKER_HALF_W + 0.08);
+    this.visual = visual ?? buildChuckerMesh(CHUCKER_HALF_W + 0.12);
     this.group.add(this.visual);
     this.group.position.set(0, CHUCKER_Y, CHUCKER_Z);
     this.x = this.prevX = this.posAt(this.u);
@@ -92,11 +93,15 @@ export class Chucker {
   }
 
   private range(): number {
-    return Math.min(CHUCKER_RANGE, HALF_W - 0.25 - (this.halfW + CHUCKER_RIM));
+    return Math.max(0.3, Math.min(CHUCKER_RANGE, CHUCKER_VIS_MAX_X - CHUCKER_OUTER_R * this.width));
   }
 
+  /**
+   * 角を丸めた三角波（k→1 で三角波, k→0 で正弦波）。端で長く止まらないので「端で待ち構える」だけでは入りにくい。
+   */
   private posAt(u: number): number {
-    return this.range() * Math.sin(u * Math.PI * 2);
+    const k = CHUCKER_WAVE_K;
+    return (this.range() * Math.asin(k * Math.sin(u * Math.PI * 2))) / Math.asin(k);
   }
 
   step(dt: number): void {
