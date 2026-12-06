@@ -1,0 +1,207 @@
+{
+  "songs": {
+    "title": {
+      "chosen": "title_cand0_seed20262206.wav",
+      "metrics": {
+        "duration": 91.951,
+        "sr": 48000,
+        "vocal_db": -54.288784426582396,
+        "vocal_frames_over_-12db": 0.0,
+        "loop_score": 0.7801117053769435,
+        "st_lufs_std": 1.951237155032828,
+        "st_lufs_min": -17.074072399636425,
+        "silent_windows": 0,
+        "score": 2.7294330772288333,
+        "file": "title_cand0_seed20262206.wav"
+      },
+      "post": {
+        "loop_start_sec": 4.256,
+        "loop_end_sec": 79.24266666666666,
+        "loop_len_sec": 74.98666666666666,
+        "loop_score": 0.780108692050625,
+        "sim_before": 0.7419564127922058,
+        "sim_after": 0.7346653342247009,
+        "level_diff_db": 0.30020054663914664,
+        "tempo_est": 63.92045454545455,
+        "lufs_before": -11.199787280204953,
+        "lufs_after": -13.999999939122011,
+        "peak_dbfs": -2.999381593171738,
+        "seam_jump": 0.02410989999771118,
+        "typical_p999": 0.05816594511270523,
+        "seam_ok": true
+      },
+      "sizes": {
+        "ogg": 1235704,
+        "mp3": 1284850
+      },
+      "prompt": "[instrumental], instrumental, music box, glockenspiel, celesta, soft felt piano, warm string pad, lullaby, dreamy, cute, fantasy, starry night, gentle, calm, slow tempo, 84 bpm, F major, game title music",
+      "candidates": [
+        {
+          "duration": 91.951,
+          "sr": 48000,
+          "vocal_db": -54.288784426582396,
+          "vocal_frames_over_-12db": 0.0,
+          "loop_score": 0.7801117053769435,
+          "st_lufs_std": 1.951237155032828,
+          "st_lufs_min": -17.074072399636425,
+          "silent_windows": 0,
+          "score": 2.7294330772288333,
+          "file": "title_cand0_seed20262206.wav"
+        },
+        {
+          "duration": 91.951,
+          "sr": 48000,
+          "vocal_db": -28.29519857166381,
+          "vocal_frames_over_-12db": 0.00546448087431694,
+          "loop_score": 0.3800493328874467,
+          "st_lufs_std": 2.0351801702530032,
+          "st_lufs_min": -19.555498895655195,
+          "silent_windows": 0,
+          "score": 0.08118140084216874,
+          "file": "title_cand1_seed20262207.wav"
+        }
+      ]
+    },
+    "main": {
+      "chosen": "main_cand0_seed20263206.wav",
+      "metrics": {
+        "duration": 87.9571875,
+        "sr": 48000,
+        "vocal_db": -40.17840323606656,
+        "vocal_frames_over_-12db": 0.0,
+        "loop_score": 0.7354305476740761,
+        "st_lufs_std": 1.598485001276744,
+        "st_lufs_min": -17.302151055154848,
+        "silent_windows": 0,
+        "score": 2.814098284767713,
+        "file": "main_cand0_seed20263206.wav"
+      },
+      "post": {
+        "loop_start_sec": 3.104,
+        "loop_end_sec": 81.81333333333333,
+        "loop_len_sec": 78.70933333333333,
+        "loop_score": 0.6318657880730835,
+        "sim_before": 0.5239954590797424,
+        "sim_after": 0.6764826774597168,
+        "level_diff_db": 0.822115102296042,
+        "tempo_est": 102.27272727272727,
+        "lufs_before": -12.370046212800956,
+        "lufs_after": -13.999999901392146,
+        "peak_dbfs": -2.2914570574418387,
+        "seam_jump": 0.016837401315569878,
+        "typical_p999": 0.06666569411754608,
+        "seam_ok": true
+      },
+      "sizes": {
+        "ogg": 1225873,
+        "mp3": 1326228
+      },
+      "prompt": "[instrumental], instrumental, kawaii pop, cute game bgm, sparkling synth bells, glockenspiel, plucked synth, soft kick, light claps, round synth bass, bright, cheerful, dreamy, candy shop, night festival, 116 bpm, C major",
+      "candidates": [
+        {
+          "duration": 87.9571875,
+          "sr": 48000,
+          "vocal_db": -40.17840323606656,
+          "vocal_frames_over_-12db": 0.0,
+          "loop_score": 0.7354305476740761,
+          "st_lufs_std": 1.598485001276744,
+          "st_lufs_min": -17.302151055154848,
+          "silent_windows": 0,
+          "score": 2.814098284767713,
+          "file": "main_cand0_seed20263206.wav"
+        },
+        {
+          "duration": 87.9571875,
+          "sr": 48000,
+          "vocal_db": -21.595807618088376,
+          "vocal_frames_over_-12db": 0.05142857142857143,
+          "loop_score": 0.6649169618914011,
+          "st_lufs_std": 0.4608388635369724,
+          "st_lufs_min": -18.206506756794735,
+          "silent_windows": 0,
+          "score": 1.985805764954292,
+          "file": "main_cand1_seed20263207.wav"
+        }
+      ]
+    },
+    "fever": {
+      "chosen": "fever_cand0_seed20264206.wav",
+      "metrics": {
+        "duration": 79.96952083333333,
+        "sr": 48000,
+        "vocal_db": -55.26524386500691,
+        "vocal_frames_over_-12db": 0.018867924528301886,
+        "loop_score": 0.7328063478810143,
+        "st_lufs_std": 0.4434975901998825,
+        "st_lufs_min": -12.319970597811214,
+        "silent_windows": 0,
+        "score": 3.3873027612371467,
+        "file": "fever_cand0_seed20264206.wav"
+      },
+      "post": {
+        "loop_start_sec": 2.176,
+        "loop_end_sec": 55.861333333333334,
+        "loop_len_sec": 53.68533333333333,
+        "loop_score": 0.7328063478810143,
+        "sim_before": 0.6902499198913574,
+        "sim_after": 0.6809545755386353,
+        "level_diff_db": 0.03785856411276001,
+        "tempo_est": 187.5,
+        "lufs_before": -11.159439389744117,
+        "lufs_after": -14.000000082836802,
+        "peak_dbfs": -3.246701996808192,
+        "seam_jump": 0.024863407015800476,
+        "typical_p999": 0.08390480279922485,
+        "seam_ok": true
+      },
+      "sizes": {
+        "ogg": 825023,
+        "mp3": 910777
+      },
+      "prompt": "[instrumental], instrumental, upbeat kawaii pop, energetic, four on the floor, sparkling synth arpeggio, chimes, bells, brass stabs, festive, celebration, exciting, bright, fast tempo, 140 bpm, D major, game bgm",
+      "candidates": [
+        {
+          "duration": 79.96952083333333,
+          "sr": 48000,
+          "vocal_db": -55.26524386500691,
+          "vocal_frames_over_-12db": 0.018867924528301886,
+          "loop_score": 0.7328063478810143,
+          "st_lufs_std": 0.4434975901998825,
+          "st_lufs_min": -12.319970597811214,
+          "silent_windows": 0,
+          "score": 3.3873027612371467,
+          "file": "fever_cand0_seed20264206.wav"
+        },
+        {
+          "duration": 79.96952083333333,
+          "sr": 48000,
+          "vocal_db": -51.50224423387936,
+          "vocal_frames_over_-12db": 0.031446540880503145,
+          "loop_score": 0.6997065766379724,
+          "st_lufs_std": 0.4160886800976903,
+          "st_lufs_min": -12.24447926888272,
+          "silent_windows": 0,
+          "score": 2.83875455331505,
+          "file": "fever_cand1_seed20264207.wav"
+        }
+      ]
+    }
+  },
+  "infer": {
+    "infer_step": 60,
+    "guidance_scale": 15.0,
+    "scheduler_type": "euler",
+    "cfg_type": "apg",
+    "omega_scale": 10.0,
+    "guidance_interval": 0.5,
+    "guidance_interval_decay": 0.0,
+    "min_guidance_scale": 3.0,
+    "use_erg_tag": true,
+    "use_erg_lyric": false,
+    "use_erg_diffusion": true,
+    "oss_steps": "",
+    "guidance_scale_text": 0.0,
+    "guidance_scale_lyric": 0.0
+  },
+  "lyrics": "[instrumental]"
+}
