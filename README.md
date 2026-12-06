@@ -6,6 +6,10 @@
 - 対応：スマートフォン（縦画面・片手操作）／PCブラウザ（アスペクト比維持・マウス操作）
 - サーバー不要・セーブデータはブラウザ（localStorage）に保存されます
 
+**▶ プレイ：** https://shinaaaaa.github.io/ai-game-dev-battle-s1-claude_code/
+**比較用の過去版（各レビュー時点）：** https://shinaaaaa.github.io/ai-game-dev-battle-s1-claude_code/versions/
+（過去版のセーブは最新版と別に保存されます。追加は `archive/versions.json` に1行足すだけです）
+
 ## 遊び方
 - 画面上部の投入レーンをタップ → その位置にコインが落ちます（連打OK）
 - 手前に押し出されたコインがあなたのものに。特殊コインやスイーツも狙いましょう

@@ -9,3 +9,4 @@ playwright-report
 __pycache__
 .claude/worktrees/
 tests/e2e/screenshots/
+.archive-work/
