@@ -11,7 +11,8 @@
   --c-ink: #5b4a78;
   --c-ink-soft: #7d6a9e;
   --game-w: min(100vw, calc(100dvh * 9 / 16));
-  --game-h: min(100dvh, calc(100vw * 16 / 9));
+  /* 縦長スマホ（〜9:21）は全画面を使い、それ以上縦長・横長の場合はアスペクト比を維持 */
+  --game-h: min(100dvh, calc(var(--game-w) * 21 / 9));
   --font-round: 'M PLUS Rounded 1c', 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
   font-family: var(--font-round);
   color: var(--c-ink);
