@@ -8,3 +8,4 @@ playwright-report
 .venv
 __pycache__
 .claude/worktrees/
+tests/e2e/screenshots/

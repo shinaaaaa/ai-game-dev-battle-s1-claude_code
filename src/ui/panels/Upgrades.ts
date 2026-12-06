@@ -46,6 +46,7 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
 
   const cards = new Map<string, CardRefs>();
   let listKey = '';
+  let rebirthSig = '';
 
   const renderWallet = () => {
     const d = store.data;
@@ -124,6 +125,7 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
     listKey = '';
     cards.clear();
     const pv = ctx.game.getRebirthPreview();
+    rebirthSig = `${pv.available}|${pv.shards}`;
     const box = el('div', 'rebirth');
     const moon = el('div', 'rebirth-moon');
     moon.append(el('div', 'moon-disc'), el('div', 'moon-shadow'));
@@ -210,8 +212,13 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
-      if (tab === 'rebirth') renderWallet();
-      else update();
+      if (tab === 'rebirth') {
+        renderWallet();
+        // 開いている間に条件を満たした／かけら数が変わったら表示を作り直す（ボタンが disabled のまま残らないように）
+        const pv = ctx.game.getRebirthPreview();
+        const sig = `${pv.available}|${pv.shards}`;
+        if (sig !== rebirthSig) renderRebirth();
+      } else update();
     });
   });
 

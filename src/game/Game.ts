@@ -130,6 +130,11 @@ export class Game implements GameAPI {
     if (!restored) this.stage.fillInitialBoard();
     this.applyStageParams();
 
+    // フィーバー中にリロード／タブが破棄された場合は残り時間から再開する
+    // （発動時にゲージは 0 になっているので、再開しないとフィーバーが丸ごと失われる）
+    const feverRemain = d.stats.feverRemainMs ?? 0;
+    if (Number.isFinite(feverRemain) && feverRemain > 0) this.resumeFever(feverRemain);
+
     this.unsubs.push(
       bus.on('coin:collected', (p) => this.onCoinCollected(p.kind, p.screenX, p.screenY)),
       bus.on('coin:lost', (p) => this.onCoinLost(p.kind)),
@@ -144,6 +149,7 @@ export class Game implements GameAPI {
     if (last) {
       const elapsed = (Date.now() - last) / 1000;
       if (elapsed >= BALANCE.offlineMinSeconds) returned = this.grantOffline(elapsed);
+      if (returned) this.save();
     }
     if (!returned) this.say('start');
 
@@ -184,7 +190,8 @@ export class Game implements GameAPI {
         if (this.hiddenAt !== null) {
           const sec = (Date.now() - this.hiddenAt) / 1000;
           this.hiddenAt = null;
-          if (sec >= BALANCE.offlineMinSeconds) this.grantOffline(sec);
+          // 付与したら即セーブして lastSavedAt を進める（次の定期セーブ前に落ちると、次回起動時に同じ時間ぶん再付与されるため）
+          if (sec >= BALANCE.offlineMinSeconds && this.grantOffline(sec)) this.save();
         }
       }
     };
@@ -537,6 +544,16 @@ export class Game implements GameAPI {
     this.markDirty(true);
   }
 
+  /** セーブから復元したフィーバーを残り時間で再開（回数・ゲージは変更しない） */
+  private resumeFever(remainMs: number): void {
+    this.inFever = true;
+    this.feverEndAt = this.clock + Math.min(remainMs, this.stats.feverDurationMs + 60_000);
+    this.feverAcc = 0;
+    this.stage.setFever(true);
+    this.audio.playBgm('fever');
+    bus.emit('fever:start', { durationMs: this.feverEndAt - this.clock });
+  }
+
   private endFever(): void {
     if (!this.inFever) return;
     this.inFever = false;
@@ -876,6 +893,7 @@ export class Game implements GameAPI {
   // ───────────────────────── セーブ ─────────────────────────
 
   save(): void {
+    store.data.stats.feverRemainMs = this.inFever ? Math.max(0, Math.round(this.feverEndAt - this.clock)) : 0;
     try {
       store.data.board = this.stage.getSnapshot();
     } catch (e) {
