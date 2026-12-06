@@ -106,7 +106,11 @@ node tools/colab_job.mjs chara --expr sad --dry-run      # JSON を見るだけ
 node tools/colab_job.mjs --file job.json                 # 手書き JSON
 node tools/colab_job.mjs status [--logs <id>]            # キュー・ワーカー・最近の結果
 node tools/colab_job.mjs pause | resume
+node tools/colab_job.mjs restart                         # 最新スクリプトで再起動（下記）
 ```
+**ノートの再読み込みは不要（GPU 枠を取り直さない）**：起動セル「🤖」は起動のたびに `main` の `colab/studio/*.py` を取り込む。
+スクリプトを直したら main に反映 → `restart` を投入すれば、ワーカーは今のジョブを終えてから最新版で起動し直す。
+トークン不備（push 権限なし）のときはワーカーが終了コード 77 で止まり、「🔑」セル→「🤖」セルの再実行だけで復帰できる。
 共通：`--branch`（結果ブランチ）`--base`（結果ブランチが無いときの起点）`--note` `--priority` `--seed` `--cand` `--params '<JSON>'`（params に何でもマージ）。
 
 ### ジョブ JSON

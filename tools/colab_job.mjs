@@ -12,6 +12,7 @@
  *   node tools/colab_job.mjs --file my_job.json          # 手書きの JSON をそのまま投入
  *   node tools/colab_job.mjs status [--logs <id>]        # キューとワーカーの状態
  *   node tools/colab_job.mjs pause | resume               # ワーカーの新規受付を止める / 再開
+ *   node tools/colab_job.mjs restart                      # ワーカーに最新スクリプトで再起動させる（ノートの再読み込み不要）
  *
  * 共通オプション
  *   --branch <結果を push するブランチ>  既定 assets/colab-jobs
@@ -334,6 +335,13 @@ if (cmd === 'status') {
   process.exit(0);
 }
 
+if (cmd === 'restart') {
+  transact(remoteUrl(a), 'queue: restart', (dir) => {
+    writeFileSync(join(dir, 'jobs', 'RESTART'), `restart requested at ${new Date().toISOString()}\n`);
+  });
+  console.log('🔄 ワーカーは今のジョブを終えたら、最新のスクリプトを取り込んで再起動します');
+  process.exit(0);
+}
 if (cmd === 'pause' || cmd === 'resume') {
   transact(remoteUrl(a), `queue: ${cmd}`, (dir) => {
     const p = join(dir, 'jobs', 'PAUSE');

@@ -574,6 +574,18 @@ def execute(models: Models, repo: Repo, job: dict, work_root: Path) -> dict:
 
 
 # ====================================================================== メインループ
+EXIT_RESTART = 75  # 起動セルが最新スクリプトを取り込んで、すぐ起動し直す
+EXIT_AUTH = 77     # トークンの問題。起動セルは再起動せず、入れ直し方を案内する
+
+
+def _restart_marker(q: Queue) -> str:
+    p = q.path / "jobs" / "RESTART"
+    try:
+        return p.read_text(encoding="utf-8").strip() if p.exists() else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def claim(q: Queue, path_name: str, worker_id: str):
     def m(qq: Queue):
         src = qq.d("pending") / path_name
@@ -682,6 +694,7 @@ def main() -> int:
     q.heartbeat("idle", extra={"started_at": now(), "gpu": gpu, "processed": processed, "poll_sec": args.poll})
     last_hb = time.time()
     poll = max(30, min(60, args.poll))
+    restart_seen = _restart_marker(q)
     log(f"👀 {JOBS_BRANCH} の jobs/pending/ を {poll} 秒ごとに確認します。このタブは開いたままにしてください。")
 
     while True:
@@ -692,6 +705,11 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             log(f"[warn] ジョブ一覧の取得に失敗: {e!r}（{poll} 秒後に再試行）")
             names, paused = [], False
+        if _restart_marker(q) != restart_seen:
+            log("🔄 再起動の依頼を受けました。最新のスクリプトを取り込んで起動し直します。")
+            q.heartbeat("restarting", extra={"processed": processed})
+            models.stop_bgm()
+            return EXIT_RESTART
         if not names:
             if args.once:
                 break
@@ -706,6 +724,10 @@ def main() -> int:
             job = claim(q, name, worker_id)
         except Exception as e:  # noqa: BLE001
             log(f"[warn] ジョブ {name} を取得できません: {e!r}")
+            if "書き込み権限" in str(e):
+                log("❌ GitHub トークンに書き込み権限がありません。ワーカーを止めます。")
+                models.stop_bgm()
+                return EXIT_AUTH
             time.sleep(10)
             continue
         if not job:
