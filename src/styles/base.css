@@ -1,22 +1,41 @@
 :root {
   --c-pink: #ffb7d5;
+  --c-pink-d: #ff8cc0;
   --c-lavender: #c9b6ff;
+  --c-lavender-d: #a58bff;
   --c-mint: #b5f0e0;
+  --c-mint-d: #7fd9c0;
   --c-sky: #b8dcff;
   --c-cream: #fff6e9;
   --c-lemon: #fff3a8;
   --c-ink: #5b4a78;
-  --c-ink-soft: #8a78a8;
+  --c-ink-soft: #7d6a9e;
   --game-w: min(100vw, calc(100dvh * 9 / 16));
   --game-h: min(100dvh, calc(100vw * 16 / 9));
-  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --font-round: 'M PLUS Rounded 1c', 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  font-family: var(--font-round);
   color: var(--c-ink);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2150; touch-action: none; user-select: none; -webkit-user-select: none; }
-body { display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #4b3a80, #1d1638); }
-#app { position: relative; width: var(--game-w); height: var(--game-h); overflow: hidden; background: linear-gradient(#ffd9ec, #d9ccff); }
+body {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 183, 213, 0.25), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(181, 240, 224, 0.18), transparent 45%),
+    radial-gradient(circle at 50% 30%, #4b3a80, #1d1638);
+}
+button, input { font-family: inherit; color: inherit; }
+#app {
+  position: relative;
+  width: var(--game-w);
+  height: var(--game-h);
+  overflow: hidden;
+  background: linear-gradient(#ffd9ec, #d9ccff);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 20px 60px rgba(20, 10, 50, 0.6);
+}
+@media (max-aspect-ratio: 9/16) {
+  #app { box-shadow: none; }
+}
 #stage, #ui { position: absolute; inset: 0; }
-#ui { pointer-events: none; }
-#ui > * { pointer-events: auto; }
-.hud-stub { position: absolute; top: 8px; left: 8px; font-weight: 800; }
