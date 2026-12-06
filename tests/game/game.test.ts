@@ -6,7 +6,9 @@ import type { CoinKind } from '../../src/core/types';
 import type { CollectibleDef, DiaryEntry, ProfileEntry, VoiceLine } from '../../src/data/schema';
 import { BALANCE, rebirthRequirement } from '../../src/game/balance';
 import { Game } from '../../src/game/Game';
-import { ROULETTE_SPIN_MS } from '../../src/game/roulette';
+import { MISSIONS } from '../../src/game/missions';
+import { JACKPOT_SPIN_MS, SLOT_GAP_MS, SLOT_REACH_MS, SLOT_STOCK_MAX } from '../../src/game/slot';
+import { BET_TABLE } from '../../src/game/upgrades';
 
 function mockStage() {
   const s = {
@@ -17,7 +19,12 @@ function mockStage() {
     coinCount: 100,
     dropCoin(x: number, kind: CoinKind) { s.drops.push({ x, kind }); },
     dropItem(id: string) { s.items.push(id); },
+    chucker: null as null | { speed: number; width: number },
+    payouts: [] as number[],
     setPusher() {}, setSideGuard() {},
+    setChucker(p: { speed: number; width: number }) { s.chucker = p; },
+    payout(n: number) { s.payouts.push(n); },
+    pickBackdrop() { return null; },
     setFever(on: boolean) { s.fever = on; },
     setQuality() {}, setPaused() {},
     getCoinCount() { return s.coinCount; },
@@ -114,30 +121,123 @@ describe('Game', () => {
     expect(new Set(xs).size).toBe(3);
   });
 
-  it('collect adds value and emits reward', () => {
+  it('collect returns medals (x bet) and special coins give sugar', () => {
     game.start();
     const rewards = record('reward:coins');
+    const sugars = record('reward:sugar');
     const before = store.data.coins;
     collect('dream');
-    expect(rewards[0].amount).toBe(BALANCE.baseCoinValue);
-    expect(store.data.coins).toBe(before + BALANCE.baseCoinValue);
+    expect(rewards[0].amount).toBe(1);
+    expect(store.data.coins).toBe(before + 1);
+    expect(sugars.length).toBe(0);
     collect('unicorn');
-    expect(rewards[1].amount).toBe(BALANCE.baseCoinValue * BALANCE.kindValue.unicorn);
+    expect(rewards[1].amount).toBe(BALANCE.kindMedals.unicorn);
+    expect(sugars[0].amount).toBe(BALANCE.kindSugar.unicorn);
+    expect(store.data.sugar).toBe(BALANCE.kindSugar.unicorn);
+    expect(store.data.totalEarned).toBe(1 + BALANCE.kindMedals.unicorn);
   });
 
-  it('star coin runs roulette start → result', () => {
+  it('bet: drop costs bet coins and collected coins return bet medals; bet can be lowered', () => {
+    store.data.upgrades.bet = 3;
+    store.data.coins = 1000;
     game.start();
-    const starts = record('roulette:start');
-    const results = record('roulette:result');
-    collect('star');
+    expect(game.getEconomy().bet).toBe(BET_TABLE[3]);
+    game.requestDrop(0);
+    expect(store.data.coins).toBe(1000 - BET_TABLE[3]);
+    const rewards = record('reward:coins');
+    collect('dream');
+    expect(rewards[0].amount).toBe(BET_TABLE[3]);
+    expect(game.setBet(1)).toBe(true);
+    expect(game.getEconomy().bet).toBe(BET_TABLE[1]);
+    expect(game.setBet(4)).toBe(false);
+    expect(game.getEconomy().betOptions).toEqual(BET_TABLE.slice(0, 4));
+  });
+
+  it('chucker:in → slot stock → slot:start → slot:result, stock capped at 4', () => {
+    game.start();
+    const stocks = record('slot:stock');
+    const starts = record('slot:start');
+    const results = record('slot:result');
+    for (let i = 0; i < 7; i++) bus.emit('chucker:in', { kind: 'dream', screenX: 1, screenY: 2 });
+    expect(starts.length).toBe(1);
+    // 1つめは即消化、残り4つが保留（溢れた分は消える）
+    expect(store.data.slotStock).toBe(SLOT_STOCK_MAX);
+    expect(stocks.at(-1)!.count).toBe(SLOT_STOCK_MAX);
+    expect(store.data.stats.chuckerIn).toBe(7);
+    expect(starts[0].reels).toHaveLength(3);
+    game.tick(SLOT_REACH_MS + 10);
+    expect(results.length).toBe(1);
+    expect(results[0].resultId).toBe(starts[0].resultId);
+    game.tick(SLOT_GAP_MS + 10);
+    expect(starts.length).toBe(2);
+    expect(store.data.slotStock).toBe(SLOT_STOCK_MAX - 1);
+  });
+
+  it('star coin also adds a slot stock', () => {
+    game.start();
+    const starts = record('slot:start');
     collect('star');
     expect(starts.length).toBe(1);
-    game.tick(ROULETTE_SPIN_MS + 10);
-    expect(results.length).toBe(1);
-    game.tick(500);
-    expect(starts.length).toBe(2);
-    game.tick(ROULETTE_SPIN_MS + 10);
-    expect(results.length).toBe(2);
+  });
+
+  it('forced slot roles apply their rewards', () => {
+    game.start();
+    const results = record('slot:result');
+    game.debug.forceSlot('sugarM');
+    game.tick(SLOT_REACH_MS + 10);
+    expect(results[0].resultId).toBe('sugarM');
+    expect(store.data.sugar).toBeGreaterThanOrEqual(12);
+    expect(store.data.stats.slotWins).toBe(1);
+    game.tick(SLOT_GAP_MS + 10);
+    game.debug.forceSlot('coins');
+    game.tick(SLOT_REACH_MS + 10);
+    expect(stage.payouts.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(12);
+    game.tick(SLOT_GAP_MS + 10);
+    const fs = record('fever:start');
+    game.debug.forceSlot('fever');
+    game.tick(SLOT_REACH_MS + 10);
+    expect(fs.length).toBe(1);
+    expect(game.getDerived().inFever).toBe(true);
+    // フィーバー中はゲートが大きくなる
+    expect(stage.chucker!.width).toBeGreaterThan(1);
+  });
+
+  it('jackpot: pool grows with drops; win pays the pool, lose gives sugar', () => {
+    store.data.coins = 1000;
+    game.start();
+    const pools = record('jackpot:pool');
+    for (let i = 0; i < 40; i++) game.requestDrop(0);
+    game.tick(150);
+    expect(store.data.jackpotPool).toBeCloseTo(40 * BALANCE.jackpotPoolPerDrop);
+    expect(pools.length).toBeGreaterThan(0);
+    const js = record('jackpot:start');
+    const jr = record('jackpot:result');
+    game.debug.forceSlot('jackpot');
+    game.tick(SLOT_REACH_MS + 10);
+    expect(js.length).toBe(1);
+    expect(js[0].pool).toBe(BALANCE.jackpotSeed); // 種銭で底上げ
+    const coinsBefore = store.data.coins;
+    game.debug.forceJackpot(true); // 抽選中は無視される
+    // 当否を固定するため、抽選中の forcedJackpot はセットしない → 乱数。ここでは結果の整合だけ確認
+    game.tick(JACKPOT_SPIN_MS + 10);
+    expect(jr.length).toBe(1);
+    if (jr[0].win) {
+      expect(store.data.stats.jackpotWins).toBe(1);
+      expect(stage.payouts.at(-1)).toBeGreaterThan(0);
+      expect(store.data.coins + stage.payouts.at(-1)! ).toBeGreaterThanOrEqual(coinsBefore + jr[0].amount);
+    } else expect(store.data.sugar).toBeGreaterThan(0);
+    game.tick(2000);
+    game.debug.forceJackpot(true);
+    game.tick(JACKPOT_SPIN_MS + 10);
+    expect(jr[1]).toMatchObject({ win: true });
+    expect(store.data.jackpotPool).toBe(BALANCE.jackpotSeed);
+    game.tick(2000);
+    const sugarBefore = store.data.sugar;
+    game.debug.forceJackpot(false);
+    game.tick(JACKPOT_SPIN_MS + 10);
+    expect(jr[2]).toMatchObject({ win: false });
+    expect(store.data.sugar).toBe(sugarBefore + BALANCE.jackpotConsolation);
+    expect(store.data.stats.jackpotStarts).toBe(3);
   });
 
   it('moon fills gauge; fever start/end with free drops and bgm switch', () => {
@@ -152,42 +252,94 @@ describe('Game', () => {
     expect(audio.bgm.at(-1)).toBe('fever');
     expect(fs.length).toBe(1);
     const before = stage.drops.length;
+    const coins = store.data.coins;
     game.tick(1000);
     expect(stage.drops.length).toBeGreaterThan(before);
-    // フィーバー中は獲得倍率UP
+    expect(store.data.coins).toBe(coins); // フィーバーのコインは無料
     const rewards = record('reward:coins');
     collect('dream');
-    expect(rewards[0].amount).toBe(BALANCE.baseCoinValue * 3);
+    expect(rewards[0].amount).toBe(Math.round(1 * 1.5));
     for (let i = 0; i < 80; i++) game.tick(1000);
     expect(fe.length).toBe(1);
     expect(stage.fever).toBe(false);
     expect(audio.bgm.at(-1)).toBe('main');
   });
 
-  it('auto drop respects board coin cap', () => {
+  it('auto drop spends coins, stops at the reserve and respects board cap', () => {
     store.data.upgrades.orgel = 5;
+    store.data.coins = 30;
     game = new Game(stage, audio, { autoLoop: false, rng: seeded(5) });
     game.start();
     game.tick(1000);
     const n = stage.drops.length;
     expect(n).toBeGreaterThan(0);
+    expect(store.data.coins).toBe(30 - n);
+    for (let i = 0; i < 30; i++) game.tick(1000);
+    expect(store.data.coins).toBeGreaterThanOrEqual(BALANCE.autoReserveDrops - 1);
+    store.data.coins = 1000;
+    const m = stage.drops.length;
     stage.coinCount = 10_000;
     game.tick(5000);
-    expect(stage.drops.length).toBe(n);
+    expect(stage.drops.length).toBe(m);
   });
 
-  it('upgrades: buy, lock, insufficient funds', () => {
+  it('omake: refills only when the board is settled', () => {
+    game.start();
+    store.data.coins = 0;
+    collect('dream'); // 直前に獲得 → 盤面が動いている
+    store.data.coins = 0;
+    const empty = record('coins:empty');
+    const drops = stage.drops.length;
+    game.requestDrop(0);
+    expect(empty.length).toBe(0);
+    expect(stage.drops.length).toBe(drops);
+    game.tick(BALANCE.omakeSettleMs + 10);
+    game.requestDrop(0);
+    expect(empty.length).toBe(1);
+    expect(store.data.coins).toBe(BALANCE.omakeDrops - 1);
+    // スロット抽選中もおまけなし
+    store.data.coins = 0;
+    game.tick(BALANCE.omakeSettleMs + 10);
+    game.debug.forceChucker();
+    game.requestDrop(0);
+    expect(empty.length).toBe(1);
+  });
+
+  it('exchange: coins → sugar, keeps a reserve, fails when too few', () => {
+    store.data.coins = 1000;
+    game.start();
+    const eco = game.getEconomy();
+    expect(eco.exchangeReserve).toBe(BALANCE.exchangeReserveDrops);
+    expect(eco.exchangeMax).toBe(1000 - BALANCE.exchangeReserveDrops);
+    const got = game.exchange(500);
+    expect(got).toBe(Math.floor(500 / eco.exchangeRate));
+    expect(store.data.sugar).toBe(got);
+    expect(store.data.coins).toBe(1000 - got * eco.exchangeRate);
+    expect(store.data.stats.exchanged).toBe(got * eco.exchangeRate);
+    expect(game.exchange(10)).toBe(0);
+    game.exchange(1e9);
+    expect(store.data.coins).toBeGreaterThanOrEqual(BALANCE.exchangeReserveDrops);
+  });
+
+  it('upgrades: bought with sugar, locks, insufficient funds', () => {
     game.start();
     const ups = game.getUpgrades();
-    expect(ups.filter((u) => u.currency === 'sugar').length).toBeGreaterThanOrEqual(10);
+    expect(ups.filter((u) => u.currency === 'sugar').length).toBeGreaterThanOrEqual(15);
     expect(ups.find((u) => u.id === 'syrup')!.locked).toBe(true);
     expect(ups.find((u) => u.id === 'm_bless')!.locked).toBe(true);
-    const honey = ups.find((u) => u.id === 'honey')!;
-    expect(honey.affordable).toBe(true);
+    expect(ups.find((u) => u.id === 'honey')!.affordable).toBe(false);
+    store.data.sugar = 1000;
+    const coins = store.data.coins;
+    expect(game.getUpgrades().find((u) => u.id === 'honey')!.affordable).toBe(true);
     expect(game.buyUpgrade('honey')).toBe(true);
     expect(store.data.upgrades.honey).toBe(1);
-    expect(game.getDerived().coinValue).toBeGreaterThan(BALANCE.baseCoinValue);
-    store.data.coins = 0;
+    expect(store.data.coins).toBe(coins); // ゆめコインは減らない
+    expect(store.data.sugar).toBeLessThan(1000);
+    expect(game.buyUpgrade('bet')).toBe(true);
+    expect(game.getEconomy().bet).toBe(BET_TABLE[1]);
+    expect(game.buyUpgrade('gate_wide')).toBe(true);
+    expect(stage.chucker!.width).toBeGreaterThan(1);
+    store.data.sugar = 0;
     expect(game.buyUpgrade('honey')).toBe(false);
     expect(game.buyUpgrade('syrup')).toBe(false);
     expect(game.buyUpgrade('nope')).toBe(false);
@@ -209,23 +361,24 @@ describe('Game', () => {
     game.start();
     const aff = record('affection:changed');
     const diaries = record('diary:unlocked');
-    for (let i = 0; i < 5; i++) collect('heart');
+    for (let i = 0; i < 20; i++) collect('heart');
     expect(aff.at(-1)!.level).toBe(1);
     game.tick(1100);
     expect(diaries.map((d) => d.entryId)).toContain('d_aff');
   });
 
-  it('rainbow gives pending shards confirmed by rebirth; rebirth resets coins/upgrades', () => {
+  it('rainbow gives pending shards confirmed by rebirth; rebirth resets coins/sugar/upgrades', () => {
     game.start();
     const shards = record('reward:shards');
     collect('rainbow');
     expect(shards.length).toBe(1);
     expect(game.getRebirthPreview().available).toBe(false);
+    store.data.sugar = 100;
     game.buyUpgrade('honey');
-    game.debug.addCoins(rebirthRequirement(0));
+    game.debug.addSugar(rebirthRequirement(0));
     const p = game.getRebirthPreview();
     expect(p.available).toBe(true);
-    expect(p.shards).toBe(BALANCE.rebirthBaseShards + 1);
+    expect(p.shards).toBeGreaterThanOrEqual(BALANCE.rebirthBaseShards + 1);
     const ev = record('rebirth');
     const filled = stage.filled;
     expect(game.rebirth()).toBe(true);
@@ -233,6 +386,8 @@ describe('Game', () => {
     expect(store.data.moonShards).toBe(p.shards);
     expect(store.data.upgrades.honey).toBeUndefined();
     expect(store.data.coins).toBe(100);
+    expect(store.data.sugar).toBe(0);
+    expect(store.data.jackpotPool).toBe(0);
     expect(stage.filled).toBe(filled + 1);
     expect(game.getRebirthPreview().available).toBe(false);
     // 永続強化が買える
@@ -243,20 +398,99 @@ describe('Game', () => {
   it('can rebirth at least 7 times', () => {
     game.start();
     for (let i = 0; i < 8; i++) {
-      game.debug.addCoins(rebirthRequirement(store.data.rebirths));
+      game.debug.addSugar(rebirthRequirement(store.data.rebirths));
       expect(game.rebirth()).toBe(true);
     }
     expect(store.data.rebirths).toBe(8);
   });
 
-  it('offline reward on start and via time skip', () => {
+  it('offline reward (sugar) on start and via time skip', () => {
     store.loadedLastSavedAt = Date.now() - 2 * 3600 * 1000;
     const off = record('offline:reward');
     game.start();
     expect(off.length).toBe(1);
     expect(off[0].seconds).toBeGreaterThanOrEqual(7199);
+    expect(store.data.sugar).toBe(off[0].amount);
     game.debug.setTimeSkip(100 * 3600);
     expect(off[1].seconds).toBe(8 * 3600);
+  });
+
+  it('missions: complete → claim gives reward once', () => {
+    game.start();
+    const done = record('mission:complete');
+    for (let i = 0; i < 100; i++) game.requestDrop(0), game.tick(10);
+    store.data.coins = 100;
+    game.tick(1100);
+    expect(done.map((d) => d.missionId)).toContain('ms_drop_100');
+    const m = game.getMissions().find((x) => x.id === 'ms_drop_100')!;
+    expect(m.done).toBe(true);
+    expect(m.name).toBeTruthy();
+    expect(m.reward.sugar).toBeGreaterThan(0);
+    const before = store.data.sugar;
+    expect(game.claimMission('ms_drop_100')).toBe(true);
+    expect(store.data.sugar).toBe(before + m.reward.sugar);
+    expect(game.claimMission('ms_drop_100')).toBe(false);
+    expect(game.claimMission('ms_rebirth_7')).toBe(false);
+    expect(game.getMissions().length).toBe(MISSIONS.length);
+    const g = game.getMissions().find((x) => x.id === 'ms_gate_100')!;
+    expect(g.target).toBe(100);
+  });
+
+  it('outfits: mission reward unlocks pajama; condition unlocks magical; setOutfit', () => {
+    game.start();
+    const unl = record('outfit:unlocked');
+    const chg = record('outfit:changed');
+    expect(game.getOutfits().filter((o) => o.unlocked).map((o) => o.id)).toEqual(['default']);
+    expect(game.setOutfit('pajama')).toBe(false);
+    store.data.feverCount = 20;
+    game.debug.addCoins(1);
+    game.tick(1100);
+    expect(game.claimMission('ms_fever_20')).toBe(true);
+    expect(unl.map((u) => u.outfitId)).toContain('pajama');
+    expect(game.setOutfit('pajama')).toBe(true);
+    expect(chg[0].outfitId).toBe('pajama');
+    expect(store.data.outfit).toBe('pajama');
+    store.data.rebirths = 2;
+    game.debug.addCoins(1);
+    game.tick(1100);
+    expect(store.data.outfits).toContain('magical');
+    game.debug.unlockAllOutfits();
+    expect(game.getOutfits().every((o) => o.unlocked)).toBe(true);
+  });
+
+  it('migrates an old save (no sugar): resets normal upgrades, grants sugar, clamps coins', () => {
+    const d = defaultSave();
+    d.coins = 5e12;
+    d.totalDropped = 5000;
+    d.totalEarned = 1e10;
+    d.rebirths = 1;
+    d.upgrades = { honey: 40, spoon: 3, m_bless: 2 };
+    delete (d as Partial<typeof d>).flags;
+    (d as { flags: Record<string, unknown> }).flags = {};
+    store.data = d;
+    game.dispose();
+    game = new Game(stage, audio, { autoLoop: false, rng: seeded(2), data: { collectibles, diary, profile, voiceLines } });
+    game.start();
+    expect(store.data.flags.econV2).toBe(true);
+    expect(store.data.upgrades).toEqual({ m_bless: 2 });
+    expect(store.data.sugar).toBeGreaterThan(1000);
+    expect(store.data.coins).toBe(1000);
+    // 2回目の起動では何もしない
+    const sugar = store.data.sugar;
+    game.dispose();
+    game = new Game(stage, audio, { autoLoop: false, rng: seeded(2), data: { collectibles, diary, profile, voiceLines } });
+    game.start();
+    expect(store.data.sugar).toBe(sugar);
+  });
+
+  it('new voice triggers stay silent without data', () => {
+    game.start();
+    const says = record('chara:say');
+    game.tick(8000);
+    expect(game.say('slotWin' as never)).toBe(false);
+    game.debug.forceSlot('sugarS');
+    game.tick(SLOT_REACH_MS + 10);
+    expect(says.length).toBe(0);
   });
 
   it('chara:say: tap immediate with voice; cooldown for normal triggers', () => {

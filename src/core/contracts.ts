@@ -89,6 +89,62 @@ export interface UpgradeView {
   unlockHint?: string;
 }
 
+/** ミッション（おねがいごと）の表示用ビュー */
+export interface MissionView {
+  id: string;
+  /** MISSION_TEXTS の name（無ければ id） */
+  name: string;
+  description: string;
+  category: string;
+  done: boolean;
+  claimed: boolean;
+  /** 進捗（current / target） */
+  current: number;
+  target: number;
+  /** 受け取ったときにもらえるもの（現時点のシュガー単位で計算） */
+  reward: { sugar: number; shards: number; outfit?: string };
+  rewardText: string;
+}
+
+/** 着せ替え衣装の表示用ビュー */
+export interface OutfitView {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  equipped: boolean;
+  /** 未解放時の入手ヒント */
+  hint: string;
+}
+
+/** 通貨・ベット・両替・スロットの状態（HUD・おかし工房用） */
+export interface EconomyView {
+  coins: number;
+  sugar: number;
+  /** 現在のベット（1回の投入で消費する枚数＝払い戻し倍率） */
+  bet: number;
+  betLevel: number;
+  betMaxLevel: number;
+  /** 選べるベット（index = level） */
+  betOptions: number[];
+  /** 両替レート：ゆめコイン何枚でシュガー1（倍率前） */
+  exchangeRate: number;
+  /** ゆめコイン1枚あたりのシュガー（倍率込み） */
+  sugarPerCoin: number;
+  /** 両替に使える最大枚数（手元に残す分を除く） */
+  exchangeMax: number;
+  /** 両替で手元に残す枚数 */
+  exchangeReserve: number;
+  slotStock: number;
+  slotStockMax: number;
+  slotBusy: boolean;
+  jackpotPool: number;
+  jackpotWinRate: number;
+  /** この夜に集めたシュガー（転生条件） */
+  runSugar: number;
+}
+
 export interface GameAPI {
   /** プレイヤーのタップによる投入要求 */
   requestDrop(xNorm: number): void;
@@ -107,6 +163,18 @@ export interface GameAPI {
   getAffection(): { value: number; level: number; name: string; progress: number; next: number | null };
   /** 現在のコイン1枚あたり価値など、HUD表示用の派生値 */
   getDerived(): { coinValue: number; autoDropPerSec: number; specialRate: number; feverReady: boolean; inFever: boolean; feverRemainMs: number };
+  // ── 第2イテレーション追加 ──
+  /** おかし工房：ゆめコインをスターシュガーに両替。得たシュガーを返す（0 = 失敗） */
+  exchange(amountCoins: number): number;
+  /** ベット（ほしのおさら）のレベルを選ぶ（0..betMaxLevel）。成功で true */
+  setBet(level: number): boolean;
+  getEconomy(): EconomyView;
+  getMissions(): MissionView[];
+  /** 達成済みミッションの報酬を受け取る。成功で true */
+  claimMission(id: string): boolean;
+  getOutfits(): OutfitView[];
+  /** 衣装を着替える（解放済みのみ）。成功で true、'outfit:changed' を発火 */
+  setOutfit(id: string): boolean;
   save(): void;
   resetAll(): void;
   /** デバッグ用 */
@@ -119,5 +187,14 @@ export interface GameAPI {
     dropSpecial(kind: import('./types').CoinKind): void;
     setTimeSkip(seconds: number): void;
     maxAffection(): void;
+    addSugar(n: number): void;
+    /** ほしのゲート入賞を強制（保留 +1） */
+    forceChucker(): void;
+    /** 指定の役でスロットを1回まわす（roleId は src/game/slot.ts の SlotRoleId） */
+    forceSlot(roleId: string): void;
+    /** ムーンジャックポット抽選を強制（win 指定で当否も固定） */
+    forceJackpot(win?: boolean): void;
+    completeAllMissions(): void;
+    unlockAllOutfits(): void;
   };
 }

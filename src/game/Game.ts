@@ -1,18 +1,27 @@
-import type { AudioAPI, GameAPI, SeId, StageAPI, UpgradeView } from '../core/contracts';
+import type {
+  AudioAPI, EconomyView, GameAPI, MissionView, OutfitView, SeId, StageAPI, UpgradeView,
+} from '../core/contracts';
 import { bus } from '../core/events';
 import { defaultSave, store } from '../core/store';
 import type { CoinKind } from '../core/types';
-import { COIN_INFO, COLLECTIBLES, DIARY, PROFILE, VOICE_LINES } from '../data';
+import { COIN_INFO, COLLECTIBLES, COLLECTION_SETS, DIARY, PROFILE, VOICE_LINES } from '../data';
 import type { CollectibleDef, DiaryEntry, ProfileEntry, VoiceLine, VoiceTrigger } from '../data/schema';
 import {
-  BALANCE, coinReward, computeStats, offlineReward, pickSpecialKind, rebirthRequirement, rebirthShards, rollCoinKind,
-  type Stats,
+  BALANCE, computeStats, exchangeSugar, medalReward, offlineReward, pickSpecialKind, rebirthRequirement,
+  rebirthShards, rollCoinKind, sugarReward, type Stats,
 } from './balance';
 import { formatDuration, formatNumber } from './format';
 import { findNewlyUnlocked, pickCollectible } from './items';
-import { ROULETTE_PARAMS, ROULETTE_SEGMENTS, ROULETTE_SPIN_MS, pickRouletteIndex } from './roulette';
+import { migrateSave } from './migrate';
+import { MISSIONS, MISSION_MAP, conditionProgress, type MissionDef } from './missions';
+import { OUTFITS, isOutfitId } from './outfits';
+import {
+  JACKPOT_SPIN_MS, SLOT_GAP_MS, SLOT_PARAMS, SLOT_ROLE_MAP, SLOT_STOCK_MAX, makeReels, pickSlotRole, slotDuration,
+  type SlotRoleId,
+} from './slot';
+import { missionText, outfitText } from './texts';
 import { AFFECTION_MAX_POINTS, affectionLevel, affectionProgress, contextFromSave, describeCondition, evaluateCondition } from './unlock';
-import { UPGRADES, UPGRADE_MAP, effectText, isPermanent, upgradeCost, type UpgradeId } from './upgrades';
+import { BET_TABLE, UPGRADES, UPGRADE_MAP, effectText, isPermanent, upgradeCost, type UpgradeId } from './upgrades';
 import { FALLBACK_LINES, VOICE_COOLDOWN_MS, VOICE_PRIORITY, pickVoiceLine } from './voice';
 
 export interface GameData {
@@ -35,6 +44,10 @@ const SAVE_INTERVAL = 10_000;
 const UNLOCK_CHECK_INTERVAL = 1000;
 const IDLE_MS = 30_000;
 const TALK_AFFECTION_COOLDOWN = 20_000;
+const SLOT_SLOW_VOICE_COOLDOWN = 20_000;
+
+/** 第2イテレーションで追加したボイストリガー（データが無ければ発話しない） */
+type NewTrigger = 'chucker' | 'slotReach' | 'slotWin' | 'slotLose' | 'jackpot' | 'mission' | 'outfit' | 'sugarExchange';
 
 interface Scheduled {
   at: number;
@@ -44,7 +57,8 @@ interface Scheduled {
 /**
  * コアロジック（経済・成長・進行）。
  * - 時間は内部クロック（tick の dt 累積）で管理し、テストから tick() で進められる。
- * - スタミナ・待機ロックは一切なし。タップ・フィーバー・ルーレットはいつでも連続実行できる。
+ * - スタミナ・待機ロックなし。ゆめコインが尽きても「ミルティのおまけ」でその場で補充される。
+ * - 通貨: ゆめコイン（投入用・残機）／スターシュガー（強化用）／月のかけら（永続強化）
  */
 export class Game implements GameAPI {
   private readonly data: GameData;
@@ -67,11 +81,15 @@ export class Game implements GameAPI {
   private autoAcc = 0;
   private freeAcc = 0;
   private freeQueue: CoinKind[] = [];
+  private lastCollectAt = -Infinity;
 
-  // ルーレット
-  private rouletteQueue = 0;
-  private rouletteBusy = false;
-  private rouletteScreen = { x: 0, y: 0 };
+  // スロット・ジャックポット
+  private slotBusy = false;
+  private jackpotBusy = false;
+  private forcedRoles: SlotRoleId[] = [];
+  private forcedJackpot: boolean | null = null;
+  private lastSlotScreen = { x: -1, y: -1 };
+  private lastSlowVoiceAt = -Infinity;
 
   // スケジューラ
   private scheduled: Scheduled[] = [];
@@ -91,6 +109,7 @@ export class Game implements GameAPI {
   // 間引き emit / 定期処理
   private dirty = false;
   private gaugeDirty = false;
+  private poolDirty = false;
   private lastStateEmit = -Infinity;
   private saveAcc = 0;
   private unlockDirty = true;
@@ -115,6 +134,7 @@ export class Game implements GameAPI {
     if (this.started) return;
     this.started = true;
     const d = store.data;
+    const migrated = migrateSave(d);
     this.recompute();
 
     // 盤面
@@ -131,7 +151,6 @@ export class Game implements GameAPI {
     this.applyStageParams();
 
     // フィーバー中にリロード／タブが破棄された場合は残り時間から再開する
-    // （発動時にゲージは 0 になっているので、再開しないとフィーバーが丸ごと失われる）
     const feverRemain = d.stats.feverRemainMs ?? 0;
     if (Number.isFinite(feverRemain) && feverRemain > 0) this.resumeFever(feverRemain);
 
@@ -139,9 +158,17 @@ export class Game implements GameAPI {
       bus.on('coin:collected', (p) => this.onCoinCollected(p.kind, p.screenX, p.screenY)),
       bus.on('coin:lost', (p) => this.onCoinLost(p.kind)),
       bus.on('item:collected', (p) => this.onItemCollected(p.itemId)),
+      bus.on('chucker:in', (p) => this.onChuckerIn(p.screenX, p.screenY)),
     );
 
     this.audio.playBgm('main');
+
+    if (migrated) {
+      bus.emit('toast', {
+        text: `おかし屋さんがリニューアル！ スターシュガー ${formatNumber(migrated.sugar)} をプレゼント`,
+        icon: '🍬',
+      });
+    }
 
     // オフライン報酬（時間が経たないと遊べない要素ではなく、純粋なおまけ）
     const last = store.loadedLastSavedAt;
@@ -152,6 +179,12 @@ export class Game implements GameAPI {
       if (returned) this.save();
     }
     if (!returned) this.say('start');
+
+    // 保存されていたスロット保留を消化
+    d.slotStock = Math.max(0, Math.min(SLOT_STOCK_MAX, Math.floor(d.slotStock || 0)));
+    bus.emit('slot:stock', { count: d.slotStock });
+    bus.emit('jackpot:pool', { pool: d.jackpotPool });
+    if (d.slotStock > 0) this.schedule(1200, () => this.startNextSpin());
 
     this.checkUnlocks(true);
     this.flushState();
@@ -190,7 +223,6 @@ export class Game implements GameAPI {
         if (this.hiddenAt !== null) {
           const sec = (Date.now() - this.hiddenAt) / 1000;
           this.hiddenAt = null;
-          // 付与したら即セーブして lastSavedAt を進める（次の定期セーブ前に落ちると、次回起動時に同じ時間ぶん再付与されるため）
           if (sec >= BALANCE.offlineMinSeconds && this.grantOffline(sec)) this.save();
         }
       }
@@ -218,7 +250,7 @@ export class Game implements GameAPI {
       }
     }
 
-    // フィーバー
+    // フィーバー（無料コインが降る）
     if (this.inFever) {
       if (this.clock >= this.feverEndAt) this.endFever();
       else {
@@ -234,23 +266,24 @@ export class Game implements GameAPI {
       }
     }
 
-    // オートドロップ
+    // オート投入（ゆめコインを消費。残りが少ないと止まる）
     if (this.stats.autoRate > 0) {
       this.autoAcc += sec * this.stats.autoRate;
       while (this.autoAcc >= 1) {
-        if (this.stage.getCoinCount() >= BALANCE.autoCoinCap) {
+        const bet = this.stats.bet;
+        if (this.stage.getCoinCount() >= BALANCE.autoCoinCap || store.data.coins < bet * BALANCE.autoReserveDrops) {
           this.autoAcc = Math.min(this.autoAcc, 1);
           break;
         }
         this.autoAcc -= 1;
-        this.dropFree(this.rollKind());
-        store.data.totalDropped += 1;
+        this.spendDrop(1);
         this.addStat('autoDropped', 1);
+        this.dropFree(this.rollKind());
         if (this.rng() < this.stats.itemRate * 0.3) this.dropRandomItem();
       }
     }
 
-    // 無料コインキュー（コインの雨・ジャックポット等）
+    // 無料コインキュー（払い出しの溢れ分など）
     if (this.freeQueue.length) {
       this.freeAcc += sec * BALANCE.freeQueuePerSec;
       while (this.freeAcc >= 1 && this.freeQueue.length) {
@@ -283,7 +316,7 @@ export class Game implements GameAPI {
       this.save();
     }
 
-    if ((this.dirty || this.gaugeDirty) && this.clock - this.lastStateEmit >= STATE_EMIT_INTERVAL) this.flushState();
+    if ((this.dirty || this.gaugeDirty || this.poolDirty) && this.clock - this.lastStateEmit >= STATE_EMIT_INTERVAL) this.flushState();
   }
 
   private flushState(): void {
@@ -291,6 +324,10 @@ export class Game implements GameAPI {
     if (this.gaugeDirty) {
       this.gaugeDirty = false;
       bus.emit('fever:gauge', { value: store.data.feverGauge });
+    }
+    if (this.poolDirty) {
+      this.poolDirty = false;
+      bus.emit('jackpot:pool', { pool: store.data.jackpotPool });
     }
     this.dirty = false;
     bus.emit('state:changed', {});
@@ -302,12 +339,23 @@ export class Game implements GameAPI {
   }
 
   private recompute(): void {
-    this.stats = computeStats(store.data);
+    this.stats = computeStats({ ...store.data, completedSets: this.completedSets() });
+  }
+
+  /** そろえたコレクションセット */
+  private completedSets(): string[] {
+    const c = store.data.collection;
+    return COLLECTION_SETS.filter((s) => s.itemIds.length > 0 && s.itemIds.every((id) => (c[id]?.count ?? 0) > 0)).map((s) => s.id);
   }
 
   private applyStageParams(): void {
-    this.stage.setPusher({ speed: this.stats.pusherSpeed, stroke: this.stats.pusherStroke });
-    this.stage.setSideGuard(this.stats.sideGuard);
+    const s = this.stats;
+    this.stage.setPusher({ speed: s.pusherSpeed, stroke: s.pusherStroke });
+    this.stage.setSideGuard(s.sideGuard);
+    this.stage.setChucker({
+      speed: s.chuckerSpeed,
+      width: s.chuckerWidth * (this.inFever ? BALANCE.feverGateWidth : 1),
+    });
   }
 
   // ───────────────────────── 投入 ─────────────────────────
@@ -318,7 +366,7 @@ export class Game implements GameAPI {
   }
 
   private rollKind(): CoinKind {
-    return rollCoinKind(this.effectiveSpecialRate(), this.rng);
+    return rollCoinKind(this.effectiveSpecialRate(), this.rng, this.stats.unicornWeight);
   }
 
   private randomX(): number {
@@ -330,15 +378,28 @@ export class Game implements GameAPI {
     bus.emit('coin:dropped', { kind, xNorm: x });
   }
 
+  /** n 回分の投入コストを払い、統計とジャックポットプールを進める */
+  private spendDrop(n: number): void {
+    const d = store.data;
+    const bet = this.stats.bet;
+    d.coins -= n * bet;
+    d.totalDropped += n;
+    this.addStat('dropped', n);
+    d.jackpotPool += n * bet * BALANCE.jackpotPoolPerDrop * this.stats.poolRate;
+    this.poolDirty = true;
+    this.unlockDirty = true;
+  }
+
   requestDrop(xNorm: number): void {
     const d = store.data;
     this.lastInputAt = this.clock;
-    const want = this.stats.perTap;
-    if (d.coins < 1) this.giveOmake();
-    const n = Math.max(1, Math.min(want, Math.floor(d.coins)));
-    d.coins -= n;
-    d.totalDropped += n;
-    this.addStat('dropped', n);
+    const bet = this.stats.bet;
+    if (d.coins < bet && !this.giveOmake()) {
+      this.se('error');
+      return;
+    }
+    const n = Math.max(1, Math.min(this.stats.perTap, Math.floor(d.coins / bet)));
+    this.spendDrop(n);
     const spread = 0.13;
     for (let i = 0; i < n; i++) {
       const off = (i - (n - 1) / 2) * spread + (this.rng() - 0.5) * 0.04;
@@ -352,15 +413,32 @@ export class Game implements GameAPI {
     this.markDirty();
   }
 
-  /** ミルティのおまけ：所持0でも即座に補充（待ち時間なし） */
-  private giveOmake(): void {
+  /** 盤面が落ち着いているか（おまけを出してよいか） */
+  private boardSettled(): boolean {
+    return (
+      !this.slotBusy && !this.jackpotBusy && store.data.slotStock <= 0 && !this.inFever &&
+      this.freeQueue.length === 0 && this.clock - this.lastCollectAt >= BALANCE.omakeSettleMs
+    );
+  }
+
+  /**
+   * ミルティのおまけ：投入できないとき、盤面が落ち着いていればその場で補充（待ち時間なし）。
+   * 盤面がまだ動いている（払い出し・スロット・フィーバー中）なら補充しない＝連打の抜け道にならない。
+   */
+  private giveOmake(): boolean {
     const d = store.data;
-    const amount = Math.max(BALANCE.omakeCoins, this.stats.perTap * 10);
+    if (!this.boardSettled()) {
+      bus.emit('toast', { text: 'まだコインがうごいてるよ。ちょっとだけ見ててね', icon: '👀' });
+      return false;
+    }
+    const amount = BALANCE.omakeDrops * BET_TABLE[this.stats.betMaxLevel];
     d.coins += amount;
     this.addStat('omake', 1);
+    this.unlockDirty = true;
     bus.emit('coins:empty', {});
     bus.emit('toast', { text: `ミルティのおまけ！ ゆめコイン +${formatNumber(amount)}`, icon: '🎀' });
     this.say('empty');
+    return true;
   }
 
   private dropRandomItem(): boolean {
@@ -376,13 +454,25 @@ export class Game implements GameAPI {
     const d = store.data;
     d.coins += amount;
     d.totalEarned += amount;
-    d.stats.runEarned = this.runEarned() + amount;
+    d.stats.runEarned = (d.stats.runEarned ?? 0) + amount;
     this.unlockDirty = true;
   }
 
-  private runEarned(): number {
+  /** スターシュガーを得る（screenX < 0 は位置なし＝HUD 付近に表示） */
+  private addSugar(amount: number, screenX = -1, screenY = -1): void {
+    if (!(amount > 0)) return;
     const d = store.data;
-    return d.stats.runEarned ?? (d.rebirths === 0 ? d.totalEarned : 0);
+    const a = Math.floor(amount);
+    if (a <= 0) return;
+    d.sugar += a;
+    this.addStat('sugarEarned', a);
+    this.addStat('runSugar', a);
+    bus.emit('reward:sugar', { amount: a, screenX, screenY });
+    this.unlockDirty = true;
+  }
+
+  private runSugar(): number {
+    return store.data.stats.runSugar ?? 0;
   }
 
   private addStat(key: string, n: number): void {
@@ -405,11 +495,14 @@ export class Game implements GameAPI {
   }
 
   private onCoinCollected(kind: CoinKind, screenX: number, screenY: number): void {
-    const amount = coinReward(kind, this.stats, this.inFever);
-    this.addCoins(amount);
+    this.lastCollectAt = this.clock;
+    const medals = medalReward(kind, this.stats, this.inFever);
+    this.addCoins(medals);
     this.addStat('collected', 1);
     this.addStat(`collected_${kind}`, 1);
-    bus.emit('reward:coins', { amount, screenX, screenY, kind });
+    bus.emit('reward:coins', { amount: medals, screenX, screenY, kind });
+    const sugar = sugarReward(kind, this.stats, this.inFever);
+    if (sugar > 0) this.addSugar(sugar, screenX, screenY);
 
     const g = this.stats.gaugeMult;
     switch (kind) {
@@ -417,16 +510,14 @@ export class Game implements GameAPI {
         this.addGauge(BALANCE.gaugePerDream * g);
         break;
       case 'star':
+        // ほしコイン：スロットの保留 +1
         this.addGauge(BALANCE.gaugePerSpecial * g);
-        this.rouletteScreen = { x: screenX, y: screenY };
         this.se('star');
-        this.queueRoulette();
+        this.addSlotStock(screenX, screenY);
         break;
       case 'moon':
-        if (this.inFever) {
-          // フィーバー中のつきコインは時間延長
-          this.feverEndAt += 2000;
-        } else this.addGauge(BALANCE.gaugePerMoon * g);
+        if (this.inFever) this.feverEndAt += 2000;
+        else this.addGauge(BALANCE.gaugePerMoon * g);
         this.se('star', { rate: 0.8 });
         break;
       case 'heart':
@@ -488,9 +579,179 @@ export class Game implements GameAPI {
       this.se('item');
       this.say('newItem');
       this.addAffection(1 * this.stats.affectionMult);
+      this.checkSetComplete(itemId);
     }
     this.unlockDirty = true;
     this.markDirty();
+  }
+
+  /** アイテム入手でセットがそろったら効果を反映して知らせる */
+  private checkSetComplete(itemId: string): void {
+    const c = store.data.collection;
+    for (const s of COLLECTION_SETS) {
+      if (!s.itemIds.includes(itemId)) continue;
+      if (s.itemIds.every((id) => (c[id]?.count ?? 0) > 0)) {
+        this.addStat('setsCompleted', 1);
+        bus.emit('toast', { text: `セット「${s.name}」がそろった！ ${s.bonusText}`, icon: '🎁' });
+        this.se('unlock');
+        this.recompute();
+        this.applyStageParams();
+      }
+    }
+  }
+
+  // ───────────────────────── ほしのゲート・スロット ─────────────────────────
+
+  private onChuckerIn(screenX: number, screenY: number): void {
+    this.addStat('chuckerIn', 1);
+    this.unlockDirty = true;
+    this.se('star', { rate: 1.2, volume: 0.8 });
+    this.addSlotStock(screenX, screenY);
+    if (this.clock - this.lastSlowVoiceAt >= SLOT_SLOW_VOICE_COOLDOWN && this.rng() < 0.25) {
+      if (this.sayNew('chucker')) this.lastSlowVoiceAt = this.clock;
+    }
+  }
+
+  /** スロットの保留 +1（最大 SLOT_STOCK_MAX。溢れた分は消える） */
+  private addSlotStock(screenX = -1, screenY = -1): void {
+    const d = store.data;
+    if (screenX >= 0) this.lastSlotScreen = { x: screenX, y: screenY };
+    if (d.slotStock >= SLOT_STOCK_MAX) {
+      this.addStat('slotOverflow', 1);
+      return;
+    }
+    d.slotStock += 1;
+    bus.emit('slot:stock', { count: d.slotStock });
+    this.startNextSpin();
+    this.markDirty();
+  }
+
+  private startNextSpin(): void {
+    const d = store.data;
+    if (this.slotBusy || this.jackpotBusy || d.slotStock <= 0) return;
+    d.slotStock -= 1;
+    bus.emit('slot:stock', { count: d.slotStock });
+    this.slotBusy = true;
+    const role = this.forcedRoles.length ? this.forcedRoles.shift()! : pickSlotRole(this.stats.slotLuck, this.rng);
+    const { reels, reach } = makeReels(role, this.rng);
+    this.addStat('slotSpins', 1);
+    this.unlockDirty = true;
+    bus.emit('slot:start', { reels, reach, resultId: role });
+    this.se('roulette', { volume: 0.7 });
+    if (reach) this.sayNew('slotReach');
+    this.schedule(slotDuration(reach), () => {
+      const label = this.applySlot(role);
+      this.se(role === 'miss' ? 'rouletteStop' : 'collectBig', role === 'miss' ? { volume: 0.6 } : undefined);
+      bus.emit('slot:result', { resultId: role, label });
+      this.slotBusy = false;
+      if (role === 'jackpot') this.startJackpot();
+      else this.schedule(SLOT_GAP_MS, () => this.startNextSpin());
+      this.markDirty();
+    });
+  }
+
+  /** スロットの役を適用し、表示ラベルを返す */
+  private applySlot(role: SlotRoleId): string {
+    const s = this.stats;
+    const P = SLOT_PARAMS;
+    const unit = s.sugarUnit * s.slotRewardMult;
+    const pos = this.lastSlotScreen;
+    if (role !== 'miss') {
+      this.addStat('slotWins', 1);
+      if (role !== 'jackpot') this.sayNew('slotWin');
+    }
+    switch (role) {
+      case 'sugarS': {
+        const a = Math.max(1, Math.round(P.sugarS * unit));
+        this.addSugar(a, pos.x, pos.y);
+        return `スターシュガー +${formatNumber(a)}`;
+      }
+      case 'sugarM': {
+        const a = Math.max(1, Math.round(P.sugarM * unit));
+        this.addSugar(a, pos.x, pos.y);
+        return `スターシュガー たくさん！ +${formatNumber(a)}`;
+      }
+      case 'coins': {
+        const n = Math.max(1, Math.round(P.coinsPayout * s.slotRewardMult));
+        this.payout(n);
+        return `コインシャワー ${n}まい！`;
+      }
+      case 'fever':
+        if (this.inFever) {
+          this.feverEndAt += 5000;
+          return 'スターシャワー +5秒！';
+        }
+        this.startFever();
+        return 'スターシャワー はじまるよ！';
+      case 'heart': {
+        this.addAffection(P.heartAffection * s.affectionMult);
+        const a = Math.max(1, Math.round(P.heartSugar * unit));
+        this.addSugar(a, pos.x, pos.y);
+        return `なかよし度アップ ＆ シュガー +${formatNumber(a)}`;
+      }
+      case 'item': {
+        const a = Math.max(1, Math.round(P.itemSugar * unit));
+        this.addSugar(a, pos.x, pos.y);
+        return this.dropRandomItem() ? 'たからものが ころがってくるよ！' : `スターシュガー +${formatNumber(a)}`;
+      }
+      case 'jackpot':
+        return 'ムーンジャックポット チャンス！';
+      default:
+        if (this.clock - this.lastSlowVoiceAt >= SLOT_SLOW_VOICE_COOLDOWN && this.rng() < 0.3) {
+          if (this.sayNew('slotLose')) this.lastSlowVoiceAt = this.clock;
+        }
+        return 'ざんねん…';
+    }
+  }
+
+  /** 盤面へコインを払い出す（盤面上限を超える分は無料キューへ） */
+  private payout(count: number): void {
+    const room = Math.max(0, BALANCE.freeCoinCap - this.stage.getCoinCount());
+    const now = Math.min(count, room);
+    if (now > 0) this.stage.payout(now, 'dream');
+    for (let i = now; i < count; i++) this.freeQueue.push('dream');
+    this.lastCollectAt = this.clock;
+  }
+
+  // ───────────────────────── ムーンジャックポット ─────────────────────────
+
+  private startJackpot(): void {
+    const d = store.data;
+    this.jackpotBusy = true;
+    this.addStat('jackpotStarts', 1);
+    this.unlockDirty = true;
+    const bet = this.stats.bet;
+    d.jackpotPool = Math.max(d.jackpotPool, BALANCE.jackpotSeed * bet);
+    bus.emit('jackpot:start', { pool: d.jackpotPool });
+    this.se('jackpot', { volume: 0.7 });
+    this.say('jackpot');
+    this.schedule(JACKPOT_SPIN_MS, () => {
+      const win = this.forcedJackpot ?? this.rng() < this.stats.jackpotWinRate;
+      this.forcedJackpot = null;
+      if (win) {
+        const amount = Math.floor(Math.max(d.jackpotPool, BALANCE.jackpotSeed * bet));
+        const physical = Math.min(BALANCE.jackpotPhysicalMax, Math.floor(amount / bet));
+        this.payout(physical);
+        // 盤面に出した分（拾うとベット倍で戻る）を除いた残りは直接加算
+        this.addCoins(Math.max(0, amount - physical * bet));
+        d.jackpotPool = BALANCE.jackpotSeed * bet;
+        this.addStat('jackpotWins', 1);
+        this.se('jackpot');
+        bus.emit('toast', { text: `ムーンジャックポット！！ ゆめコイン ${formatNumber(amount)}`, icon: '🌕' });
+        bus.emit('jackpot:result', { win: true, amount });
+        this.sayNew('jackpot');
+      } else {
+        const sugar = Math.max(1, Math.round(BALANCE.jackpotConsolation * this.stats.sugarUnit));
+        this.addSugar(sugar);
+        bus.emit('toast', { text: `おしい！ ざんねん賞 スターシュガー +${formatNumber(sugar)}`, icon: '🍬' });
+        bus.emit('jackpot:result', { win: false, amount: sugar });
+        this.sayNew('slotLose');
+      }
+      this.poolDirty = true;
+      this.jackpotBusy = false;
+      this.schedule(SLOT_GAP_MS * 2, () => this.startNextSpin());
+      this.markDirty(true);
+    });
   }
 
   // ───────────────────────── なかよし度 ─────────────────────────
@@ -499,7 +760,7 @@ export class Game implements GameAPI {
     if (points <= 0) return;
     const d = store.data;
     const before = affectionLevel(d.affection);
-    d.affection = Math.min(d.affection + points, AFFECTION_MAX_POINTS * 4);
+    d.affection = Math.min(d.affection + points, Math.max(AFFECTION_MAX_POINTS * 4, 1e5));
     const level = affectionLevel(d.affection);
     bus.emit('affection:changed', { value: d.affection, level });
     if (level > before) {
@@ -523,19 +784,21 @@ export class Game implements GameAPI {
       this.se('error');
       return false;
     }
+    store.data.feverGauge = 0;
     this.startFever();
     return true;
   }
 
+  /** フィーバー開始（ゲージは呼び出し側で消費する。スロット役ではゲージを使わない） */
   private startFever(): void {
     const d = store.data;
     this.inFever = true;
     this.feverEndAt = this.clock + this.stats.feverDurationMs;
     this.feverAcc = 0;
-    d.feverGauge = 0;
     d.feverCount += 1;
     this.gaugeDirty = true;
     this.stage.setFever(true);
+    this.applyStageParams();
     this.audio.playBgm('fever');
     this.se('feverStart');
     bus.emit('fever:start', { durationMs: this.stats.feverDurationMs });
@@ -550,6 +813,7 @@ export class Game implements GameAPI {
     this.feverEndAt = this.clock + Math.min(remainMs, this.stats.feverDurationMs + 60_000);
     this.feverAcc = 0;
     this.stage.setFever(true);
+    this.applyStageParams();
     this.audio.playBgm('fever');
     bus.emit('fever:start', { durationMs: this.feverEndAt - this.clock });
   }
@@ -558,6 +822,7 @@ export class Game implements GameAPI {
     if (!this.inFever) return;
     this.inFever = false;
     this.stage.setFever(false);
+    this.applyStageParams();
     this.audio.playBgm('main');
     this.se('feverEnd');
     bus.emit('fever:end', {});
@@ -566,101 +831,76 @@ export class Game implements GameAPI {
     this.markDirty(true);
   }
 
-  // ───────────────────────── ルーレット ─────────────────────────
-
-  private queueRoulette(): void {
-    this.rouletteQueue += 1;
-    if (!this.rouletteBusy) this.startNextRoulette();
-  }
-
-  private startNextRoulette(): void {
-    if (this.rouletteQueue <= 0) return;
-    this.rouletteQueue -= 1;
-    this.rouletteBusy = true;
-    const idx = pickRouletteIndex(this.rng);
-    this.addStat('roulette', 1);
-    bus.emit('roulette:start', { resultIndex: idx });
-    this.se('roulette');
-    this.schedule(ROULETTE_SPIN_MS, () => {
-      const label = this.applyRoulette(idx);
-      this.se('rouletteStop');
-      bus.emit('roulette:result', { rewardId: ROULETTE_SEGMENTS[idx].id, label });
-      this.rouletteBusy = false;
-      if (this.rouletteQueue > 0) this.schedule(400, () => this.startNextRoulette());
-      this.markDirty();
-    });
-  }
-
   private schedule(delayMs: number, fn: () => void): void {
     this.scheduled.push({ at: this.clock + delayMs, fn });
   }
 
-  /** ルーレット報酬を適用し、表示ラベルを返す */
-  private applyRoulette(idx: number): string {
-    const seg = ROULETTE_SEGMENTS[idx];
-    const P = ROULETTE_PARAMS;
+  // ───────────────────────── 両替・ベット ─────────────────────────
+
+  exchange(amountCoins: number): number {
+    this.lastInputAt = this.clock;
+    const d = store.data;
     const s = this.stats;
-    const pos = this.rouletteScreen;
-    const giveCoins = (mult: number) => {
-      const amt = Math.max(1, Math.round(s.coinValue * mult * s.rouletteMult * (this.inFever ? s.feverMult : 1)));
-      this.addCoins(amt);
-      bus.emit('reward:coins', { amount: amt, screenX: pos.x, screenY: pos.y, kind: 'star' });
-      return amt;
-    };
-    let label: string;
-    switch (seg.id) {
-      case 'coins':
-        label = `ゆめコイン +${formatNumber(giveCoins(P.coinsMult))}`;
-        break;
-      case 'coinsBig':
-        label = `おおもうけ！ ゆめコイン +${formatNumber(giveCoins(P.coinsBigMult))}`;
-        break;
-      case 'rain':
-        for (let i = 0; i < P.rainCount; i++) this.freeQueue.push(this.rollKindNoStar());
-        label = `コインの雨 ${P.rainCount}まい！`;
-        break;
-      case 'gauge':
-        if (this.inFever) {
-          this.feverEndAt += 5000;
-          label = 'スターシャワー +5秒！';
-        } else {
-          this.addGauge(P.gaugeAdd);
-          label = `スターシャワーゲージ +${Math.round(P.gaugeAdd * 100)}%`;
-        }
-        break;
-      case 'item':
-        if (this.dropRandomItem()) label = 'たからものが ころがってくるよ！';
-        else label = `ゆめコイン +${formatNumber(giveCoins(P.coinsMult))}`;
-        break;
-      case 'unicorn':
-        for (let i = 0; i < P.unicornCount; i++) this.freeQueue.unshift('unicorn');
-        label = `ユニコーンコイン ${P.unicornCount}まい！`;
-        break;
-      case 'heart':
-        this.addAffection(P.heartAdd * s.affectionMult);
-        label = `なかよし度 +${P.heartAdd}`;
-        break;
-      case 'jackpot': {
-        const amt = giveCoins(P.jackpotMult);
-        for (let i = 0; i < P.jackpotShower; i++) this.freeQueue.push(i % 10 === 0 ? 'unicorn' : this.rollKindNoStar());
-        this.addStat('jackpot', 1);
-        this.se('jackpot');
-        this.say('jackpot');
-        bus.emit('toast', { text: `ジャックポット！！ +${formatNumber(amt)}`, icon: '🌟' });
-        label = `ジャックポット！ +${formatNumber(amt)} ＆ コインシャワー`;
-        break;
-      }
-      default:
-        label = '';
+    const reserve = this.exchangeReserve();
+    const max = Math.max(0, Math.floor(d.coins - reserve));
+    const want = Math.floor(Math.min(Number.isFinite(amountCoins) ? amountCoins : 0, max));
+    const sugar = exchangeSugar(want, s);
+    if (sugar < 1) {
+      this.se('error');
+      return 0;
     }
-    if (seg.id !== 'jackpot') this.say('roulette');
-    return label;
+    // シュガーに換算されない端数は手元に残す
+    const used = Math.min(want, Math.ceil((sugar * s.exchangeRate) / (s.sugarMult * s.exchangeMult)));
+    d.coins -= used;
+    this.addStat('exchanged', used);
+    this.addSugar(sugar);
+    this.se('upgrade', { rate: 1.2 });
+    this.sayNew('sugarExchange');
+    this.unlockDirty = true;
+    this.markDirty(true);
+    return sugar;
   }
 
-  /** 無料コインの種類（ルーレットの連鎖が止まらないよう、ほしコインは除外） */
-  private rollKindNoStar(): CoinKind {
-    const k = this.rollKind();
-    return k === 'star' ? 'dream' : k;
+  private exchangeReserve(): number {
+    return BALANCE.exchangeReserveDrops * this.stats.bet;
+  }
+
+  setBet(level: number): boolean {
+    this.lastInputAt = this.clock;
+    if (!Number.isFinite(level)) return false;
+    const lv = Math.floor(level);
+    if (lv < 0 || lv > this.stats.betMaxLevel) {
+      this.se('error');
+      return false;
+    }
+    store.data.flags.betLevel = lv;
+    this.recompute();
+    this.se('button');
+    this.markDirty(true);
+    return true;
+  }
+
+  getEconomy(): EconomyView {
+    const d = store.data;
+    const s = this.stats;
+    return {
+      coins: d.coins,
+      sugar: d.sugar,
+      bet: s.bet,
+      betLevel: s.betLevel,
+      betMaxLevel: s.betMaxLevel,
+      betOptions: BET_TABLE.slice(0, s.betMaxLevel + 1),
+      exchangeRate: s.exchangeRate,
+      sugarPerCoin: (s.sugarMult * s.exchangeMult) / s.exchangeRate,
+      exchangeMax: Math.max(0, Math.floor(d.coins - this.exchangeReserve())),
+      exchangeReserve: this.exchangeReserve(),
+      slotStock: d.slotStock,
+      slotStockMax: SLOT_STOCK_MAX,
+      slotBusy: this.slotBusy || this.jackpotBusy,
+      jackpotPool: d.jackpotPool,
+      jackpotWinRate: s.jackpotWinRate,
+      runSugar: this.runSugar(),
+    };
   }
 
   // ───────────────────────── アップグレード ─────────────────────────
@@ -684,7 +924,7 @@ export class Game implements GameAPI {
       const level = Math.min(def.maxLevel, d.upgrades[def.id] ?? 0);
       const maxed = level >= def.maxLevel;
       const cost = maxed ? 0 : upgradeCost(def, level);
-      const wallet = def.currency === 'sugar' ? d.coins : d.moonShards;
+      const wallet = def.currency === 'sugar' ? d.sugar : d.moonShards;
       const { locked, hint } = this.isUpgradeLocked(def.id);
       return {
         id: def.id,
@@ -715,13 +955,15 @@ export class Game implements GameAPI {
     }
     const cost = upgradeCost(def, level);
     if (def.currency === 'sugar') {
-      if (d.coins < cost) return this.fail();
-      d.coins -= cost;
+      if (d.sugar < cost) return this.fail();
+      d.sugar -= cost;
     } else {
       if (d.moonShards < cost) return this.fail();
       d.moonShards -= cost;
     }
     d.upgrades[id] = level + 1;
+    // ベットを買ったら新しいベットに切り替える（あとから下げられる）
+    if (id === 'bet') d.flags.betLevel = level + 1;
     this.recompute();
     this.applyStageParams();
     this.addStat('upgradesBought', 1);
@@ -738,18 +980,154 @@ export class Game implements GameAPI {
     return false;
   }
 
+  // ───────────────────────── ミッション ─────────────────────────
+
+  private missionReward(def: MissionDef): { sugar: number; shards: number; outfit?: string } {
+    const s = this.stats;
+    const unit = BET_TABLE[s.betMaxLevel] * s.sugarMult * s.missionRewardMult;
+    return {
+      sugar: def.reward.sugarUnits ? Math.max(1, Math.round(def.reward.sugarUnits * unit)) : 0,
+      shards: def.reward.shards ?? 0,
+      outfit: def.reward.outfit,
+    };
+  }
+
+  getMissions(): MissionView[] {
+    const d = store.data;
+    const ctx = contextFromSave(d);
+    return MISSIONS.map((def) => {
+      const st = d.missions[def.id];
+      const t = missionText(def.id);
+      const p = conditionProgress(def.condition, ctx);
+      const reward = this.missionReward(def);
+      const parts: string[] = [];
+      if (reward.sugar) parts.push(`スターシュガー ${formatNumber(reward.sugar)}`);
+      if (reward.shards) parts.push(`月のかけら ${reward.shards}`);
+      if (reward.outfit) parts.push(`いしょう「${outfitText(reward.outfit).name}」`);
+      return {
+        id: def.id,
+        name: t.name,
+        description: t.description || describeCondition(def.condition, this.itemName, (id) => missionText(id).name, (id) => outfitText(id).name),
+        category: def.category,
+        done: !!st?.done,
+        claimed: !!st?.claimed,
+        current: Math.min(p.current, p.target),
+        target: p.target,
+        reward,
+        rewardText: parts.join(' ＋ '),
+      };
+    });
+  }
+
+  private itemName = (id: string): string => this.data.collectibles.find((c) => c.id === id)?.name ?? '？？？';
+
+  claimMission(id: string): boolean {
+    this.lastInputAt = this.clock;
+    const def = MISSION_MAP[id];
+    const d = store.data;
+    const st = d.missions[id];
+    if (!def || !st?.done || st.claimed) {
+      this.se('error');
+      return false;
+    }
+    const r = this.missionReward(def);
+    st.claimed = true;
+    if (r.sugar) this.addSugar(r.sugar);
+    if (r.shards) {
+      d.moonShards += r.shards;
+      bus.emit('reward:shards', { amount: r.shards });
+    }
+    if (r.outfit) this.unlockOutfit(r.outfit);
+    this.addStat('missionsClaimed', 1);
+    this.se('upgrade');
+    this.unlockDirty = true;
+    this.markDirty(true);
+    return true;
+  }
+
+  private checkMissions(): void {
+    const d = store.data;
+    const ctx = contextFromSave(d);
+    for (const def of MISSIONS) {
+      const st = d.missions[def.id];
+      if (st?.done) continue;
+      if (evaluateCondition(def.condition, ctx)) {
+        d.missions[def.id] = { done: true, claimed: false };
+        bus.emit('mission:complete', { missionId: def.id });
+        this.se('unlock');
+        this.sayNew('mission');
+        this.unlockDirty = true;
+        bus.emit('toast', { text: `おねがいごと達成！「${missionText(def.id).name}」`, icon: '⭐' });
+        this.markDirty();
+      }
+    }
+  }
+
+  // ───────────────────────── 衣装 ─────────────────────────
+
+  getOutfits(): OutfitView[] {
+    const d = store.data;
+    return OUTFITS.map((o) => {
+      const t = outfitText(o.id);
+      return {
+        id: o.id,
+        name: t.name,
+        description: t.description,
+        icon: o.icon,
+        unlocked: d.outfits.includes(o.id),
+        equipped: d.outfit === o.id,
+        hint: o.hint,
+      };
+    });
+  }
+
+  setOutfit(id: string): boolean {
+    this.lastInputAt = this.clock;
+    const d = store.data;
+    if (!isOutfitId(id) || !d.outfits.includes(id)) {
+      this.se('error');
+      return false;
+    }
+    if (d.outfit === id) return true;
+    d.outfit = id;
+    bus.emit('outfit:changed', { outfitId: id });
+    this.se('button');
+    this.markDirty(true);
+    return true;
+  }
+
+  private unlockOutfit(id: string): boolean {
+    const d = store.data;
+    if (!isOutfitId(id) || d.outfits.includes(id)) return false;
+    d.outfits.push(id);
+    bus.emit('outfit:unlocked', { outfitId: id });
+    bus.emit('toast', { text: `あたらしいいしょう「${outfitText(id).name}」を手に入れた！`, icon: '👗' });
+    this.se('unlock');
+    this.sayNew('outfit');
+    this.unlockDirty = true;
+    this.markDirty();
+    return true;
+  }
+
+  private checkOutfits(): void {
+    const ctx = contextFromSave(store.data);
+    for (const o of OUTFITS) {
+      if (o.condition && evaluateCondition(o.condition, ctx)) this.unlockOutfit(o.id);
+    }
+  }
+
   // ───────────────────────── 転生（月の満ち欠け） ─────────────────────────
 
   getRebirthPreview(): { available: boolean; shards: number; requirement: string } {
     const d = store.data;
     const req = rebirthRequirement(d.rebirths);
-    const run = this.runEarned();
+    const run = this.runSugar();
     const pending = d.stats.pendingShards ?? 0;
     const available = run >= req;
     const shards = (available ? rebirthShards(run, d.rebirths, this.stats.shardMult) : 0) + pending;
     const requirement = available
       ? `月が満ちたよ！ 月のかけら ${formatNumber(shards)}こ を手に入れて、はじめからやりなおせるよ`
-      : `この夜のあいだに ゆめコインを ${formatNumber(req)}まい 集めると月が満ちるよ（いま ${formatNumber(run)}）`;
+      : `この夜のあいだに スターシュガーを ${formatNumber(req)} 集めると月が満ちるよ（いま ${formatNumber(run)}）`;
     return { available, shards, requirement };
   }
 
@@ -764,18 +1142,28 @@ export class Game implements GameAPI {
     d.moonShards += p.shards;
     d.rebirths += 1;
     for (const k of Object.keys(d.upgrades)) if (!isPermanent(k)) delete d.upgrades[k];
+    delete d.flags.betLevel;
     d.feverGauge = 0;
+    d.sugar = 0;
+    d.slotStock = 0;
+    d.jackpotPool = 0;
     d.stats.runEarned = 0;
+    d.stats.runSugar = 0;
     d.stats.pendingShards = 0;
     d.stats.shardsEarned = (d.stats.shardsEarned ?? 0) + p.shards;
     d.board = undefined;
     this.freeQueue = [];
+    this.forcedRoles = [];
+    this.scheduled = [];
+    this.slotBusy = this.jackpotBusy = false;
     this.autoAcc = this.freeAcc = 0;
     this.recompute();
     d.coins = UPGRADE_MAP.m_purse.effect(d.upgrades['m_purse'] ?? 0);
     this.stage.fillInitialBoard();
     this.applyStageParams();
     this.gaugeDirty = true;
+    this.poolDirty = true;
+    bus.emit('slot:stock', { count: 0 });
     bus.emit('rebirth', { count: d.rebirths });
     this.se('jackpot');
     this.say('rebirth');
@@ -788,11 +1176,11 @@ export class Game implements GameAPI {
 
   // ───────────────────────── オフライン ─────────────────────────
 
-  /** オフライン報酬を付与（付与したら true） */
+  /** オフライン報酬（スターシュガー）を付与（付与したら true） */
   private grantOffline(seconds: number): boolean {
     const r = offlineReward(seconds, this.stats);
     if (r.amount <= 0) return false;
-    this.addCoins(r.amount);
+    this.addSugar(r.amount);
     this.addStat('offlineSeconds', r.seconds);
     bus.emit('offline:reward', { amount: r.amount, seconds: r.seconds });
     this.say('return');
@@ -816,11 +1204,14 @@ export class Game implements GameAPI {
       d.profileUnlocked.push(id);
       bus.emit('profile:unlocked', { entryId: id });
     }
+    d.stats.diaryCount = d.diaryUnlocked.length;
     if ((newDiary.length || newProfile.length) && !silent) {
       this.se('unlock');
       if (newDiary.length) this.say('diary');
     }
     if (newDiary.length || newProfile.length) this.markDirty();
+    this.checkMissions();
+    this.checkOutfits();
   }
 
   // ───────────────────────── キャラ発話・SE ─────────────────────────
@@ -828,6 +1219,7 @@ export class Game implements GameAPI {
   talkToChara(): void {
     this.lastInputAt = this.clock;
     this.addStat('talks', 1);
+    this.unlockDirty = true;
     this.se('talk');
     this.say('tap');
     if (this.clock - this.lastTalkAffectionAt >= TALK_AFFECTION_COOLDOWN) {
@@ -836,9 +1228,14 @@ export class Game implements GameAPI {
     }
   }
 
-  /** 任意トリガーで喋らせる（UI がタイトル画面で 'title' を呼ぶ等）。喋ったら true */
+  /** 第2イテレーションのトリガー（VoiceTrigger 型への追加はシナリオ担当）。該当行が無ければ喋らない */
+  private sayNew(trigger: NewTrigger): boolean {
+    return this.say(trigger);
+  }
+
+  /** 任意トリガーで喋らせる。喋ったら true（該当行もフォールバックも無ければ false） */
   say(trigger: VoiceTrigger): boolean {
-    if (!VOICE_PRIORITY.has(trigger) && this.clock - this.lastVoiceAt < VOICE_COOLDOWN_MS) return false;
+    if (!VOICE_PRIORITY.has(trigger) && this.clock - this.lastVoiceAt < VOICE_COOLDOWN_MS / this.stats.talkRate) return false;
     const line = pickVoiceLine(this.data.voiceLines, trigger, store.data.affection, this.lastVoiceId, this.rng);
     if (line) {
       this.lastVoiceAt = this.clock;
@@ -866,7 +1263,8 @@ export class Game implements GameAPI {
   getDerived() {
     const s = this.stats;
     return {
-      coinValue: s.coinValue * (this.inFever ? s.feverMult : 1),
+      /** ゆめコイン1枚あたりの払い戻し枚数（＝ベット × フィーバー倍率） */
+      coinValue: s.bet * (this.inFever ? s.feverMult : 1),
       autoDropPerSec: s.autoRate,
       specialRate: this.effectiveSpecialRate(),
       feverReady: !this.inFever && store.data.feverGauge >= 1,
@@ -883,10 +1281,16 @@ export class Game implements GameAPI {
       feverDurationMs: this.stats.feverDurationMs,
       feverMult: this.stats.feverMult,
       perTap: this.stats.perTap,
+      bet: this.stats.bet,
+      sugar: d.sugar,
+      sugarUnit: this.stats.sugarUnit,
       pendingShards: d.stats.pendingShards ?? 0,
-      runEarned: this.runEarned(),
+      runEarned: d.stats.runEarned ?? 0,
+      runSugar: this.runSugar(),
       offlineCapText: formatDuration(this.stats.offlineCapHours * 3600),
-      rouletteQueue: this.rouletteQueue + (this.rouletteBusy ? 1 : 0),
+      slotStock: d.slotStock,
+      jackpotPool: d.jackpotPool,
+      missionsClaimable: MISSIONS.filter((m) => d.missions[m.id]?.done && !d.missions[m.id]?.claimed).length,
     };
   }
 
@@ -916,15 +1320,18 @@ export class Game implements GameAPI {
       store.data = defaultSave();
       store.loadedLastSavedAt = null;
     }
+    store.data.flags.econV2 = true;
     this.freeQueue = [];
     this.scheduled = [];
-    this.rouletteQueue = 0;
-    this.rouletteBusy = false;
+    this.forcedRoles = [];
+    this.slotBusy = this.jackpotBusy = false;
     this.autoAcc = this.freeAcc = this.feverAcc = 0;
     this.recompute();
     this.stage.fillInitialBoard();
     this.applyStageParams();
     this.gaugeDirty = true;
+    this.poolDirty = true;
+    bus.emit('slot:stock', { count: 0 });
     this.markDirty(true);
     this.say('start');
   }
@@ -940,15 +1347,55 @@ export class Game implements GameAPI {
       store.data.moonShards += n;
       this.markDirty(true);
     },
+    addSugar: (n: number) => {
+      this.addSugar(n);
+      this.markDirty(true);
+    },
     forceFever: () => {
       if (this.inFever) {
         this.feverEndAt += this.stats.feverDurationMs;
         return;
       }
-      store.data.feverGauge = 1;
+      store.data.feverGauge = 0;
       this.startFever();
     },
-    forceRoulette: () => this.queueRoulette(),
+    /** 第1イテレーションの互換：ゲート入賞と同じ */
+    forceRoulette: () => this.onChuckerIn(-1, -1),
+    forceChucker: () => this.onChuckerIn(-1, -1),
+    forceSlot: (roleId: string) => {
+      const role = (roleId === 'miss' || SLOT_ROLE_MAP[roleId as SlotRoleId]) ? (roleId as SlotRoleId) : 'miss';
+      this.forcedRoles.push(role);
+      const d = store.data;
+      // 保留が満タンでも確実にまわす
+      d.slotStock = Math.min(SLOT_STOCK_MAX + this.forcedRoles.length, d.slotStock + 1);
+      bus.emit('slot:stock', { count: d.slotStock });
+      this.startNextSpin();
+      this.markDirty(true);
+    },
+    forceJackpot: (win?: boolean) => {
+      if (this.jackpotBusy) return;
+      this.forcedJackpot = typeof win === 'boolean' ? win : null;
+      if (this.slotBusy) {
+        this.forcedRoles.unshift('jackpot');
+        store.data.slotStock += 1;
+        return;
+      }
+      this.startJackpot();
+    },
+    completeAllMissions: () => {
+      const d = store.data;
+      for (const m of MISSIONS) {
+        if (!d.missions[m.id]?.done) {
+          d.missions[m.id] = { done: true, claimed: false };
+          bus.emit('mission:complete', { missionId: m.id });
+        }
+      }
+      this.markDirty(true);
+    },
+    unlockAllOutfits: () => {
+      for (const o of OUTFITS) this.unlockOutfit(o.id);
+      this.markDirty(true);
+    },
     unlockAll: () => {
       const d = store.data;
       d.flags.debugUnlockAll = true;
@@ -986,6 +1433,6 @@ export class Game implements GameAPI {
 
   /** ランダムな特殊コインを落とす（デバッグパネル用） */
   debugDropRandomSpecial(): void {
-    this.dropFree(pickSpecialKind(this.rng));
+    this.dropFree(pickSpecialKind(this.rng, this.stats.unicornWeight));
   }
 }
