@@ -4,7 +4,6 @@ import {
   GUTTER,
   HALF_W,
   PIT_Y,
-  PUSHER_DEPTH,
   PUSHER_H,
   SIDE_OPEN_Z,
   WALL_TOP,
@@ -40,9 +39,9 @@ export function buildEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
     m.lookAt(0, 0, 0);
     scene.add(m);
   };
-  box('#ffffff', 6, 0, 8, 2, 7, 4);
-  box('#ffe0f0', 3, -7, 3, 4, 3, 5);
-  box('#e0e8ff', 3, 7, 3, -2, 3, 5);
+  box('#ffffff', 3.5, 0, 8, 2, 7, 4);
+  box('#ffb0d8', 2, -7, 3, 4, 3, 5);
+  box('#b8c8ff', 2, 7, 3, -2, 3, 5);
   box('#fff3c4', 2.5, 0, 2, 8, 6, 2);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const rt = pmrem.fromScene(scene, 0.03);
@@ -318,7 +317,7 @@ export class Machine {
     const pinkSide = new THREE.MeshStandardMaterial({ color: '#ffc4de', roughness: 0.5 });
     const topTex = pusherTopTexture();
     topTex.wrapS = topTex.wrapT = THREE.RepeatWrapping;
-    topTex.repeat.set(1, PUSHER_DEPTH / 2.5);
+    topTex.repeat.set(1, 1);
     const pusherMats = [
       pinkSide,
       pinkSide,
@@ -327,7 +326,9 @@ export class Machine {
       new THREE.MeshStandardMaterial({ map: pusherFrontTexture(), roughness: 0.5 }),
       pinkSide,
     ];
-    this.pusher = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 - 0.02, PUSHER_H, PUSHER_DEPTH), pusherMats);
+    const pusherGeo = new THREE.BoxGeometry(HALF_W * 2 - 0.02, PUSHER_H, 1);
+    pusherGeo.translate(0, 0, -0.5); // 前面を原点に（奥へ伸縮させる）
+    this.pusher = new THREE.Mesh(pusherGeo, pusherMats);
     this.pusher.castShadow = true;
     this.pusher.receiveShadow = true;
     g.add(this.pusher);
@@ -346,15 +347,15 @@ export class Machine {
     rail.position.set(0, WALL_TOP + 0.03, WALL_Z + 0.02);
     g.add(rail);
 
-    // 看板
-    const marquee = new THREE.Mesh(
-      new THREE.PlaneGeometry(HALF_W * 2 + 1.6, (HALF_W * 2 + 1.6) / 4),
-      new THREE.MeshStandardMaterial({ map: marqueeTexture(), transparent: true, roughness: 0.6, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.15 }),
+    // 看板（奥の壁に貼る。背景の窓や月を隠さないよう壁より上には出さない）
+    const signW = HALF_W * 2 - 0.4;
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(signW, signW / 4),
+      new THREE.MeshStandardMaterial({ map: marqueeTexture(), transparent: true, roughness: 0.6, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.12 }),
     );
-    marquee.material.emissiveMap = marquee.material.map;
-    marquee.position.set(0, WALL_TOP + 0.95, WALL_Z - 0.35);
-    marquee.rotation.x = -0.25;
-    g.add(marquee);
+    sign.material.emissiveMap = sign.material.map;
+    sign.position.set(0, PUSHER_H + 0.03 + wallH / 2 - 0.04, WALL_Z + 0.006);
+    g.add(sign);
 
     // 左右のアクリル壁（奥側：落ちない区間）
     const acrylic = new THREE.MeshStandardMaterial({
@@ -409,13 +410,13 @@ export class Machine {
       const pt = stripeTexture('#ffffff', '#ff9cc8', 6);
       pt.repeat.set(2, 3);
       const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.22, 0.22, 3.2, 16),
+        new THREE.CylinderGeometry(0.2, 0.2, WALL_TOP + 0.4, 16),
         new THREE.MeshStandardMaterial({ map: pt, roughness: 0.35 }),
       );
-      pillar.position.set(s * (HALF_W + 0.55), 1.6, WALL_Z - 0.35);
+      pillar.position.set(s * (HALF_W + 0.5), (WALL_TOP + 0.4) / 2, WALL_Z - 0.25);
       g.add(pillar);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshStandardMaterial({ color: '#fff3a8', emissive: new THREE.Color('#fff3a8'), emissiveIntensity: 0.4, roughness: 0.3 }));
-      ball.position.set(s * (HALF_W + 0.55), 3.3, WALL_Z - 0.35);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), new THREE.MeshStandardMaterial({ color: '#fff3a8', emissive: new THREE.Color('#fff3a8'), emissiveIntensity: 0.4, roughness: 0.3 }));
+      ball.position.set(s * (HALF_W + 0.5), WALL_TOP + 0.6, WALL_Z - 0.25);
       g.add(ball);
     }
     // 落とし穴（左右・手前）の底
@@ -431,19 +432,21 @@ export class Machine {
       side.position.set(s * HALF_W, PIT_Y / 2, (FRONT_Z + WALL_Z) / 2);
       g.add(side);
     }
-    const frontPit = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2 + GUTTER * 2, 2.5), pitMat);
+    // 手前の落とし口：暗いスリット（コインはここに吸い込まれる）
+    const slotMat = new THREE.MeshBasicMaterial({ color: '#3b2d63' });
+    const frontPit = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2 + GUTTER * 2, 1.2), slotMat);
     frontPit.rotation.x = -Math.PI / 2;
-    frontPit.position.set(0, PIT_Y, FRONT_Z + 1.25);
+    frontPit.position.set(0, -1.1, FRONT_Z + 0.5);
     g.add(frontPit);
-    const frontInner = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, -PIT_Y - 0.5), new THREE.MeshStandardMaterial({ color: '#c3b0f2', roughness: 0.8 }));
-    frontInner.position.set(0, -0.5 + PIT_Y / 2 + 0.25, FRONT_Z);
+    const frontInner = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, 0.6), new THREE.MeshStandardMaterial({ color: '#b9a3f0', roughness: 0.8 }));
+    frontInner.position.set(0, -0.8, FRONT_Z);
     g.add(frontInner);
 
     // 手前のカウンター（受け皿）
     const counterTex = stripeTexture('#fff6fb', '#ffe0ee', 8, false);
     counterTex.repeat.set(5, 1);
     const counter = new THREE.Mesh(
-      new THREE.BoxGeometry(HALF_W * 2 + GUTTER * 2 + 4.4, 3, 2.6),
+      new THREE.BoxGeometry(HALF_W * 2 + GUTTER * 2 + 4.4, 3, 3.2),
       [
         cabMat, cabMat,
         new THREE.MeshStandardMaterial({ map: counterTex, roughness: 0.55 }),
@@ -452,25 +455,27 @@ export class Machine {
         cabMat,
       ],
     );
-    counter.position.set(0, -0.35 - 1.5, FRONT_Z + 1.55 + 1.3);
+    const cTop = -0.2;
+    const cFront = FRONT_Z + 0.7;
+    counter.position.set(0, cTop - 1.5, cFront + 1.6);
     counter.receiveShadow = true;
     g.add(counter);
-    const counterTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, HALF_W * 2 + GUTTER * 2 + 4.4, 12), gold);
+    const counterTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, HALF_W * 2 + GUTTER * 2 + 4.4, 12), gold);
     counterTrim.rotation.z = Math.PI / 2;
-    counterTrim.position.set(0, -0.33, FRONT_Z + 1.55);
+    counterTrim.position.set(0, cTop + 0.02, cFront);
     g.add(counterTrim);
     // カウンター上の受け皿（トレイ）
     const tray = new THREE.Mesh(
       new THREE.CylinderGeometry(1.4, 1.2, 0.18, 32, 1, true),
       new THREE.MeshStandardMaterial({ color: '#ffe3a3', metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }),
     );
-    tray.scale.set(1.5, 1, 0.55);
-    tray.position.set(0, -0.26, FRONT_Z + 2.55);
+    tray.scale.set(1.6, 1, 0.42);
+    tray.position.set(0, cTop + 0.09, cFront + 0.8);
     g.add(tray);
     const trayIn = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32), new THREE.MeshStandardMaterial({ color: '#fff3a8', metalness: 0.5, roughness: 0.35 }));
     trayIn.rotation.x = -Math.PI / 2;
-    trayIn.scale.set(1.5, 0.55, 1);
-    trayIn.position.set(0, -0.34, FRONT_Z + 2.55);
+    trayIn.scale.set(1.6, 0.42, 1);
+    trayIn.position.set(0, cTop + 0.01, cFront + 0.8);
     g.add(trayIn);
 
     // 電飾（看板まわり＋キャビネットのふち）
@@ -500,7 +505,9 @@ export class Machine {
   }
 
   setPusherFront(front: number): void {
-    this.pusher.position.set(0, PUSHER_H / 2, front - PUSHER_DEPTH / 2);
+    // 見た目は壁の少し奥までに切り詰める（壁越しに台の上面が見えないように）
+    this.pusher.position.set(0, PUSHER_H / 2, front);
+    this.pusher.scale.z = front - (WALL_Z - 0.32);
   }
 
   setSideGuard(level: number, len: number): void {

@@ -100,7 +100,6 @@ export class Stage implements StageAPI {
   // ライト
   private hemi!: THREE.HemisphereLight;
   private sun!: THREE.DirectionalLight;
-  private feverLights: THREE.PointLight[] = [];
 
   // 押し出し台
   private pusherBody!: RAPIER.RigidBody;
@@ -143,6 +142,7 @@ export class Stage implements StageAPI {
   private q4 = new THREE.Quaternion();
   private s3 = new THREE.Vector3(1, 1, 1);
   private ndc = new THREE.Vector2();
+  private tmpColor = new THREE.Color();
   private rebirthSeen = -1;
 
   /** コインの着地・衝突（チャリン音用, intensity 0..1, 最大 ~14回/秒）。契約にイベント追加されるまでの暫定フック */
@@ -156,7 +156,7 @@ export class Stage implements StageAPI {
     const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 0.95;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor('#ffd9ec');
@@ -171,9 +171,9 @@ export class Stage implements StageAPI {
     this.scene.background = new THREE.Color('#ffd9ec');
 
     // --- ライト ---
-    this.hemi = new THREE.HemisphereLight('#fff4ff', '#c9b6ff', 1.25);
+    this.hemi = new THREE.HemisphereLight('#fff4ff', '#b9a2ff', 0.95);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight('#fff6ee', 2.1);
+    this.sun = new THREE.DirectionalLight('#fff6ee', 1.8);
     this.sun.position.set(3.5, 11, 5);
     this.sun.target.position.set(0, 0, -1);
     this.sun.castShadow = true;
@@ -188,13 +188,6 @@ export class Stage implements StageAPI {
     this.sun.shadow.bias = -0.0006;
     this.sun.shadow.normalBias = 0.02;
     this.scene.add(this.sun, this.sun.target);
-    const fillCols = ['#ff8fc8', '#8fd0ff', '#fff07a'];
-    for (let i = 0; i < 3; i++) {
-      const pl = new THREE.PointLight(fillCols[i], 0, 12, 1.5);
-      pl.position.set((i - 1) * 3, 3, -1);
-      this.feverLights.push(pl);
-      this.scene.add(pl);
-    }
 
     // --- 盤面 ---
     this.machine = new Machine();
@@ -266,13 +259,7 @@ export class Stage implements StageAPI {
     const backLen = SIDE_OPEN_Z - BACK_Z;
     for (const s of [-1, 1]) {
       fixed(0.15, 2.5, backLen / 2, s * (HALF_W + 0.15), 2.5, BACK_Z + backLen / 2, 0.15);
-      // 手前側の低いフチ
-      const lipLen = FRONT_Z - SIDE_OPEN_Z;
-      const lb = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(s * (HALF_W + 0.02), 0.04, SIDE_OPEN_Z + lipLen / 2));
-      world.createCollider(
-        RAPIER.ColliderDesc.capsule(lipLen / 2, 0.04).setRotation({ x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 }).setFriction(0.2),
-        lb,
-      );
+      // 手前側は低い飾りフチのみ（当たり判定なし）→ サイドガードがないと横に落ちる
     }
     // 押し出し台（キネマティック）
     this.pusherBody = world.createRigidBody(
@@ -620,16 +607,16 @@ export class Stage implements StageAPI {
 
   private updateLights(): void {
     const f = this.feverAmount;
-    this.hemi.intensity = 1.25 + f * 0.35;
-    this.sun.intensity = 2.1 - f * 0.4;
-    for (let i = 0; i < this.feverLights.length; i++) {
-      const pl = this.feverLights[i];
-      pl.intensity = f * 9;
-      const a = this.time * 1.6 + (i * Math.PI * 2) / 3;
-      pl.position.set(Math.cos(a) * 2.6, 2.4, -1 + Math.sin(a) * 2.6);
-      pl.color.setHSL((this.time * 0.25 + i / 3) % 1, 0.85, 0.65);
-    }
+    this.hemi.intensity = 0.95 + f * 0.35;
+    this.sun.intensity = 1.8 - f * 0.4;
+    // フィーバー中は空色(半球光)と太陽光が虹色にゆっくり巡る（点光源は使わない＝ホットスポットなし・軽量）
+    this.hemi.color.set('#fff4ff');
+    this.sun.color.set('#fff6ee');
     if (f > 0.01) {
+      this.tmpColor.setHSL((this.time * 0.2 + 0.5) % 1, 0.8, 0.82);
+      this.sun.color.lerp(this.tmpColor, f * 0.6);
+      this.tmpColor.setHSL((this.time * 0.2) % 1, 0.9, 0.8);
+      this.hemi.color.lerp(this.tmpColor, f * 0.7);
       const bg = this.scene.background as THREE.Color;
       bg.setHSL((this.time * 0.1) % 1, 0.7, 0.85);
       this.machine.tableMat.emissive.setHSL((this.time * 0.2) % 1, 0.8, 0.5);

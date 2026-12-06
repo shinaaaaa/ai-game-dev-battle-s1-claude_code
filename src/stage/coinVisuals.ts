@@ -38,7 +38,7 @@ interface Palette {
 
 const PALETTES: Record<CoinKind, Palette> = {
   dream: {
-    inner: '#fff4c9', outer: '#ffc6d9', rim: '#ffd9a8', rimDark: '#e9a9b8',
+    inner: '#fff0b0', outer: '#ffaacb', rim: '#ffcf8f', rimDark: '#e0909f',
     mark: '#ffe08f', markLight: '#fffbe9', markDark: '#e79ab4',
   },
   star: {
@@ -171,8 +171,8 @@ function drawMark(ctx: CanvasRenderingContext2D, p: Palette, kind: CoinKind): vo
   switch (kind) {
     case 'dream': {
       const g = ctx.createLinearGradient(c, c - 60, c, c + 60);
-      g.addColorStop(0, '#fff2b8');
-      g.addColorStop(1, '#ffb2cf');
+      g.addColorStop(0, '#ffe98a');
+      g.addColorStop(1, '#ff96bf');
       emboss(ctx, () => softStarPath(ctx, c, c + 4, 70, 32), g, p.markLight, p.markDark, 4);
       // 小さな星を左右に
       emboss(ctx, () => softStarPath(ctx, c + 62, c - 48, 15, 7), '#fff6d0', '#fff', p.markDark, 2);
@@ -312,7 +312,7 @@ export function buildCoinVisuals(): Record<CoinKind, CoinVisual> {
       map,
       metalness: kind === 'unicorn' ? 0.25 : 0.55,
       roughness: kind === 'unicorn' ? 0.18 : 0.26,
-      envMapIntensity: 1.15,
+      envMapIntensity: 0.9,
     });
     if (kind === 'rainbow') {
       mat.emissive = new THREE.Color('#ffffff');

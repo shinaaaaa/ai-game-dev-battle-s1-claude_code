@@ -15,7 +15,7 @@ const BG_H = 1024;
 export type BackdropKey = 'window_moon' | 'photo_frame' | 'drip_clock' | 'calendar' | 'window_sill' | 'shop_door';
 
 /** 窓（キャンバス座標） */
-const WIN = { x: 150, y: 6, w: 276, h: 200 };
+const WIN = { x: 150, y: -24, w: 276, h: 184 };
 
 function drawBackdrop(ctx: CanvasRenderingContext2D): void {
   // 壁紙：ピンクのストライプ
@@ -151,7 +151,7 @@ function drawBackdrop(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#e8c9a8';
   ctx.fillRect(4, 132, 132, 4);
   // 棚のキャンディ瓶
-  const jx = 98;
+  const jx = 22;
   const jy = 120;
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   roundRect(ctx, jx, jy - 40, 34, 40, 10);
@@ -686,9 +686,9 @@ export class Backdrop {
       this.props.push({ key, mesh, canvas: c, tex, sx, sy, size, aspect, rot, draw });
     };
     add('window_moon', 0.63, 0.068, 0.15, 1, 256, (ctx, w, _h, s) => drawMoon(ctx, w, s));
-    add('window_sill', 0.36, 0.172, 0.08, 1.25, 64, drawPot);
-    add('photo_frame', 0.11, 0.077, 0.13, 1.25, 112, (ctx, w, h, s) => drawPhotoFrame(ctx, w, h, s, this.customPhoto));
-    add('calendar', 0.115, 0.178, 0.135, 1.15, 96, drawCalendar);
+    add('window_sill', 0.36, 0.128, 0.08, 1.25, 64, drawPot);
+    add('photo_frame', 0.175, 0.082, 0.1, 1.25, 112, (ctx, w, h, s) => drawPhotoFrame(ctx, w, h, s, this.customPhoto));
+    add('calendar', 0.068, 0.06, 0.12, 1.15, 96, drawCalendar);
     add('drip_clock', 0.805, 0.1, 0.075, 2.8, 64, drawDripClock);
     add('shop_door', 0.925, 0.155, 0.15, 2.2, 96, drawDoor);
 
