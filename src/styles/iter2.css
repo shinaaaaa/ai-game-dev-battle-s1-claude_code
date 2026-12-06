@@ -551,10 +551,15 @@ body.q-low .title-aurora { filter: none; opacity: 0.5; animation: none; }
   line-height: 1.15;
 }
 
+/* iteration 3：スロットを HUD（ベット行を含む）の下へ、吹き出しはスロットに重ならない高さへ */
+.slot { top: calc(var(--safe-t) + 31 * var(--u) + 6px); }
+.reach-edge { z-index: 42; }
+.bubble { top: 66%; transform-origin: 100% 20%; }
+
 /* HUD のきらっ（ラメ）：角に小さな星を点滅させる */
 .hud .pill::before {
   content: '';
-  position: absolute; right: 10px; top: 3px; width: 9px; height: 9px;
+  position: absolute; left: 2px; top: 0; width: 9px; height: 9px;
   background: #fff;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   filter: drop-shadow(0 0 3px #fff38f);

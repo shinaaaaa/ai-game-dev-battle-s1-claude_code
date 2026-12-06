@@ -5,7 +5,7 @@
 import type { GameAPI, UpgradeView } from '../../core/contracts';
 import { bus } from '../../core/events';
 import { store } from '../../core/store';
-import { COLLECTIBLES, DIARY, PROFILE } from '../../data';
+import { COLLECTIBLES, DIARY, MISSION_TEXTS, PROFILE } from '../../data';
 
 export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   if (!COLLECTIBLES.length) {
@@ -150,4 +150,10 @@ function installIter2Fixtures(_game: GameAPI): void {
   const d = store.data;
   if (!d.sugar) d.sugar = 240;
   if (!d.outfits.includes('pajama')) d.outfits.push('pajama');
+  // ベット選択を見られるように（Game.start() の recompute で反映）
+  d.upgrades.bet = Math.max(d.upgrades.bet ?? 0, 3);
+  // おねがいごと：いくつか達成済み・受け取り済みに
+  const ms = Object.keys(MISSION_TEXTS);
+  ms.slice(0, 3).forEach((id) => (d.missions[id] = d.missions[id] ?? { done: true, claimed: false }));
+  ms.slice(3, 5).forEach((id) => (d.missions[id] = d.missions[id] ?? { done: true, claimed: true }));
 }
