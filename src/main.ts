@@ -19,7 +19,8 @@ async function boot() {
   stage.setQuality(store.settings.quality);
   const audio = new AudioManager();
   stage.onImpact = (v) => audio.playSe('clink', { volume: 0.25 + 0.75 * v, rate: 0.9 + Math.random() * 0.3 });
-  const game = new Game(stage, audio);
+  // スロット保留・ジャックポットの再開は、UI がタイトルを閉じてから（ui → game.uiStarted()）
+  const game = new Game(stage, audio, { waitForUiStart: true });
   const ui = new UI(uiEl, game, stage, audio);
   ui.mount();
   ui.setLoading(true);

@@ -37,6 +37,11 @@ export interface GameOptions {
   rng?: () => number;
   /** false で requestAnimationFrame ループと window イベントを張らない（テスト用） */
   autoLoop?: boolean;
+  /**
+   * true で、UI が uiStarted() を呼ぶまでスロット保留の消化・ジャックポット再開を待つ
+   * （タイトル表示中に裏で演出が流れて見逃さないように）。既定 false（テストはすぐ再開）
+   */
+  waitForUiStart?: boolean;
 }
 
 const STATE_EMIT_INTERVAL = 100;
@@ -64,6 +69,10 @@ export class Game implements GameAPI {
   private readonly data: GameData;
   private readonly rng: () => number;
   private readonly autoLoop: boolean;
+  /** UI がゲーム画面を表示済みか（false の間はスロット・ジャックポットを始めない） */
+  private uiReady: boolean;
+  /** uiStarted() 待ちの、リロード前に抽選中だったジャックポット */
+  private resumeJackpotOnUi = false;
 
   private stats!: Stats;
   private clock = 0;
@@ -129,6 +138,7 @@ export class Game implements GameAPI {
     };
     this.rng = opts.rng ?? Math.random;
     this.autoLoop = opts.autoLoop ?? true;
+    this.uiReady = !opts.waitForUiStart;
     this.recompute();
   }
 
@@ -200,8 +210,9 @@ export class Game implements GameAPI {
     }
     if (pendingJackpot) {
       this.jackpotBusy = true;
-      this.schedule(1200, () => this.startJackpot(true));
-    } else if (d.slotStock > 0) this.schedule(1200, () => this.startNextSpin());
+      this.resumeJackpotOnUi = true;
+    }
+    if (this.uiReady) this.resumePending();
 
     this.checkUnlocks(true);
     this.flushState();
@@ -217,6 +228,21 @@ export class Game implements GameAPI {
       };
       this.rafId = requestAnimationFrame(loop);
     }
+  }
+
+  /** UI がタイトルを閉じてゲーム画面を見せはじめた（GameAPI） */
+  uiStarted(): void {
+    if (this.uiReady) return;
+    this.uiReady = true;
+    if (this.started) this.resumePending();
+  }
+
+  /** 保存されていたジャックポット抽選／スロット保留を、少し間をおいて再開する */
+  private resumePending(): void {
+    if (this.resumeJackpotOnUi) {
+      this.resumeJackpotOnUi = false;
+      this.schedule(1200, () => this.startJackpot(true));
+    } else if (store.data.slotStock > 0) this.schedule(1200, () => this.startNextSpin());
   }
 
   /** テスト・再生成用：購読と各種ループを解除 */
@@ -645,7 +671,8 @@ export class Game implements GameAPI {
 
   private startNextSpin(): void {
     const d = store.data;
-    if (this.slotBusy || this.jackpotBusy || d.slotStock <= 0) return;
+    // タイトル表示中は保留をためるだけ（uiStarted() で消化を始める）
+    if (!this.uiReady || this.slotBusy || this.jackpotBusy || d.slotStock <= 0) return;
     d.slotStock -= 1;
     bus.emit('slot:stock', { count: d.slotStock });
     this.slotBusy = true;
@@ -1188,6 +1215,7 @@ export class Game implements GameAPI {
     this.forcedRoles = [];
     this.scheduled = [];
     this.slotBusy = this.jackpotBusy = false;
+    this.resumeJackpotOnUi = false;
     this.spinningRole = null;
     this.autoAcc = this.freeAcc = 0;
     this.recompute();
