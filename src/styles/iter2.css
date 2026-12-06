@@ -604,3 +604,7 @@ body.q-low .title-sky .tw:nth-child(2n) { animation: none; }
 
 .jp-consol { margin-top: 0.7em; display: flex; align-items: baseline; gap: 0.4em; font-size: 0.85em; color: #ffd3ec; padding: 0.2em 1em; border-radius: 999px; background: rgba(255, 154, 213, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 154, 213, 0.5); animation: fadeUp 0.8s ease-out 0.6s backwards; }
 .jp-consol b { font-size: 1.3em; color: #fff; text-shadow: 0 0 8px #ff9ad5; }
+
+/* iteration 3b：おしらせカードはスロット（保留ランプ・結果ピル・「リーチ！」を含む）より下に出す。
+   スロットの下端 ≒ safe-t + 31u + 6px + 本体 32.3u（+ 結果ピル）なので、その下から。画面が縦長なら従来の 35% のまま */
+.notice-stack { top: max(35%, calc(var(--safe-t) + 69 * var(--u) + 6px)); }
