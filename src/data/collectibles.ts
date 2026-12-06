@@ -1,11 +1,12 @@
 import type { CollectibleDef } from './schema';
+import { COLLECTIBLES_EXTRA } from './collectiblesExtra';
 
 /**
  * コレクション（盤面に流れてくるアイテム）。
  * flavor は「世界の雑学」＋「伏線」。思い出の品（memento）が考察の核。
  * 伏線の対応表は docs/CHARACTER_WORLD.md §6 を参照。
  */
-export const COLLECTIBLES: CollectibleDef[] = [
+const COLLECTIBLES_BASE: CollectibleDef[] = [
   // ───────────── sweets（スイーツ） ─────────────
   {
     id: 'sw_macaron_strawberry',
@@ -360,3 +361,10 @@ export const COLLECTIBLES: CollectibleDef[] = [
     appearCondition: { type: 'rebirths', value: 5 },
   },
 ];
+
+const CATEGORY_ORDER: CollectibleDef['category'][] = ['sweets', 'star', 'memento', 'unicorn', 'moon'];
+
+/** 第1イテレーション（43種）＋第2イテレーション追加分。カテゴリ順にならべる（同カテゴリ内は追加順）。 */
+export const COLLECTIBLES: CollectibleDef[] = CATEGORY_ORDER.flatMap((cat) =>
+  [...COLLECTIBLES_BASE, ...COLLECTIBLES_EXTRA].filter((c) => c.category === cat),
+);
