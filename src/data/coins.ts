@@ -10,7 +10,7 @@ export const COIN_INFO: Record<CoinKind, { name: string; description: string; fl
   },
   star: {
     name: 'ほしコイン',
-    description: '回収すると「ほしうらない」ルーレットがまわるよ。',
+    description: '回収すると「ほしうらない」スロットの保留がひとつふえるよ。',
     flavor:
       'ねがいごとを途中まで言いかけて眠ってしまった夜からできるコイン。だから、つづきを星にうらなってもらうのだ。',
   },
