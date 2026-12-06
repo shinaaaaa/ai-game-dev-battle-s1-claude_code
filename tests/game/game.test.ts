@@ -284,6 +284,15 @@ describe('Game', () => {
     expect(elapsed).toBeLessThanOrEqual(base * 1.5 + 10_000);
   });
 
+  it('debug.forceFever during fever respects the 1.5x cap', () => {
+    game.start();
+    game.debug.forceFever();
+    const base = game.getDerived().feverRemainMs;
+    for (let i = 0; i < 5; i++) game.debug.forceFever();
+    expect(game.getDerived().feverRemainMs).toBeLessThanOrEqual(base * 1.5 + 1);
+    expect(game.getDerived().feverRemainMs).toBeGreaterThan(base);
+  });
+
   it('auto drop spends coins, stops at the reserve and respects board cap', () => {
     store.data.upgrades.orgel = 5;
     store.data.coins = 30;

@@ -1392,7 +1392,9 @@ export class Game implements GameAPI {
     },
     forceFever: () => {
       if (this.inFever) {
-        this.feverEndAt += this.stats.feverDurationMs;
+        // 通常の延長と同じ上限（基本時間の1.5倍まで）を守る
+        this.extendFever(this.stats.feverDurationMs);
+        this.markDirty(true);
         return;
       }
       store.data.feverGauge = 0;
