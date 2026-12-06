@@ -77,6 +77,8 @@ export class Effects {
   private hue = 0;
   /** 1枚あたりの価値（ポップの大きさ基準） */
   coinValue = 1;
+  /** true の間は星の雨を新たに降らせない（モーダル表示中など） */
+  suppressRain: () => boolean = () => false;
 
   constructor(private root: HTMLElement) {
     this.canvas = document.createElement('canvas');
@@ -258,7 +260,7 @@ export class Effects {
     ctx.clearRect(0, 0, this.w, this.h);
 
     // rain spawn
-    if (this.rainUntil > now) {
+    if (this.rainUntil > now && !this.suppressRain()) {
       this.rainAcc += dt * (this.low ? 10 : 28);
       while (this.rainAcc >= 1 && this.parts.length < this.maxParts()) {
         this.rainAcc -= 1;

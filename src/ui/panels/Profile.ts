@@ -36,8 +36,17 @@ export function openProfile(ctx: UiCtx): void {
   const head = el('div', 'prof-head');
   head.append(el('div', 'prof-kana', 'ミルティ・ルミエール'), el('div', 'prof-en', 'Milty Lumière'), el('div', 'prof-role', '見習い魔法菓子職人'));
   const aff = el('div', 'prof-aff');
-  const affVal = store.data.affection ?? 0;
-  const st = affectionStage(affVal);
+  let affVal = store.data.affection ?? 0;
+  let st = affectionStage(affVal);
+  try {
+    const a = ctx.game.getAffection?.();
+    if (a && a.name) {
+      affVal = a.value;
+      st = { index: a.level, name: a.name, next: a.next };
+    }
+  } catch {
+    /* データから算出した値を使う */
+  }
   const hearts = el('div', 'prof-hearts');
   const maxHearts = Math.max(1, AFFECTION_LEVELS.length - 1);
   for (let i = 0; i < maxHearts; i++) {

@@ -43,6 +43,7 @@ export class UI {
   private typeTimer: number | undefined;
   private exprTimer: number | undefined;
   private lastAffLevel: number | null = null;
+  private pendingSay: { text: string; expression?: string } | null = null;
   private ctx!: UiCtx;
   /** 長押し中のポインタ */
   private holds = new Map<number, { x: number; y: number; timer: number; started: boolean }>();
@@ -56,6 +57,7 @@ export class UI {
 
     this.fx = new Effects(root);
     this.modals = new ModalHost(root, this.audio);
+    this.fx.suppressRain = () => this.modals.count > 0;
     this.toasts = new Toasts();
     this.notices = new Notices();
 
@@ -91,7 +93,7 @@ export class UI {
     this.bindTap();
     this.bindEvents();
     this.refreshPrefs();
-    this.lastAffLevel = affectionStage(store.data.affection ?? 0).index;
+    this.lastAffLevel = this.affection(store.data.affection ?? 0).index;
     this.fx.coinValue = this.game.getDerived().coinValue;
     this.scheduleHud();
     window.setInterval(() => this.hud.update(), 1000);
@@ -110,12 +112,29 @@ export class UI {
     }
   }
 
+  /** なかよし段階（game.getAffection() 優先、無ければデータから算出） */
+  private affection(value: number): { index: number; name: string } {
+    try {
+      const a = this.game.getAffection?.();
+      if (a && a.name) return { index: a.level, name: a.name };
+    } catch {
+      /* fallthrough */
+    }
+    return affectionStage(value);
+  }
+
   /* ---------------- 起動・タイトル ---------------- */
   private startFromTitle(): void {
     if (this.started) return;
     this.started = true;
     void this.audio.unlock().finally(() => {
       this.audio.playBgm('main');
+      // タイトルコール（ボイス＋吹き出し）
+      try {
+        this.game.say('title');
+      } catch (e) {
+        console.warn('[ui] say(title) failed', e);
+      }
     });
     this.audio.playSe('button');
     this.title?.close();
@@ -123,6 +142,8 @@ export class UI {
     window.setTimeout(() => {
       const q = this.afterStart.splice(0);
       for (const f of q) f();
+      if (this.pendingSay && !this.bubble.classList.contains('show')) this.say(this.pendingSay.text, this.pendingSay.expression);
+      this.pendingSay = null;
     }, 450);
   }
 
@@ -333,6 +354,9 @@ export class UI {
 
   private vibrate(ms: number | number[]): void {
     if (!store.settings.vibration) return;
+    // ユーザー操作前の vibrate はブラウザに拒否され、コンソールが汚れるので呼ばない
+    const ua = (navigator as any).userActivation;
+    if (ua && !ua.hasBeenActive) return;
     try {
       navigator.vibrate?.(ms);
     } catch {
@@ -420,11 +444,16 @@ export class UI {
 
     bus.on('chara:say', ({ text, expression }) => {
       if (!text) return;
+      // タイトル表示中に来たセリフは、最後の1つだけタイトル後に表示
+      if (!this.started) {
+        this.pendingSay = { text, expression };
+        return;
+      }
       this.say(text, expression);
     });
 
     bus.on('affection:changed', ({ value }) => {
-      const stage = affectionStage(value);
+      const stage = this.affection(value);
       if (this.charaWrap.classList.contains('hidden')) {
         this.fx.hearts(this.fx.width * 0.8, this.fx.height * 0.25, 5);
       } else {

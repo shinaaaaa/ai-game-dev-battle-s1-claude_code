@@ -64,7 +64,17 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   if (!store.data.affection) store.data.affection = 35;
   if (!store.data.moonShards) store.data.moonShards = 12;
 
-  // 疑似アップグレード
+  // 本物の Game が動いているなら、ロジックは差し替えない（データ解放と所持数だけ）
+  if (game.getUpgrades().length > 0) {
+    store.data.coins = Math.max(store.data.coins, 123456);
+    store.data.affection = Math.max(store.data.affection, 35);
+    (window as any).__ui = { ...(window as any).__ui, bus, store };
+    bus.emit('state:changed', {});
+    refresh();
+    return;
+  }
+
+  // 疑似アップグレード（Game がスタブのときだけ）
   const defs = [
     { id: 'value', name: 'ゆめの重さ', description: 'コイン1まいの価値があがる', icon: '🪙', currency: 'coins' as const, base: 50, max: 50 },
     { id: 'multi', name: 'ふたごの流れ星', description: '一度にでるコインがふえる', icon: '🌠', currency: 'coins' as const, base: 300, max: 10 },

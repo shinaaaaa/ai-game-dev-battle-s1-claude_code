@@ -14,20 +14,20 @@ export const AI_NOTICE =
 export const DISCLAIMER =
   '本ソフトウェアは現状有姿（AS-IS）で提供されます。本ソフトウェアの利用やデータの消失、不具合等によって生じたいかなる損害についても、開発者および公開者は一切の責任を負いません。';
 
-/** 音声合成クレジット（例: 'VOICEVOX:〇〇'）。アセット担当が追記する */
+/** 音声合成クレジット（VOICEVOX 利用規約に基づく表記） */
 export const VOICE_CREDITS: string[] = [
-  // 'VOICEVOX:〇〇',
+  'キャラクターボイス：VOICEVOX:春日部つむぎ',
+  '音声合成エンジン：VOICEVOX CORE',
 ];
 
 /** その他クレジット（見出し → 行） */
 export const OTHER_CREDITS: Array<{ heading: string; lines: string[] }> = [
   {
-    heading: 'つかったもの',
+    heading: 'おんがく・フォント・ライブラリ',
     lines: [
-      'three.js（MIT License）',
-      'Rapier（Apache License 2.0）',
-      'Vite（MIT License）',
-      'フォント: M PLUS Rounded 1c（SIL Open Font License 1.1）',
+      'BGM・効果音：Web Audio API によるプログラム合成（AI作曲）',
+      'ロゴフォント：M PLUS Rounded 1c（SIL OFL 1.1）',
+      'ライブラリ：three.js / Rapier / Vite',
     ],
   },
 ];

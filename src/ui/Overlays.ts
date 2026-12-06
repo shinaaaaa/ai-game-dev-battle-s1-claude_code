@@ -2,7 +2,7 @@ import type { AudioAPI } from '../core/contracts';
 import { CharaPortrait } from './Chara';
 import { el, button } from './dom';
 import { AI_NOTICE, GAME_SUBTITLE, GAME_TITLE } from './credits';
-import { ICONS } from './icons';
+import { ROULETTE_SEGMENTS, ROULETTE_SPIN_MS } from '../game/roulette';
 
 /* ---------------- トースト ---------------- */
 export class Toasts {
@@ -80,16 +80,9 @@ export function noticeCard(o: { badge: string; title: string; sub?: string; icon
 }
 
 /* ---------------- ほしうらない（ルーレット） ---------------- */
-const WHEEL = [
-  { ico: '★', c: '#fff3a8' },
-  { ico: '🌙', c: '#c9b6ff' },
-  { ico: '♥', c: '#ffb7d5' },
-  { ico: '✦', c: '#b5f0e0' },
-  { ico: '🦄', c: '#b8dcff' },
-  { ico: '🍬', c: '#ffd6ea' },
-  { ico: '🌈', c: '#e3d6ff' },
-  { ico: '🧁', c: '#d4f7ea' },
-];
+const WHEEL = ROULETTE_SEGMENTS;
+/** 結果イベントより少しだけ早く止める */
+const SPIN_MS = Math.max(1200, ROULETTE_SPIN_MS - 150);
 
 export class Roulette {
   readonly el: HTMLElement;
@@ -108,15 +101,16 @@ export class Roulette {
     const frame = el('div', 'roulette-frame');
     this.wheel = el('div', 'roulette-wheel');
     const n = WHEEL.length;
-    const stops = WHEEL.map((w, i) => `${w.c} ${(i / n) * 360}deg ${((i + 1) / n) * 360}deg`).join(',');
+    const stops = WHEEL.map((w, i) => `${w.color} ${(i / n) * 360}deg ${((i + 1) / n) * 360}deg`).join(',');
     this.wheel.style.background = `conic-gradient(${stops})`;
     WHEEL.forEach((w, i) => {
-      const s = el('span', 'rw-ico', w.ico);
+      const s = el('span', 'rw-seg');
+      s.append(el('b', 'rw-ico', w.icon), el('small', 'rw-label', w.label));
       s.style.setProperty('--a', `${(i + 0.5) * (360 / n)}deg`);
       this.wheel.append(s);
     });
     const hub = el('div', 'roulette-hub');
-    hub.innerHTML = ICONS.star;
+    hub.append(el('span', 'hub-star', '★'));
     const pointer = el('div', 'roulette-pointer');
     frame.append(this.wheel, hub, pointer);
     for (let i = 0; i < 12; i++) {
@@ -147,13 +141,14 @@ export class Roulette {
     this.rot = base + 360 * 5 + targetMod;
     this.wheel.style.transform = `rotate(${this.rot}deg)`;
     this.audio.playSe('roulette');
+    this.wheel.style.transitionDuration = `${SPIN_MS}ms`;
     window.setTimeout(() => {
       this.spinning = false;
       this.audio.playSe('rouletteStop');
       this.el.classList.add('stopped');
       if (this.pendingLabel !== null) this.showResult(this.pendingLabel);
       else this.hideTimer = window.setTimeout(() => this.finish(), 2500);
-    }, 2700);
+    }, SPIN_MS);
   }
 
   /** roulette:result */
