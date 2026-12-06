@@ -153,6 +153,14 @@ describe('narrative data', () => {
     }
   });
 
+  it('mission texts cover every mission id (after merge with src/game/missions.ts)', () => {
+    // ロジック担当の定義が統合されたら全 ID の網羅を検査する（統合前はスキップ相当）
+    const mods = import.meta.glob<{ MISSIONS?: readonly { id: string }[] }>('../../src/game/missions.ts', { eager: true });
+    const ids = Object.values(mods).flatMap((m) => (m.MISSIONS ?? []).map((x) => x.id));
+    for (const id of ids) expect(MISSION_TEXTS[id], id).toBeTruthy();
+    expect(Object.keys(MISSION_TEXTS).length).toBeGreaterThanOrEqual(60);
+  });
+
   it('mission texts are non-empty', () => {
     for (const [id, t] of Object.entries(MISSION_TEXTS)) {
       expect(t.name.length, id).toBeGreaterThan(0);
