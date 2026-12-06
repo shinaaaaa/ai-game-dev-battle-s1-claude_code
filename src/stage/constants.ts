@@ -14,7 +14,13 @@ export const PUSHER_DEPTH = 9; // 押し出し台の奥行き
 export const PUSHER_MIN_FRONT = -3.45; // 押し出し台前面の最奥位置
 export const PUSHER_STROKE = 1.75; // ストローク基準長
 export const PUSHER_PERIOD = 3.2; // 往復周期（秒, speed=1）
-export const SIDE_OPEN_Z = 0.6; // これより手前の左右はサイドガードがないと落ちる
+/** クランク（スライダー・クランク機構）の 半径/コンロッド長 比。大きいほど手前側の停留が長くなる */
+export const PUSHER_CRANK_RATIO = 0.38;
+/** 手前の端での「ため」（周期に対する比率, 秒数は PUSHER_DWELL_MIN..MAX にクランプ） */
+export const PUSHER_DWELL_FRAC = 0.05;
+export const PUSHER_DWELL_MIN = 0.1;
+export const PUSHER_DWELL_MAX = 0.2;
+export const SIDE_OPEN_Z = 1.1; // これより手前の左右はサイドガードがないと落ちる（0.6→1.1: 横落ちを減らし、手前落下の期待値を 0.75〜0.9 に）
 export const DROP_Z = -4.35; // 投入位置（奥の壁の手前）
 export const DROP_Y = 1.75;
 export const GUTTER = 0.95; // 左右の落とし穴の幅
@@ -22,9 +28,36 @@ export const PIT_Y = -2.6; // これより下に落ちたら消去
 
 export const GRAVITY = -24;
 export const FIXED_DT = 1 / 60;
-export const MAX_STEPS_PER_FRAME = 4;
+/** 1フレームの物理ステップ上限（通常時）。重いときは STEP_BUDGET_MS を超えないよう自動で 2 まで下げる */
+export const MAX_STEPS_PER_FRAME = 3;
+/** 1フレームで物理に使ってよい時間の目安（ms）。超えたら次フレームのステップ数を絞り、溜まった時間は捨てる（スロー化） */
+export const STEP_BUDGET_MS = 9;
 
 export const MAX_COINS = 250;
+/** 生まれてからこの秒数以内のコインは上限超過時のフェード対象にしない（払い出したコインがすぐ消えないように） */
+export const FRESH_COIN_SEC = 4;
+
+/* ---- ほしのゲート（チャッカー） ---- */
+/** ゲート（水平の輪）の高さ。投入口 DROP_Y と押し出し台上面 PUSHER_H の間 */
+export const CHUCKER_Y = 1.08;
+/** ゲート中心の z（投入コインが CHUCKER_Y を横切る平均位置） */
+export const CHUCKER_Z = DROP_Z + 0.17;
+/** 入賞判定の半幅（x, width=1）。コイン中心がこの内側を通れば入賞 */
+export const CHUCKER_HALF_W = 0.26;
+/** 入賞判定の奥行き方向の許容（z, 片側） */
+export const CHUCKER_HALF_D = 0.5;
+/** 枠（リム）の太さ。中心がここを通ると枠に当たって弾かれる */
+export const CHUCKER_RIM = 0.16;
+/** 往復の振れ幅（中心からの最大 x） */
+export const CHUCKER_RANGE = 1.75;
+/** 往復周期（秒, speed=1） */
+export const CHUCKER_PERIOD = 5.2;
+
+/* ---- 払い出し（コインシャワー/ジャックポット） ---- */
+/** 払い出しキューの上限（これを超えた分は捨てずに盤上上限までに収まるよう圧縮して降らせる） */
+export const PAYOUT_QUEUE_MAX = 240;
+export const PAYOUT_MIN_SEC = 1.5;
+export const PAYOUT_MAX_SEC = 3;
 export const MAX_ITEMS = 12;
 
 export interface CoinSpec {

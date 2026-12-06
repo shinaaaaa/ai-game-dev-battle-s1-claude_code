@@ -8,25 +8,35 @@ import { COLLECTIBLES } from '../data/index';
 import {
   BACK_Z,
   CAMERA_HFOV_DEG,
+  CHUCKER_Y,
   CAMERA_PITCH_DEG,
   FRONT_EDGE_NDC_X,
   COIN_SPEC,
   DROP_Y,
   DROP_Z,
   FIXED_DT,
+  FRESH_COIN_SEC,
   FRONT_Z,
   GRAVITY,
   HALF_W,
   MAX_COINS,
   MAX_ITEMS,
   MAX_STEPS_PER_FRAME,
+  PAYOUT_MAX_SEC,
+  PAYOUT_MIN_SEC,
+  PAYOUT_QUEUE_MAX,
   PIT_Y,
+  PUSHER_CRANK_RATIO,
   PUSHER_DEPTH,
+  PUSHER_DWELL_FRAC,
+  PUSHER_DWELL_MAX,
+  PUSHER_DWELL_MIN,
   PUSHER_H,
   PUSHER_MIN_FRONT,
   PUSHER_PERIOD,
   PUSHER_STROKE,
   SIDE_OPEN_Z,
+  STEP_BUDGET_MS,
   VIEW_BOTTOM,
   VIEW_TOP,
   WALL_TOP,
@@ -37,6 +47,9 @@ import { buildItemModel } from './itemVisuals';
 import { buildEnvironment, Machine } from './machine';
 import { Backdrop, type BackdropKey } from './backdrop';
 import { FeverStars, Sparkles } from './effects';
+import { Chucker, GateHit } from './chucker';
+import { coinColliderDesc, PHYS, tuneWorld } from './physics';
+import INITIAL_BOARD from './initialBoard.json';
 
 const KINDS: CoinKind[] = ['dream', 'star', 'moon', 'heart', 'unicorn', 'rainbow'];
 
@@ -53,9 +66,15 @@ interface Piece {
   fade: number;
   serial: number;
   lastVy: number;
+  /** 生成時刻（物理ステップ数） */
+  born: number;
 }
 interface Coin extends Piece {
   kind: CoinKind;
+  /** ほしのゲート判定: 0 = 対象外/判定済み, 1 = 投入直後でまだゲート平面を通過していない */
+  gate: 0 | 1;
+  /** ソフト CCD を有効にしているか（落下中のみ） */
+  ccd: boolean;
 }
 interface Item extends Piece {
   id: string;
@@ -104,7 +123,8 @@ export class Stage implements StageAPI {
 
   // 押し出し台
   private pusherBody!: RAPIER.RigidBody;
-  private pusherPhase = 0;
+  /** 1往復内の位置 0..1（0 = 最奥, 中央付近 = 最前＋ため） */
+  private pusherU = 0;
   private pusherSpeed = 1;
   private strokeTarget = 1;
   private stroke = 1;
@@ -129,6 +149,19 @@ export class Stage implements StageAPI {
   private dropQueue: Array<{ x: number; kind: CoinKind }> = [];
   private itemQueue: string[] = [];
   private clinkBudget = 0;
+  /** 物理ステップの通算（コインの年齢管理用） */
+  private stepCount = 0;
+  /** ほしのゲート */
+  private chucker!: Chucker;
+  /** 払い出し待ちのコイン種別 */
+  private payoutQueue: CoinKind[] = [];
+  /** 払い出し速度（枚/秒）と端数 */
+  private payoutRate = 0;
+  private payoutAcc = 0;
+  /** 次のフレームのステップ上限（重いときに自動で絞る） */
+  private stepCap = MAX_STEPS_PER_FRAME;
+  /** 計測（指数移動平均, ms） */
+  private perf = { frameMs: 16.7, physMs: 0, stepMs: 0, renderMs: 0, steps: 1, sync: 0, dropped: 0 };
 
   // 品質
   private qualityMode: QualityLevel = 'auto';
@@ -196,6 +229,8 @@ export class Stage implements StageAPI {
     this.scene.add(this.machine.group);
     this.backdrop = new Backdrop();
     this.scene.add(this.backdrop.group);
+    this.chucker = new Chucker();
+    this.scene.add(this.chucker.group);
     this.sparkles = new Sparkles(300, 0.3);
     this.scene.add(this.sparkles.points);
     this.feverStars = new FeverStars(150);
@@ -243,7 +278,7 @@ export class Stage implements StageAPI {
   private initPhysics(): void {
     const world = new RAPIER.World({ x: 0, y: GRAVITY, z: 0 });
     world.timestep = FIXED_DT;
-    world.integrationParameters.numSolverIterations = 4;
+    tuneWorld(world);
     this.world = world;
 
     const fixed = (hx: number, hy: number, hz: number, x: number, y: number, z: number, friction = 0.3) => {
@@ -252,7 +287,7 @@ export class Stage implements StageAPI {
       return b;
     };
     // テーブル
-    fixed(HALF_W, 0.5, (FRONT_Z - BACK_Z) / 2, 0, -0.5, (FRONT_Z + BACK_Z) / 2, 0.32);
+    fixed(HALF_W, 0.5, (FRONT_Z - BACK_Z) / 2, 0, -0.5, (FRONT_Z + BACK_Z) / 2, PHYS.tableFriction);
     // 奥の壁（押し出し台の上すれすれまで）
     const wallBottom = PUSHER_H + 0.025;
     const wallTop = WALL_TOP + 3;
@@ -268,37 +303,60 @@ export class Stage implements StageAPI {
       RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0, PUSHER_H / 2, PUSHER_MIN_FRONT - PUSHER_DEPTH / 2),
     );
     world.createCollider(
-      RAPIER.ColliderDesc.cuboid(HALF_W - 0.01, PUSHER_H / 2, PUSHER_DEPTH / 2).setFriction(0.55).setRestitution(0.05),
+      RAPIER.ColliderDesc.cuboid(HALF_W - 0.01, PUSHER_H / 2, PUSHER_DEPTH / 2).setFriction(PHYS.pusherFriction).setRestitution(0.05),
       this.pusherBody,
     );
   }
 
-  private pusherFrontAt(phase: number, stroke: number): number {
-    return PUSHER_MIN_FRONT + PUSHER_STROKE * stroke * (1 - Math.cos(phase)) * 0.5;
+  /**
+   * 押し出し台の前面位置。クランク（スライダー・クランク）駆動：
+   * 端に近づくと滑らかに減速→停止→加速。コンロッドの効果で手前側の停留が長く、さらに手前で一瞬「ため」る。
+   * u: 1往復内の位置 0..1（0 = 最奥）
+   */
+  private pusherFrontAt(u: number, stroke: number): number {
+    const period = PUSHER_PERIOD / this.pusherSpeed;
+    const dwell = THREE.MathUtils.clamp(period * PUSHER_DWELL_FRAC, PUSHER_DWELL_MIN, PUSHER_DWELL_MAX) / period;
+    const move = 1 - dwell;
+    let th: number;
+    if (u < move / 2) th = (u / move) * Math.PI * 2;
+    else if (u < move / 2 + dwell) th = Math.PI;
+    else th = ((u - dwell) / move) * Math.PI * 2;
+    // スライダー変位（0..2）: (1 - cosθ) + (1/λ)(1 - √(1 - λ² sin²θ))。θ=π（手前）付近ほど平らになる
+    const l = PUSHER_CRANK_RATIO;
+    const sn = Math.sin(th);
+    const d = 1 - Math.cos(th) + (1 - Math.sqrt(1 - l * l * sn * sn)) / l;
+    return PUSHER_MIN_FRONT + PUSHER_STROKE * stroke * d * 0.5;
   }
 
   private step(): void {
+    this.stepCount++;
     // 押し出し台
     this.stroke += (this.strokeTarget - this.stroke) * 0.02;
-    this.pusherPhase += ((Math.PI * 2) / PUSHER_PERIOD) * this.pusherSpeed * FIXED_DT;
-    if (this.pusherPhase > Math.PI * 2) this.pusherPhase -= Math.PI * 2;
+    this.pusherU += (this.pusherSpeed * FIXED_DT) / PUSHER_PERIOD;
+    if (this.pusherU >= 1) this.pusherU -= 1;
     this.prevPusherFront = this.pusherFront;
-    this.pusherFront = this.pusherFrontAt(this.pusherPhase, this.stroke);
-    this.pusherBody.setNextKinematicTranslation({ x: 0, y: PUSHER_H / 2, z: this.pusherFront - PUSHER_DEPTH / 2 });
+    this.pusherFront = this.pusherFrontAt(this.pusherU, this.stroke);
+    this.pusherPos.z = this.pusherFront - PUSHER_DEPTH / 2;
+    this.pusherBody.setNextKinematicTranslation(this.pusherPos);
+    this.chucker.step(FIXED_DT);
 
     this.spawnQueued();
+    this.spawnPayout();
     this.world.step();
     this.clinkBudget = Math.min(3, this.clinkBudget + FIXED_DT * 14);
 
     let maxImpact = 0;
+    let live = 0;
     for (let i = this.coins.length - 1; i >= 0; i--) {
       const c = this.coins[i];
       const imp = this.syncPiece(c);
       if (imp > maxImpact) maxImpact = imp;
+      if (c.gate === 1 || c.ccd) this.updateFalling(c);
       if (this.checkFall(c, true)) {
         this.coins.splice(i, 1);
-      }
+      } else if (c.state === 0 && c.fade < 0) live++;
     }
+    this.liveCoins = live;
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i];
       const imp = this.syncPiece(it);
@@ -313,6 +371,56 @@ export class Stage implements StageAPI {
       this.onImpact?.(Math.min(1, maxImpact));
     }
     this.enforceCaps();
+  }
+
+  private pusherPos = { x: 0, y: PUSHER_H / 2, z: PUSHER_MIN_FRONT - PUSHER_DEPTH / 2 };
+  private liveCoins = 0;
+
+  /** 落下中のコイン：ゲート判定と、着地後のソフト CCD 解除 */
+  private updateFalling(c: Coin): void {
+    const b = c.body;
+    if (!b) {
+      c.gate = 0;
+      return;
+    }
+    if (c.gate === 1) {
+      const p0 = c.prevP;
+      const p1 = c.curP;
+      const hit = this.chucker.test(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z);
+      if (hit !== GateHit.None) {
+        c.gate = 0;
+        if (hit === GateHit.In) {
+          if (!this.silent) {
+            const sp = this.toScreen(this.chucker.hitX, CHUCKER_Y, this.chucker.hitZ);
+            bus.emit('chucker:in', { kind: c.kind, screenX: sp.x, screenY: sp.y });
+            this.sparkles.emit(this.chucker.hitX, CHUCKER_Y, this.chucker.hitZ, 0xfff3a8, 14, 0.35, 1.8);
+          }
+        } else if (hit === GateHit.Rim) {
+          // 枠に当たって外側へ弾かれる（「惜しい！」）
+          const v = b.linvel();
+          this.tmpVel.x = v.x * 0.3 + this.chucker.rimSide * (1.4 + Math.random() * 0.8);
+          this.tmpVel.y = Math.abs(v.y) * 0.25;
+          this.tmpVel.z = v.z * 0.6;
+          b.setLinvel(this.tmpVel, true);
+          this.onImpactLimited(0.35);
+        }
+      } else if (p1.y < CHUCKER_Y - 0.3) {
+        c.gate = 0;
+      }
+    }
+    // 十分低く・遅くなったら CCD を切る（広域判定の AABB が広がったままだとコストが増える）
+    if (c.ccd && c.curP.y < PUSHER_H + 0.6 && c.lastVy > -1.5 && c.lastVy < 1.5) {
+      b.setSoftCcdPrediction(0);
+      c.ccd = false;
+    }
+  }
+
+  private tmpVel = { x: 0, y: 0, z: 0 };
+
+  private onImpactLimited(v: number): void {
+    if (this.silent || this.clinkBudget < 1) return;
+    this.clinkBudget -= 1;
+    this.onImpact?.(v);
   }
 
   /** 物理→表示用の状態を同期。着地の衝撃(0..1)を返す */
@@ -396,16 +504,21 @@ export class Stage implements StageAPI {
 
   /** 盤上の上限を超えたら、奥の古いものからふわっと消す */
   private enforceCaps(): void {
-    const live = (arr: Piece[]) => arr.filter((p) => p.state === 0 && p.fade < 0);
-    const lc = live(this.coins);
-    let over = lc.length - MAX_COINS;
+    // 通常は数えるだけ（毎ステップの filter/sort をしない）
+    let over = this.liveCoins - MAX_COINS;
     if (over > 0) {
-      lc.sort((a, b) => a.curP.z - b.curP.z || a.serial - b.serial);
+      const lc = this.coins.filter((p) => p.state === 0 && p.fade < 0);
+      const fresh = this.stepCount - FRESH_COIN_SEC / FIXED_DT;
+      // 生まれたばかりのコイン（払い出し・投入直後）は後回し → 奥の古いものから
+      lc.sort((a, b) => (a.born > fresh ? 1 : 0) - (b.born > fresh ? 1 : 0) || a.curP.z - b.curP.z || a.serial - b.serial);
       for (let i = 0; i < lc.length && over > 0; i++, over--) this.startFade(lc[i]);
+      this.liveCoins = MAX_COINS;
     }
-    const li = live(this.items);
-    let overI = li.length - MAX_ITEMS;
+    let nItems = 0;
+    for (const it of this.items) if (it.state === 0 && it.fade < 0) nItems++;
+    let overI = nItems - MAX_ITEMS;
     if (overI > 0) {
+      const li = this.items.filter((p) => p.state === 0 && p.fade < 0);
       li.sort((a, b) => a.serial - b.serial);
       for (let i = 0; i < li.length && overI > 0; i++, overI--) this.startFade(li[i]);
     }
@@ -432,30 +545,41 @@ export class Stage implements StageAPI {
       fade: -1,
       serial: this.serial++,
       lastVy: 0,
+      born: this.stepCount,
     };
   }
 
-  private createCoin(kind: CoinKind, x: number, y: number, z: number, q: THREE.Quaternion, vel?: THREE.Vector3, ang?: THREE.Vector3): Coin {
+  /**
+   * @param falling 空中から落とすコイン（投入・払い出し）。着地までソフト CCD を使う
+   * @param gate ほしのゲートの入賞判定対象にする（プレイヤーの投入のみ）
+   */
+  private createCoin(
+    kind: CoinKind,
+    x: number,
+    y: number,
+    z: number,
+    q: THREE.Quaternion,
+    vel?: THREE.Vector3,
+    ang?: THREE.Vector3,
+    falling = false,
+    gate = false,
+  ): Coin {
     const spec = COIN_SPEC[kind];
     const desc = RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(x, y, z)
       .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
-      .setLinearDamping(0.15)
-      .setAngularDamping(0.5)
-      .setSoftCcdPrediction(0.25);
+      .setLinearDamping(PHYS.coinLinDamping)
+      .setAngularDamping(PHYS.coinAngDamping);
+    if (falling) desc.setSoftCcdPrediction(PHYS.coinSoftCcd);
     if (vel) desc.setLinvel(vel.x, vel.y, vel.z);
     if (ang) desc.setAngvel({ x: ang.x, y: ang.y, z: ang.z });
     const body = this.world.createRigidBody(desc);
-    this.world.createCollider(
-      RAPIER.ColliderDesc.roundCylinder(spec.h / 2 - 0.012, spec.r - 0.012, 0.012)
-        .setDensity(spec.density)
-        .setFriction(0.32)
-        .setRestitution(0.18),
-      body,
-    );
+    this.world.createCollider(coinColliderDesc(spec), body);
     const c = this.newPiece(x, y, z, q) as Coin;
     c.kind = kind;
     c.body = body;
+    c.gate = gate ? 1 : 0;
+    c.ccd = falling;
     this.coins.push(c);
     return c;
   }
@@ -495,16 +619,18 @@ export class Stage implements StageAPI {
         const x = THREE.MathUtils.clamp(d.x * maxX + (Math.random() - 0.5) * 0.08 + (i ? (i % 2 ? 1 : -1) * 0.2 * i : 0), -maxX, maxX);
         const y = DROP_Y + i * 0.22;
         const z = DROP_Z + (Math.random() - 0.5) * 0.25;
-        const e = new THREE.Euler((Math.random() - 0.5) * 1.2 + 0.4, Math.random() * Math.PI, (Math.random() - 0.5) * 1.2);
-        const q = new THREE.Quaternion().setFromEuler(e);
+        this.tmpEuler.set((Math.random() - 0.5) * 1.2 + 0.4, Math.random() * Math.PI, (Math.random() - 0.5) * 1.2);
+        this.tmpQ.setFromEuler(this.tmpEuler);
         this.createCoin(
           d.kind,
           x,
           y,
           z,
-          q,
-          new THREE.Vector3((Math.random() - 0.5) * 0.4, -1.5, 0.6 + Math.random() * 0.6),
-          new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 14),
+          this.tmpQ,
+          this.tmpV1.set((Math.random() - 0.5) * 0.4, -1.5, 0.6 + Math.random() * 0.6),
+          this.tmpV2.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 14),
+          true,
+          true,
         );
         if (d.kind !== 'dream') this.sparkles.emit(x, y, z, COIN_SPARKLE_COLOR[d.kind], 10, 0.5, 1.4);
       });
@@ -512,9 +638,58 @@ export class Stage implements StageAPI {
     if (this.itemQueue.length) {
       const id = this.itemQueue.shift()!;
       const x = (Math.random() - 0.5) * (HALF_W * 1.2);
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random() - 0.5) * 0.6, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.6));
-      this.createItem(id, x, DROP_Y + 0.4, DROP_Z + 0.35, q, new THREE.Vector3(0, -1, 0.8));
+      this.tmpEuler.set((Math.random() - 0.5) * 0.6, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.6);
+      this.tmpQ.setFromEuler(this.tmpEuler);
+      this.createItem(id, x, DROP_Y + 0.4, DROP_Z + 0.35, this.tmpQ, this.tmpV1.set(0, -1, 0.8));
       this.sparkles.emit(x, DROP_Y + 0.4, DROP_Z + 0.35, 0xfff0ff, 16, 0.7, 1.6);
+    }
+  }
+
+  private tmpEuler = new THREE.Euler();
+  private tmpQ = new THREE.Quaternion();
+  private tmpV1 = new THREE.Vector3();
+  private tmpV2 = new THREE.Vector3();
+  private payoutLane = 0;
+
+  /**
+   * 払い出し：奥の壁の上から押し出し台の上へ、勢いよくザーッと降らせる。
+   * 1ステップあたりの生成数は払い出し速度で決まり（最大 3 枚/ステップ）、同じステップ内では左右に散らして重ならないようにする。
+   */
+  private spawnPayout(): void {
+    if (!this.payoutQueue.length) {
+      this.payoutAcc = 0;
+      return;
+    }
+    this.payoutAcc += this.payoutRate * FIXED_DT;
+    let n = Math.min(3, Math.floor(this.payoutAcc), this.payoutQueue.length);
+    if (n <= 0) return;
+    this.payoutAcc -= n;
+    const lanes = 7;
+    while (n-- > 0) {
+      const kind = this.payoutQueue.shift()!;
+      const spec = COIN_SPEC[kind];
+      const maxX = HALF_W - spec.r - 0.08;
+      // レーンを巡回させつつ揺らす（同ステップのコイン同士が重ならない）
+      this.payoutLane = (this.payoutLane + 3) % lanes;
+      const x = THREE.MathUtils.clamp(((this.payoutLane + 0.5) / lanes) * 2 * maxX - maxX + (Math.random() - 0.5) * 0.35, -maxX, maxX);
+      const y = WALL_TOP + 0.35 + Math.random() * 0.3;
+      const z = WALL_Z + spec.r + 0.12 + Math.random() * 0.25;
+      this.tmpEuler.set((Math.random() - 0.5) * 2, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 2);
+      this.tmpQ.setFromEuler(this.tmpEuler);
+      this.createCoin(
+        kind,
+        x,
+        y,
+        z,
+        this.tmpQ,
+        this.tmpV1.set((Math.random() - 0.5) * 1.2, -2.5 - Math.random() * 1.5, 1.6 + Math.random() * 1.8),
+        this.tmpV2.set((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 18),
+        true,
+        false,
+      );
+      if (!this.silent && (kind !== 'dream' || Math.random() < 0.25)) {
+        this.sparkles.emit(x, y, z, COIN_SPARKLE_COLOR[kind], kind === 'dream' ? 2 : 8, 0.3, 1.2);
+      }
     }
   }
 
@@ -531,12 +706,28 @@ export class Stage implements StageAPI {
 
     this.acc += dtReal;
     let steps = 0;
-    while (this.acc >= FIXED_DT && steps < MAX_STEPS_PER_FRAME) {
+    const t0 = performance.now();
+    const cap = this.stepCap;
+    while (this.acc >= FIXED_DT && steps < cap) {
       this.step();
       this.acc -= FIXED_DT;
       steps++;
     }
-    if (steps === MAX_STEPS_PER_FRAME) this.acc = Math.min(this.acc, FIXED_DT);
+    const t1 = performance.now();
+    // スパイラル・オブ・デス対策：上限に達したら溜まった時間は捨てる（一瞬スローになるだけ）
+    if (steps === cap && this.acc > FIXED_DT) {
+      this.perf.dropped++;
+      this.acc = Math.min(this.acc, FIXED_DT * 0.999);
+    }
+    // 物理が予算を超えたら次フレームは 2 ステップまで、余裕があれば通常上限へ戻す
+    const physMs = t1 - t0;
+    if (physMs > STEP_BUDGET_MS) this.stepCap = 2;
+    else if (steps > 0 && physMs / steps < STEP_BUDGET_MS / (MAX_STEPS_PER_FRAME + 1)) this.stepCap = MAX_STEPS_PER_FRAME;
+    const pf = this.perf;
+    pf.frameMs += (dtReal * 1000 - pf.frameMs) * 0.05;
+    pf.physMs += (physMs - pf.physMs) * 0.05;
+    pf.steps += (steps - pf.steps) * 0.05;
+    if (steps > 0) pf.stepMs += (physMs / steps - pf.stepMs) * 0.05;
     const alpha = this.acc / FIXED_DT;
 
     // フィーバー量（なめらかに）
@@ -549,6 +740,7 @@ export class Stage implements StageAPI {
     this.backdrop.update(this.time, this.feverAmount);
     this.updateRebirthVisuals(false);
 
+    this.chucker.updateVisual(alpha, this.time);
     this.writeInstances(alpha);
     this.updateItems(alpha);
     this.twinkleSpecials(dtReal);
@@ -560,7 +752,9 @@ export class Stage implements StageAPI {
     const rm = this.coinVis.rainbow.material;
     rm.emissiveIntensity = 0.45 + 0.2 * Math.sin(this.time * 4);
 
+    const t2 = performance.now();
     this.renderer.render(this.scene, this.camera);
+    pf.renderMs += (performance.now() - t2 - pf.renderMs) * 0.05;
   }
 
   private interp(p: Piece, alpha: number): number {
@@ -570,23 +764,47 @@ export class Stage implements StageAPI {
     return 1;
   }
 
+  private instCounts: Record<CoinKind, number> = { dream: 0, star: 0, moon: 0, heart: 0, unicorn: 0, rainbow: 0 };
+  /** 前フレームで行列を書いたときのコイン構成（変化がなければ書き込み・転送を省く） */
+  private instSig = -1;
+
   private writeInstances(alpha: number): void {
-    const counts: Record<string, number> = {};
+    const counts = this.instCounts;
     for (const k of KINDS) counts[k] = 0;
+    // 全コインが静止（スリープ中）で構成も変わっていなければ何もしない
+    let moving = false;
+    let sig = this.coins.length * 7919;
+    for (const c of this.coins) {
+      sig = (sig * 31 + c.serial) | 0;
+      if (!moving && (c.fade >= 0 || !c.prevP.equals(c.curP) || !c.prevQ.equals(c.curQ))) moving = true;
+    }
+    if (!moving && sig === this.instSig) return;
+    this.instSig = sig;
     for (const c of this.coins) {
       const mesh = this.coinMeshes[c.kind];
       const n = counts[c.kind];
       if (n >= mesh.instanceMatrix.count) continue;
-      const s = this.interp(c, alpha);
-      this.s3.setScalar(s);
+      if (c.prevP.equals(c.curP) && c.prevQ.equals(c.curQ)) {
+        this.v3.copy(c.curP);
+        this.q4.copy(c.curQ);
+        this.s3.setScalar(c.fade >= 0 ? Math.max(0.001, c.fade / 0.35) : 1);
+      } else {
+        this.s3.setScalar(this.interp(c, alpha));
+      }
       this.m4.compose(this.v3, this.q4, this.s3);
       mesh.setMatrixAt(n, this.m4);
       counts[c.kind] = n + 1;
     }
     for (const k of KINDS) {
       const mesh = this.coinMeshes[k];
-      mesh.count = counts[k];
-      mesh.instanceMatrix.needsUpdate = true;
+      const n = counts[k];
+      mesh.count = n;
+      if (n === 0) continue;
+      // 使っている分だけ GPU へ転送する
+      const attr = mesh.instanceMatrix;
+      attr.clearUpdateRanges();
+      attr.addUpdateRange(0, n * 16);
+      attr.needsUpdate = true;
     }
   }
 
@@ -605,9 +823,15 @@ export class Stage implements StageAPI {
     this.twinkleAcc += dt;
     if (this.twinkleAcc < 0.12) return;
     this.twinkleAcc = 0;
-    const special = this.coins.filter((c) => c.kind !== 'dream' && c.state === 0 && c.fade < 0);
-    if (special.length) {
-      const c = special[Math.floor(Math.random() * special.length)];
+    // 特殊コインから1枚をランダムに選ぶ（リザーバー抽出：配列を作らない）
+    let pick: Coin | null = null;
+    let seen = 0;
+    for (const c of this.coins) {
+      if (c.kind === 'dream' || c.state !== 0 || c.fade >= 0) continue;
+      if (Math.random() * ++seen < 1) pick = c;
+    }
+    if (pick) {
+      const c = pick;
       this.sparkles.emit(c.curP.x, c.curP.y + 0.08, c.curP.z, COIN_SPARKLE_COLOR[c.kind], c.kind === 'rainbow' ? 3 : 1, 0.4, 0.5);
     }
     if (this.items.length && Math.random() < 0.5) {
@@ -733,17 +957,28 @@ export class Stage implements StageAPI {
     if (this.qualityMode !== 'auto' || dt <= 0) return;
     this.frameTimes.push(dt);
     if (this.frameTimes.length < 90) return;
-    const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
-    this.frameTimes.length = 0;
-    const fps = 1 / avg;
-    if (fps < 48 && this.tier > 0) {
+    // 平均ではなく中央値付近（タブ切替や GC の単発スパイクで画質を落とさない）
+    const ft = this.frameTimes;
+    let sum = 0;
+    for (let i = 0; i < ft.length; i++) sum += ft[i];
+    const avg = sum / ft.length;
+    ft.sort((a, b) => a - b);
+    const typical = ft[Math.floor(ft.length * 0.6)];
+    ft.length = 0;
+    const fps = 1 / typical;
+    // Firefox は 55〜58fps 程度で張り付くことがあるので、閾値は 54fps（以前は 48fps で、実質下がらなかった）
+    if (fps < 54 && this.tier > 0) {
+      this.tierFails[this.tier] = (this.tierFails[this.tier] ?? 0) + 1;
       this.tier--;
       this.goodSeconds = 0;
       this.applyTier();
-    } else if (fps > 58) {
+    } else if (fps > 58.5) {
       this.goodSeconds += avg * 90;
-      if (this.goodSeconds > 12 && this.tier < this.maxTier()) {
-        this.tier++;
+      // 一度落ちた段へ戻るのは慎重に（2回落ちた段へは戻らない＝上下を繰り返してカクつかない）
+      const next = this.tier + 1;
+      const need = 12 * (1 + 2 * (this.tierFails[next] ?? 0));
+      if (this.goodSeconds > need && next <= this.maxTier() && (this.tierFails[next] ?? 0) < 2) {
+        this.tier = next;
         this.goodSeconds = 0;
         this.applyTier();
       }
@@ -751,6 +986,8 @@ export class Stage implements StageAPI {
       this.goodSeconds = 0;
     }
   }
+
+  private tierFails: number[] = [];
 
   private maxTier(): number {
     return window.devicePixelRatio >= 2 ? 3 : 2;
@@ -795,12 +1032,77 @@ export class Stage implements StageAPI {
     this.strokeTarget = THREE.MathUtils.clamp(params.stroke, 0.3, 1.6);
   }
 
-  /** TODO(iter2): ほしのゲート（チャッカー）。Stage 担当が実装 */
-  setChucker(_params: ChuckerParams): void {}
+  /** ほしのゲート（チャッカー）の速度・幅。呼ばれなければ speed=1, width=1 */
+  setChucker(params: ChuckerParams): void {
+    this.chucker?.setParams(params);
+  }
 
-  /** TODO(iter2): 払い出し。暫定で投入口から落とす */
+  /**
+   * 払い出し（コインシャワー/ジャックポット）。奥の壁の上から押し出し台の上へ count 枚を 1.5〜3 秒でザーッと降らせる。
+   * - 連続で呼ばれたらキューに積み、残り枚数に合わせて速度を上げる（最大 3 枚/ステップ = 180 枚/秒）。
+   * - キュー上限 PAYOUT_QUEUE_MAX を超えた分は捨てる（盤上は MAX_COINS で頭打ちなので、それ以上は物理的に置けない）。
+   * - 盤上が MAX_COINS を超えると、奥の古いコインからふわっと消える（払い出し直後のコインは消さない）。
+   */
   payout(count: number, kind: CoinKind = 'dream'): void {
-    for (let i = 0; i < count; i++) this.dropCoin(Math.random() * 1.6 - 0.8, kind);
+    if (!this.world) return;
+    const n = Math.max(0, Math.min(Math.floor(Number.isFinite(count) ? count : 0), PAYOUT_QUEUE_MAX - this.payoutQueue.length));
+    if (n <= 0) return;
+    const k: CoinKind = KINDS.includes(kind) ? kind : 'dream';
+    for (let i = 0; i < n; i++) this.payoutQueue.push(k);
+    const q = this.payoutQueue.length;
+    const dur = THREE.MathUtils.clamp(1.2 + q / 50, PAYOUT_MIN_SEC, PAYOUT_MAX_SEC);
+    this.payoutRate = Math.max(this.payoutRate * (this.payoutQueue.length > n ? 1 : 0), q / dur);
+  }
+
+  /**
+   * デバッグ用：フレーム時間の内訳（ms, 指数移動平均）。
+   * benchSteps > 0 なら、その回数だけ物理ステップを直接回して 1 ステップの平均時間も測る（盤面は進む）。
+   */
+  debugPerf(benchSteps = 0): Record<string, number> {
+    const pf = this.perf;
+    let awake = 0;
+    let ccd = 0;
+    for (const c of this.coins) {
+      if (c.body && !c.body.isSleeping()) awake++;
+      if (c.ccd) ccd++;
+    }
+    const out: Record<string, number> = {
+      fps: +(1000 / pf.frameMs).toFixed(1),
+      frameMs: +pf.frameMs.toFixed(2),
+      physMsPerFrame: +pf.physMs.toFixed(3),
+      stepMs: +pf.stepMs.toFixed(3),
+      stepsPerFrame: +pf.steps.toFixed(2),
+      renderCpuMs: +pf.renderMs.toFixed(2),
+      droppedFrames: pf.dropped,
+      stepCap: this.stepCap,
+      coins: this.liveCoins,
+      awake,
+      ccd,
+      payoutQueue: this.payoutQueue.length,
+      tier: this.tier,
+      pixelRatio: this.renderer?.getPixelRatio() ?? 0,
+      drawCalls: this.renderer?.info.render.calls ?? 0,
+      triangles: this.renderer?.info.render.triangles ?? 0,
+    };
+    if (benchSteps > 0) {
+      let world = 0;
+      const t0 = performance.now();
+      const ow = this.world.step.bind(this.world);
+      this.world.step = (...a: Parameters<RAPIER.World['step']>) => {
+        const w0 = performance.now();
+        ow(...a);
+        world += performance.now() - w0;
+      };
+      try {
+        for (let i = 0; i < benchSteps; i++) this.step();
+      } finally {
+        delete (this.world as { step?: unknown }).step;
+      }
+      out.benchStepMs = +((performance.now() - t0) / benchSteps).toFixed(3);
+      out.benchWorldStepMs = +(world / benchSteps).toFixed(3);
+      out.benchCoins = this.liveCoins;
+    }
+    return out;
   }
 
   setSideGuard(level: number): void {
@@ -844,7 +1146,7 @@ export class Stage implements StageAPI {
   getCoinCount(): number {
     let n = 0;
     for (const c of this.coins) if (c.state === 0 && c.fade < 0) n++;
-    return n + this.dropQueue.length;
+    return n + this.dropQueue.length + this.payoutQueue.length;
   }
 
   screenToDropX(clientX: number, clientY: number): number | null {
@@ -915,44 +1217,51 @@ export class Stage implements StageAPI {
     this.settle(20);
   }
 
+  /**
+   * 初期盤面。投入とつり合った「平衡状態」の盤面（initialBoard.json, 押し出し台が一番奥の瞬間）を
+   * ランダムに左右反転して置く。遊び始めから投入1枚あたりの手前落下が平衡値（≒0.8枚）になる。
+   * 物理パラメータを変えたら `__game.stage.debugEquilibriumBoard()` の結果で initialBoard.json を作り直すこと。
+   */
   fillInitialBoard(): void {
     if (!this.world) return;
     this.clearBoard();
-    const kind: CoinKind = 'dream';
-    const spec = COIN_SPEC[kind];
-    const dx = spec.r * 2 + 0.03;
-    const dz = dx * 0.87;
-    const maxX = HALF_W - spec.r - 0.02;
+    const mirror = Math.random() < 0.5;
     const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
-    const place = (x: number, y: number, z: number, tilt = 0.06) => {
-      e.set((Math.random() - 0.5) * tilt, Math.random() * Math.PI * 2, (Math.random() - 0.5) * tilt);
-      q.setFromEuler(e);
-      this.createCoin(kind, x, y, z, q);
-    };
-    // 1段目：テーブル全面（手前は縁ぎりぎりまで）
-    let row = 0;
-    for (let z = PUSHER_MIN_FRONT + spec.r + 0.05; z < FRONT_Z - 0.05; z += dz, row++) {
-      const off = row % 2 ? dx / 2 : 0;
-      for (let x = -maxX + off; x <= maxX + 0.001; x += dx) place(x + (Math.random() - 0.5) * 0.04, spec.h / 2 + 0.002, z);
-    }
-    // 2段目：まばらに重ねる（手前寄りを多めにして落ちそうな雰囲気に）
-    row = 0;
-    for (let z = PUSHER_MIN_FRONT + spec.r + 0.4; z < FRONT_Z - 0.2; z += dz, row++) {
-      const off = row % 2 ? 0 : dx / 2;
-      const density = 0.35 + 0.4 * ((z - PUSHER_MIN_FRONT) / (FRONT_Z - PUSHER_MIN_FRONT));
-      for (let x = -maxX + off; x <= maxX; x += dx) {
-        if (Math.random() < density) place(x, spec.h * 1.5 + 0.01, z + dz / 2, 0.25);
-      }
-    }
-    // 押し出し台の上
-    row = 0;
-    for (let z = WALL_Z + spec.r + 0.08; z < PUSHER_MIN_FRONT - spec.r; z += dz, row++) {
-      const off = row % 2 ? dx / 2 : 0;
-      for (let x = -maxX + off; x <= maxX; x += dx) if (Math.random() < 0.8) place(x, PUSHER_H + spec.h / 2 + 0.01, z);
+    for (const c of INITIAL_BOARD as number[][]) {
+      const [x, y, z, qx, qy, qz, qw] = c;
+      // x を反転する鏡映：回転は (qx, -qy, -qz, qw)
+      if (mirror) q.set(qx, -qy, -qz, qw).normalize();
+      else q.set(qx, qy, qz, qw).normalize();
+      this.createCoin('dream', mirror ? -x : x, y + 0.004, z + (Math.random() - 0.5) * 0.01, q);
     }
     // 少し動かして自然になじませる（イベントは出さない）
-    this.settle(150);
+    this.settle(60);
+  }
+
+  /**
+   * デバッグ用：投入（3枚/秒, ランダム位置）を seconds 秒続けて平衡状態の盤面を作り、
+   * 押し出し台が一番奥に来た瞬間の dream コインを [x,y,z,qx,qy,qz,qw][] で返す（initialBoard.json の生成用）。
+   * 盤面は書き換わる。
+   */
+  debugEquilibriumBoard(seconds = 120): number[][] {
+    const prev = this.silent;
+    this.silent = true;
+    this.fillInitialBoard();
+    for (let i = 0; i < seconds * 60; i++) {
+      if (i % 20 === 0) this.dropCoin(Math.random() * 2 - 1, 'dream');
+      this.step();
+    }
+    for (let i = 0; i < 240; i++) this.step();
+    let last = this.pusherU;
+    for (let i = 0; i < 400; i++) {
+      this.step();
+      if (this.pusherU < last) break;
+      last = this.pusherU;
+    }
+    this.silent = prev;
+    return this.getSnapshot()
+      .coins.filter((c) => c.k === 'dream')
+      .map((c) => [...c.p, ...c.r]);
   }
 
   /** イベントを出さずに物理を進めて盤面を落ち着かせる */
@@ -982,8 +1291,11 @@ export class Stage implements StageAPI {
     this.items = [];
     this.dropQueue = [];
     this.itemQueue = [];
+    this.payoutQueue = [];
+    this.payoutRate = 0;
+    this.liveCoins = 0;
     // 押し出し台は一番奥から再開（復元時に台とコインが重ならないように）
-    this.pusherPhase = 0;
+    this.pusherU = 0;
     this.stroke = this.strokeTarget;
     this.pusherFront = this.prevPusherFront = PUSHER_MIN_FRONT;
     this.pusherBody.setTranslation({ x: 0, y: PUSHER_H / 2, z: PUSHER_MIN_FRONT - PUSHER_DEPTH / 2 }, true);
