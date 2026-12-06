@@ -14,7 +14,7 @@ export const PUSHER_DEPTH = 9; // 押し出し台の奥行き
 export const PUSHER_MIN_FRONT = -3.45; // 押し出し台前面の最奥位置
 export const PUSHER_STROKE = 1.75; // ストローク基準長
 export const PUSHER_PERIOD = 3.2; // 往復周期（秒, speed=1）
-export const SIDE_OPEN_Z = -0.9; // これより手前の左右はサイドガードがないと落ちる
+export const SIDE_OPEN_Z = 0.6; // これより手前の左右はサイドガードがないと落ちる
 export const DROP_Z = -4.35; // 投入位置（奥の壁の手前）
 export const DROP_Y = 1.75;
 export const GUTTER = 0.95; // 左右の落とし穴の幅
@@ -42,8 +42,10 @@ export const COIN_SPEC: Record<CoinKind, CoinSpec> = {
   rainbow: { r: 0.34, h: 0.12, density: 1 },
 };
 
-/** カメラ構図：画面上のプレイフィールドの範囲（0=上端,1=下端） */
-export const VIEW_TOP = 0.18;
-export const VIEW_BOTTOM = 0.82;
+/** カメラ構図：画面上のプレイフィールドの範囲（0=上端,1=下端）。上部HUD≒20%, 下部ナビ≒12% を避ける */
+export const VIEW_TOP = 0.2;
+export const VIEW_BOTTOM = 0.845;
+/** 手前の縁の左右端が来る NDC x（これを超える縦長画面ではカメラを立てる） */
+export const FRONT_EDGE_NDC_X = 0.9;
 export const CAMERA_PITCH_DEG = 55;
 export const CAMERA_HFOV_DEG = 20.1; // 9:16 で縦 fov ≒ 35°

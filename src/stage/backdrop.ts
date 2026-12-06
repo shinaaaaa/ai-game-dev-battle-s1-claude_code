@@ -11,6 +11,8 @@ import { mulberry } from './machine';
 
 const BG_W = 576;
 const BG_H = 1024;
+/** 背景キャンバス上で「奥の壁の上端」に合わせる行（棚・窓辺の少し下） */
+const ANCHOR_PX = 222;
 
 export type BackdropKey = 'window_moon' | 'photo_frame' | 'drip_clock' | 'calendar' | 'window_sill' | 'shop_door';
 
@@ -648,6 +650,9 @@ export class Backdrop {
   private planeW = 1;
   private planeH = 1;
   private texH = 1;
+  /** 背景キャンバス上端のローカル y */
+  private topY = 0;
+  private filler: THREE.Mesh;
   private tint = new THREE.Color();
   private customPhoto: HTMLImageElement | HTMLCanvasElement | null = null;
   private raycaster = new THREE.Raycaster();
@@ -659,6 +664,18 @@ export class Backdrop {
     this.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.planeMat);
     this.plane.renderOrder = -10;
     this.group.add(this.plane);
+    // 縦長画面で背景を下へずらしたときの上側の壁紙（同じストライプ）
+    const [fc, fctx] = makeCanvas(72, 8);
+    fctx.fillStyle = '#ffd3e8';
+    fctx.fillRect(0, 0, 36, 8);
+    fctx.fillStyle = '#ffe3f0';
+    fctx.fillRect(36, 0, 36, 8);
+    const ft = canvasTexture(fc);
+    ft.wrapS = THREE.RepeatWrapping;
+    ft.repeat.set(BG_W / 72, 1);
+    this.filler = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ft, depthWrite: false, fog: false }));
+    this.filler.renderOrder = -10;
+    this.group.add(this.filler);
 
     const glowC = makeCanvas(128, 128);
     const gg = glowC[1].createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -705,8 +722,12 @@ export class Backdrop {
     return this.props.find((p) => p.key === key)!;
   }
 
-  /** カメラ前方の遠方に画面全体を覆うよう配置 */
-  place(camera: THREE.PerspectiveCamera, distance = 40): void {
+  /**
+   * カメラ前方の遠方に画面全体を覆うよう配置。
+   * anchor: 奥の壁の上端の画面位置(0..1)。縦長画面で壁が下がったときは、
+   * 背景の小物（棚・窓辺）が壁のすぐ上に見えるよう背景ごと下へずらす。
+   */
+  place(camera: THREE.PerspectiveCamera, anchor = 0.2, distance = 40): void {
     const h = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const w = h * camera.aspect;
     this.planeW = w * 1.02;
@@ -717,7 +738,12 @@ export class Backdrop {
     // 背景テクスチャは縦横比を保って上端揃え
     this.texH = (this.planeW * BG_H) / BG_W;
     this.plane.scale.set(this.planeW, this.texH, 1);
-    this.plane.position.set(0, this.planeH / 2 - this.texH / 2, 0);
+    const shift = Math.max(0, anchor * this.planeH - (ANCHOR_PX / BG_H) * this.texH);
+    this.topY = this.planeH / 2 - shift;
+    this.plane.position.set(0, this.topY - this.texH / 2, 0);
+    this.filler.visible = shift > 0.001;
+    this.filler.scale.set(this.planeW, Math.max(0.001, shift), 1);
+    this.filler.position.set(0, this.planeH / 2 - shift / 2, 0);
     for (const p of this.props) this.layoutProp(p);
     const moon = this.prop('window_moon');
     this.moonGlow.position.set(moon.mesh.position.x, moon.mesh.position.y, 0.01);
@@ -727,7 +753,7 @@ export class Backdrop {
   private layoutProp(p: Prop): void {
     const tilt = p.key === 'photo_frame' && this.stage >= 3 && this.stage < 6 ? 0.2 : 0;
     const dx = tilt ? 0.012 : 0;
-    p.mesh.position.set((p.sx + dx - 0.5) * this.planeW, this.planeH / 2 - p.sy * this.texH, 0.02);
+    p.mesh.position.set((p.sx + dx - 0.5) * this.planeW, this.topY - p.sy * this.texH, 0.02);
     p.mesh.scale.set(p.size * this.planeW, p.size * this.planeW * p.aspect, 1);
     p.mesh.rotation.z = p.rot + tilt;
   }

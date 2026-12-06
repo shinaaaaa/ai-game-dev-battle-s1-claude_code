@@ -9,6 +9,7 @@ import {
   BACK_Z,
   CAMERA_HFOV_DEG,
   CAMERA_PITCH_DEG,
+  FRONT_EDGE_NDC_X,
   COIN_SPEC,
   DROP_Y,
   DROP_Z,
@@ -143,6 +144,7 @@ export class Stage implements StageAPI {
   private s3 = new THREE.Vector3(1, 1, 1);
   private ndc = new THREE.Vector2();
   private tmpColor = new THREE.Color();
+  private wallTopScreen = VIEW_TOP;
   private rebirthSeen = -1;
 
   /** コインの着地・衝突（チャリン音用, intensity 0..1, 最大 ~14回/秒）。契約にイベント追加されるまでの暫定フック */
@@ -168,7 +170,7 @@ export class Stage implements StageAPI {
     this.renderer = r;
 
     this.scene.environment = buildEnvironment(r);
-    this.scene.background = new THREE.Color('#ffd9ec');
+    this.scene.background = new THREE.Color('#d9ccff');
 
     // --- ライト ---
     this.hemi = new THREE.HemisphereLight('#fff4ff', '#b9a2ff', 0.95);
@@ -618,10 +620,11 @@ export class Stage implements StageAPI {
       this.tmpColor.setHSL((this.time * 0.2) % 1, 0.9, 0.8);
       this.hemi.color.lerp(this.tmpColor, f * 0.7);
       const bg = this.scene.background as THREE.Color;
-      bg.setHSL((this.time * 0.1) % 1, 0.7, 0.85);
+      bg.set('#d9ccff').lerp(this.tmpColor.setHSL((this.time * 0.1) % 1, 0.7, 0.85), f);
       this.machine.tableMat.emissive.setHSL((this.time * 0.2) % 1, 0.8, 0.5);
       this.machine.tableMat.emissiveIntensity = f * 0.18;
     } else {
+      (this.scene.background as THREE.Color).set('#d9ccff');
       this.machine.tableMat.emissiveIntensity = 0;
     }
   }
@@ -643,7 +646,7 @@ export class Stage implements StageAPI {
     const h = Math.max(1, rect.height);
     this.renderer.setSize(w, h, false);
     this.fitCamera(w / h);
-    this.backdrop.place(this.camera);
+    this.backdrop.place(this.camera, this.wallTopScreen);
     this.updateRect();
   }
 
@@ -660,33 +663,53 @@ export class Stage implements StageAPI {
     const cam = this.camera;
     const hfov = THREE.MathUtils.degToRad(CAMERA_HFOV_DEG);
     let vfov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / aspect));
-    vfov = THREE.MathUtils.clamp(vfov, 20, 50);
+    vfov = THREE.MathUtils.clamp(vfov, 20, 52);
     cam.fov = vfov;
     cam.aspect = aspect;
     cam.updateProjectionMatrix();
-    const pitch = THREE.MathUtils.degToRad(CAMERA_PITCH_DEG);
+    // 縦長(9:16 → 9:21)ほど少し真上寄りから見下ろす
+    const tall = THREE.MathUtils.clamp((9 / 16 - aspect) / (9 / 16 - 9 / 21), 0, 1);
+    const pitch = THREE.MathUtils.degToRad(CAMERA_PITCH_DEG + 9 * tall);
     const dir = new THREE.Vector3(0, -Math.sin(pitch), -Math.cos(pitch));
     const wantF = 1 - 2 * VIEW_BOTTOM;
-    const wantB = 1 - 2 * VIEW_TOP;
-    let d = 18;
-    let tz = -1.2;
+    const wantB0 = 1 - 2 * VIEW_TOP;
     const target = new THREE.Vector3();
     const p = new THREE.Vector3();
-    for (let i = 0; i < 200; i++) {
-      target.set(0, 0, tz);
-      cam.position.copy(target).addScaledVector(dir, -d);
-      cam.lookAt(target);
-      cam.updateMatrixWorld();
-      const f = p.set(0, 0, FRONT_Z).project(cam).y;
-      const b = p.set(0, WALL_TOP, WALL_Z).project(cam).y;
-      const span = b - f;
-      if (span <= 0.01) {
-        d *= 0.8;
-        continue;
+    // 手前の縁→VIEW_BOTTOM、奥の壁上端→(縦幅 scale 倍の位置) になる距離・注視点を求め、手前の縁の横幅(NDC)を返す
+    const solve = (scale: number): number => {
+      const wantB = wantF + (wantB0 - wantF) * scale;
+      let d = 18;
+      let tz = -1.2;
+      for (let i = 0; i < 160; i++) {
+        target.set(0, 0, tz);
+        cam.position.copy(target).addScaledVector(dir, -d);
+        cam.lookAt(target);
+        cam.updateMatrixWorld();
+        const f = p.set(0, 0, FRONT_Z).project(cam).y;
+        const b = p.set(0, WALL_TOP, WALL_Z).project(cam).y;
+        const span = b - f;
+        if (span <= 0.01) {
+          d *= 0.8;
+          continue;
+        }
+        d *= Math.pow(span / (wantB - wantF), 0.3);
+        tz -= ((b + f) / 2 - (wantB + wantF) / 2) * 1.0;
       }
-      d *= Math.pow(span / (wantB - wantF), 0.3);
-      tz -= ((b + f) / 2 - (wantB + wantF) / 2) * 1.0;
+      return p.set(HALF_W, 0, FRONT_Z).project(cam).x;
+    };
+    // 横幅がはみ出す縦長画面では、手前の縁を下部ナビの上に保ったまま盤面を少し小さくする
+    //（空いた上側には背景のお店の小物が見える）
+    if (solve(1) > FRONT_EDGE_NDC_X) {
+      let lo = 0.5;
+      let hi = 1;
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2;
+        if (solve(mid) > FRONT_EDGE_NDC_X) hi = mid;
+        else lo = mid;
+      }
+      solve(lo);
     }
+    this.wallTopScreen = (1 - p.set(0, WALL_TOP, WALL_Z).project(cam).y) / 2;
   }
 
   private toScreen(x: number, y: number, z: number): { x: number; y: number } {
@@ -810,7 +833,7 @@ export class Stage implements StageAPI {
   screenToDropX(clientX: number, clientY: number): number | null {
     this.updateRect();
     const r = this.rect;
-    if (clientY > r.top + r.height * 0.8) return null;
+    if (clientY > r.top + r.height * 0.88) return null; // 下部ナビ領域
     // 投入レーン（奥の壁の上端）の左右端をスクリーンに投影して線形マップ
     const left = this.toScreen(-HALF_W, WALL_TOP, WALL_Z).x;
     const right = this.toScreen(HALF_W, WALL_TOP, WALL_Z).x;
