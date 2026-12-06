@@ -14,6 +14,8 @@ async function boot() {
 
   const stage = new Stage();
   await stage.init(stageEl);
+  // 保存済みの画質設定を反映（未反映だと「かるい」を選んでもリロードで auto に戻っていた）
+  stage.setQuality(store.settings.quality);
   const audio = new AudioManager();
   stage.onImpact = (v) => audio.playSe('clink', { volume: 0.25 + 0.75 * v, rate: 0.9 + Math.random() * 0.3 });
   const game = new Game(stage, audio);
