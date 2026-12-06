@@ -77,7 +77,7 @@ export class UI {
       audio: this.audio,
       modals: this.modals,
       fx: this.fx,
-      toast: (t, i) => this.toasts.show(t, i),
+      toast: (t, i) => this.toast(t, i),
       vibrate: (ms) => this.vibrate(ms),
       openPanel: (id, arg) => this.openPanel(id, arg),
       centerOf: (e) => {
@@ -213,7 +213,14 @@ export class UI {
       for (const f of q) f();
       if (this.pendingSay && !this.bubble.classList.contains('show')) this.say(this.pendingSay.text, this.pendingSay.expression);
       this.pendingSay = null;
+      // タイトルが閉じたので、保留していたスロット・ジャックポットの再開を Game に許可する
+      this.game.uiStarted();
     }, 450);
+  }
+
+  /** トースト表示。タイトル表示中に来たものは（タイトルに隠れて見えないので）タイトル後に出す */
+  private toast(text: string, icon?: string): void {
+    this.whenStarted(() => this.toasts.show(text, icon));
   }
 
   /** タイトルが閉じてから実行 */
@@ -258,6 +265,11 @@ export class UI {
     clearTimeout(this.typeTimer);
     clearTimeout(this.sayTimer);
     this.bubble.classList.add('show');
+    // 全文での吹き出しの下端を先に測り、おしらせカードをその下へずらす（カードで吹き出しを隠さない）
+    this.bubbleText.textContent = text;
+    const bottom = this.charaWrap.offsetTop + this.bubble.offsetTop + this.bubble.offsetHeight;
+    this.root.style.setProperty('--bubble-bottom', `${Math.round(bottom)}px`);
+    this.root.classList.toggle('bubble-on', !this.charaWrap.classList.contains('hidden'));
     this.bubbleText.textContent = '';
     const chars = [...text];
     let i = 0;
@@ -275,6 +287,7 @@ export class UI {
   private hideBubble(): void {
     clearTimeout(this.typeTimer);
     this.bubble.classList.remove('show');
+    this.root.classList.remove('bubble-on');
   }
 
   /* ---------------- 下部ナビ ---------------- */
@@ -630,14 +643,14 @@ export class UI {
       this.root.classList.remove('in-fever');
       this.fx.stopRain();
       this.chara.setExpression('normal');
-      this.toasts.show('スターシャワーおしまい！', '🌠');
+      this.toast('スターシャワーおしまい！', '🌠');
       this.scheduleHud();
     });
 
     bus.on('toast', ({ text, icon }) => {
       // 通知カード／全画面演出で見せているものはトーストを重ねない
       if (this.jackpot.active && /ジャックポット|ざんねん賞/.test(text)) return;
-      this.toasts.show(text, icon);
+      this.toast(text, icon);
     });
 
     bus.on('chara:say', ({ text, expression }) => {
@@ -663,7 +676,7 @@ export class UI {
       if (this.lastAffLevel !== null && stage.index > this.lastAffLevel) {
         const p = this.ctx.centerOf(this.charaWrap);
         this.fx.popLabel(Math.min(p.x - 30, this.fx.width - 120), p.y - 40, `なかよし度UP！`, { stroke: '#ff6fa5', size: 18, life: 2 });
-        this.toasts.show(`ミルティと「${stage.name}」になった！`, '💗');
+        this.toast(`ミルティと「${stage.name}」になった！`, '💗');
         this.vibrate(30);
       }
       this.lastAffLevel = stage.index;

@@ -604,3 +604,27 @@ body.q-low .title-sky .tw:nth-child(2n) { animation: none; }
 
 .jp-consol { margin-top: 0.7em; display: flex; align-items: baseline; gap: 0.4em; font-size: 0.85em; color: #ffd3ec; padding: 0.2em 1em; border-radius: 999px; background: rgba(255, 154, 213, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 154, 213, 0.5); animation: fadeUp 0.8s ease-out 0.6s backwards; }
 .jp-consol b { font-size: 1.3em; color: #fff; text-shadow: 0 0 8px #ff9ad5; }
+
+/* iteration 3b：おしらせカードはスロット（保留ランプ・結果ピル・「リーチ！」を含む）より下に出す。
+   スロットの下端 ≒ safe-t + 31u + 6px + 本体 32.3u（+ 結果ピル）なので、その下から。画面が縦長なら従来の 35% のまま */
+.notice-stack { top: max(35%, calc(var(--safe-t) + 69 * var(--u) + 6px)); }
+
+/* 吹き出しはスロット本体・結果ピル・「リーチ！」（safe-t + 58u〜約67u）の下へ。
+   .chara（top: 17.5%）の中にあるので、ルート基準の位置から .chara の top を引く。しっぽは上向きでミルティを指す */
+.bubble {
+  top: calc(var(--safe-t) + 67 * var(--u) + 1.6em - 0.175 * var(--game-h));
+  right: 55%;
+  transform-origin: 88% 0%;
+}
+.bubble::after {
+  top: -17px; right: 1.1em;
+  border: 8px solid transparent;
+  border-bottom: 10px solid #fbf6ff;
+  border-left-color: transparent;
+  filter: drop-shadow(0 -2px 0 #c7a8ff);
+}
+/* 吹き出し表示中は、おしらせカードを吹き出しの下へ（--bubble-bottom は UI.say() が全文で測る）。ナビに埋もれないよう 58% まで */
+.notice-stack { transition: top 0.25s ease-out; }
+.ui-root.bubble-on .notice-stack {
+  top: max(35%, calc(var(--safe-t) + 69 * var(--u) + 6px), min(58%, calc(var(--bubble-bottom, 0px) + 8px)));
+}

@@ -82,9 +82,9 @@ afterEach(() => {
   else delete g.localStorage;
 });
 
-function boot(): Game {
+function boot(waitForUiStart = false): Game {
   store.load();
-  game = new Game(mockStage(), mockAudio(), { autoLoop: false, rng: () => 0.5 });
+  game = new Game(mockStage(), mockAudio(), { autoLoop: false, rng: () => 0.5, waitForUiStart });
   game.start();
   return game;
 }
@@ -173,5 +173,42 @@ describe('reload during slot spin / jackpot', () => {
     expect(results.length).toBe(1);
     expect(store.data.stats.jackpotStarts).toBe(1);
     expect(game.getEconomy().slotBusy).toBe(false);
+  });
+
+  it('waits for uiStarted() before resuming a pending spin / jackpot (not behind the title)', () => {
+    boot();
+    game.tick(2000);
+    game.debug.forceSlot('sugarS');
+    game.save();
+    game.dispose();
+
+    const starts: string[] = [];
+    offs.push(bus.on('slot:start', (p) => starts.push(p.resultId)));
+    boot(true);
+    for (let i = 0; i < 5; i++) game.tick(1000);
+    expect(starts).toEqual([]);
+    expect(store.data.slotStock).toBe(1);
+    game.uiStarted();
+    game.tick(1300);
+    expect(starts).toEqual(['sugarS']);
+  });
+
+  it('waits for uiStarted() before re-running a restored jackpot', () => {
+    boot();
+    game.tick(2000);
+    game.debug.forceJackpot(true);
+    game.save();
+    game.dispose();
+
+    const js: number[] = [];
+    offs.push(bus.on('jackpot:start', (p) => js.push(p.pool)));
+    boot(true);
+    for (let i = 0; i < 5; i++) game.tick(1000);
+    expect(js.length).toBe(0);
+    expect(game.getEconomy().slotBusy).toBe(true);
+    game.uiStarted();
+    game.tick(1300);
+    expect(js.length).toBe(1);
+    expect(store.data.stats.jackpotStarts).toBe(1);
   });
 });

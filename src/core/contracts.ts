@@ -177,6 +177,12 @@ export interface GameAPI {
   setOutfit(id: string): boolean;
   save(): void;
   resetAll(): void;
+  /**
+   * UI がタイトルを閉じてゲーム画面を表示しはじめたことを Game に伝える。
+   * Game を waitForUiStart で作った場合、これが呼ばれるまでスロット保留の消化と
+   * リロード前のジャックポット抽選の再開を保留する（タイトルの裏で演出が流れないように）。何度呼んでもよい。
+   */
+  uiStarted(): void;
   /** デバッグ用 */
   debug: {
     addCoins(n: number): void;

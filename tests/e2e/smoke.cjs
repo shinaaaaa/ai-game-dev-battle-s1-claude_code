@@ -189,6 +189,8 @@ async function layoutProblems(page) {
     const pairs = [
       ['.hud-row', '.slot-body'], ['.fever', '.slot-body'], ['.slot-body', '.chara-btn'], ['.slot-body', '.nav'],
       ['.hud-row', '.nav'], ['.fever', '.chara-btn'], ['.toast', '.nav'], ['.toast', '.hud-row'],
+      // おしらせカード・吹き出しはスロット（保留ランプ含む）に重ならない
+      ['.notice', '.slot-body'], ['.notice', '.slot-stock'], ['.bubble.show', '.slot-body'], ['.bubble.show', '.slot-stock'],
     ];
     for (const [a, b] of pairs) for (const ea of q(a)) for (const eb of q(b)) if (overlap(R(ea), R(eb))) out.push(`${a} と ${b} が重なり`);
     q('.modal-box').forEach((e) => inside(R(e), 'modal-box'));
@@ -605,6 +607,13 @@ async function run() {
         init: { fn: ([k, s]) => { if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); localStorage.setItem(k, s); } }, arg: [SAVE_KEY, JSON.stringify(old)] },
       });
       await startGame(page);
+      // タイトル表示中に出た移行トーストは、タイトルが閉じてから表示される
+      const renewal = await page
+        .locator('.toast', { hasText: 'リニューアル' })
+        .first()
+        .waitFor({ state: 'visible', timeout: 5000 })
+        .then(() => true, () => false);
+      check('旧セーブ: 移行トーストがタイトル後に見える', renewal);
       await closeAllModals(page);
       const m = await game(page, () => {
         const g = __game.game;
@@ -638,7 +647,11 @@ async function run() {
       await page.waitForTimeout(800);
       const p1 = await layoutProblems(page);
       await page.screenshot({ path: path.join(SHOTS, `layout_${tag}_main.png`) });
-      await game(page, () => __game.game.debug.forceSlot('coins'));
+      await game(page, () => {
+        __game.game.debug.forceSlot('coins');
+        __game.game.debug.completeAllMissions();
+        __game.game.talkToChara();
+      });
       await page.waitForTimeout(600);
       const p2 = await layoutProblems(page);
       await page.screenshot({ path: path.join(SHOTS, `layout_${tag}_slot.png`) });
