@@ -2,7 +2,7 @@ import type { AudioAPI, BgmId, SeId } from '../core/contracts';
 import { bus } from '../core/events';
 import { store } from '../core/store';
 import { AudioAssetLoader } from './assets';
-import { BgmFilePlayer, BgmSequencer } from './bgm';
+import { BgmFilePlayer, BgmSequencer, resolveLoopPoints } from './bgm';
 import { SE, SE_LIMITS, SE_PRIORITY } from './se';
 import { compileSong, SONGS, type CompiledSong } from './songs';
 import { makeReverbIR } from './synth';
@@ -276,11 +276,10 @@ export class AudioManager implements AudioAPI {
     }
     if (this.currentBgmId === id && this.currentBgm) return;
     this.currentBgmId = id;
-    const ctx = this.ctx!;
     const fileBuf = this.bgmFileCache.get(id);
     let next: BgmPlayer;
     if (fileBuf) {
-      next = new BgmFilePlayer(ctx, this.bgmBus, fileBuf, id);
+      next = this.makeFilePlayer(id, fileBuf);
     } else {
       next = this.makeSequencer(id);
       this.probeBgmFile(id);
@@ -325,9 +324,16 @@ export class AudioManager implements AudioAPI {
       if (!buf) return;
       this.bgmFileCache.set(id, buf);
       if (this.currentBgmId === id && this.currentBgm instanceof BgmSequencer && this.ctx) {
-        this.swapBgm(new BgmFilePlayer(this.ctx, this.bgmBus, buf, id));
+        this.swapBgm(this.makeFilePlayer(id, buf));
       }
     });
+  }
+
+  /** ファイル版 BGM。manifest.json の loops[id]（秒）があれば loopStart/loopEnd で継ぎ目なくループ */
+  private makeFilePlayer(id: BgmId, buf: AudioBuffer): BgmFilePlayer {
+    const loops = this.bgmFiles.getManifest()?.loops as Record<string, unknown> | undefined;
+    const loop = resolveLoopPoints(loops?.[id], buf.duration);
+    return new BgmFilePlayer(this.ctx!, this.bgmBus, buf, id, loop);
   }
 
   // ------------------------------------------------------------------ ボイス
@@ -394,6 +400,7 @@ export class AudioManager implements AudioAPI {
       unlocked: this.unlocked,
       bgm: this.currentBgmId,
       bgmKind: this.currentBgm ? (this.currentBgm instanceof BgmFilePlayer ? 'file' : 'synth') : null,
+      bgmLoop: this.currentBgm instanceof BgmFilePlayer ? this.currentBgm.loop : null,
       seActive: this.seActive,
       lowPower: this.lowPower,
       sampleRate: this.ctx?.sampleRate ?? 0,

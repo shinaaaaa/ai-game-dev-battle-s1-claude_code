@@ -40,11 +40,7 @@ export class BgmSequencer {
   /** フェードインしながら開始 */
   start(fadeSec: number, volume = 1): void {
     const t = this.ctx.currentTime;
-    for (const g of [this.out.gain, this.wet.gain]) {
-      g.cancelScheduledValues(t);
-      g.setValueAtTime(0.0001, t);
-      g.linearRampToValueAtTime(volume * this.song.gain, t + Math.max(0.01, fadeSec));
-    }
+    for (const g of [this.out.gain, this.wet.gain]) powerFade(g, t, fadeSec, 0, volume * this.song.gain);
     this.nextTime = t + 0.08;
     this.step = 0;
     this.tick();
@@ -56,11 +52,7 @@ export class BgmSequencer {
     if (this.stopped) return;
     this.stopped = true;
     const t = this.ctx.currentTime;
-    for (const g of [this.out.gain, this.wet.gain]) {
-      g.cancelScheduledValues(t);
-      g.setValueAtTime(g.value, t);
-      g.linearRampToValueAtTime(0, t + Math.max(0.01, fadeSec));
-    }
+    for (const g of [this.out.gain, this.wet.gain]) powerFade(g, t, fadeSec, g.value, 0);
     window.setTimeout(() => {
       if (this.timer !== null) window.clearInterval(this.timer);
       this.timer = null;
@@ -210,16 +202,59 @@ export class BgmSequencer {
   }
 }
 
-/** 音声ファイル版 BGM（public/assets/bgm/<id>.(ogg|mp3)）のループ再生 */
+export interface LoopPoints {
+  /** 秒。AudioBufferSourceNode.loopStart */
+  start: number;
+  /** 秒。AudioBufferSourceNode.loopEnd */
+  end: number;
+}
+
+/**
+ * manifest.json の loops[id] を検証してループ点にする。
+ * 不正値（範囲外・短すぎ）は null（＝バッファ全体をループ）。
+ */
+export function resolveLoopPoints(raw: unknown, duration: number): LoopPoints | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as { start?: unknown; end?: unknown };
+  const start = Number(r.start);
+  const end = Number(r.end);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  if (start < 0 || end <= start || end - start < 4) return null;
+  // デコード後の長さはエンコーダの都合で数ms ずれることがあるので少しだけ許容
+  if (end > duration + 0.05) return null;
+  return { start, end: Math.min(end, duration) };
+}
+
+/**
+ * ほぼ等パワーのフェード（中点で 0.7 倍＝-3dB）。setValueCurveAtTime は他のイベントと重なると
+ * 例外になり、Firefox には cancelAndHoldAtTime が無いため、直線ランプ 2 本で近似する。
+ */
+export function powerFade(g: AudioParam, t: number, dur: number, from: number, to: number): void {
+  const d = Math.max(0.01, dur);
+  const mid = to > from ? from + (to - from) * 0.7 : to + (from - to) * 0.7;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(Math.max(0.0001, from), t);
+  g.linearRampToValueAtTime(mid, t + d / 2);
+  g.linearRampToValueAtTime(to, t + d);
+}
+
+/**
+ * 音声ファイル版 BGM（public/assets/bgm/<id>.(ogg|mp3)）のループ再生。
+ * - manifest の loops があれば loopStart/loopEnd で継ぎ目なくループ（イントロは最初の 1 回だけ）
+ * - フェードはほぼ等パワー（powerFade）
+ */
 export class BgmFilePlayer {
   readonly out: GainNode;
   private src: AudioBufferSourceNode;
   private stopped = false;
+  private started = false;
+  readonly loop: LoopPoints | null;
   constructor(
     private ctx: AudioContext,
     dest: AudioNode,
     buffer: AudioBuffer,
     readonly id: string,
+    loop: LoopPoints | null = null,
   ) {
     this.out = ctx.createGain();
     this.out.gain.value = 0;
@@ -227,24 +262,28 @@ export class BgmFilePlayer {
     this.src = ctx.createBufferSource();
     this.src.buffer = buffer;
     this.src.loop = true;
+    this.loop = loop;
+    if (loop) {
+      this.src.loopStart = loop.start;
+      this.src.loopEnd = loop.end;
+    }
     this.src.connect(this.out);
   }
   start(fadeSec: number, volume = 1): void {
+    if (this.started) return;
+    this.started = true;
     const t = this.ctx.currentTime;
-    this.out.gain.setValueAtTime(0.0001, t);
-    this.out.gain.linearRampToValueAtTime(volume, t + Math.max(0.01, fadeSec));
+    powerFade(this.out.gain, t, fadeSec, 0, volume);
     this.src.start(t);
   }
   stop(fadeSec: number): void {
     if (this.stopped) return;
     this.stopped = true;
     const t = this.ctx.currentTime;
-    const g = this.out.gain;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(0, t + Math.max(0.01, fadeSec));
+    const d = Math.max(0.01, fadeSec);
+    powerFade(this.out.gain, t, d, this.out.gain.value, 0);
     try {
-      this.src.stop(t + fadeSec + 0.05);
+      if (this.started) this.src.stop(t + d + 0.05);
     } catch {
       /* noop */
     }
@@ -254,6 +293,6 @@ export class BgmFilePlayer {
       } catch {
         /* noop */
       }
-    }, (fadeSec + 0.3) * 1000);
+    }, (d + 0.3) * 1000);
   }
 }

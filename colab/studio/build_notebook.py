@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""
+colab/asset_studio.ipynb を生成する。studio/*.py を %%writefile セルとして埋め込むので、
+ノートブックは単体で完結する（clone したブランチに studio/ が無くても動く）。
+
+    python3 colab/studio/build_notebook.py        # → colab/asset_studio.ipynb
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "asset_studio.ipynb"
+ACE_STEP_COMMIT = "1bee4c9f5b43e30995f8d4d33b3919197ce1bd68"  # 2026-02-15 時点の main（動作確認したソース）
+
+
+def md(src: str) -> dict:
+    return {"cell_type": "markdown", "metadata": {}, "source": src.strip("\n").splitlines(keepends=True)}
+
+
+def code(src: str, title: str | None = None) -> dict:
+    s = src.strip("\n")
+    if title:
+        s = f"#@title {title}\n" + s
+    return {"cell_type": "code", "metadata": {"cellView": "form"} if title else {}, "execution_count": None,
+            "outputs": [], "source": s.splitlines(keepends=True)}
+
+
+def writefile(name: str) -> dict:
+    body = (HERE / name).read_text(encoding="utf-8")
+    return {"cell_type": "code", "metadata": {"cellView": "code", "collapsed": True}, "execution_count": None, "outputs": [],
+            "source": (f"%%writefile /content/studio/{name}\n" + body).splitlines(keepends=True)}
+
+
+INTRO = r"""
+# 🌙 ほしくずパレード アセットスタジオ（Colab L4）
+
+ミルティの **立ち絵（表情 9 種 + 衣装 4 種×3 表情）**・**タイトル背景**・**BGM 3 曲** を自動生成し、
+GitHub の新しいブランチ `assets/colab-<日時>` に push します。
+
+## やること（3 ステップ）
+1. **ランタイム → ランタイムのタイプを変更 → 「L4 GPU」** を選んで保存
+2. **ランタイム → すべてのセルを実行**（Ctrl+F9）
+3. 最初に出る入力欄に **GitHub トークン** を貼り付けて Enter（画面にもノートにも残りません）
+
+あとは放っておけば完了します（目安 **40〜60 分**。モデルのダウンロード込み）。
+最後のセルに **push したブランチ名** と結果の一覧が表示されるので、それをテックリードに伝えてください。
+
+- 立ち絵と BGM は別々に push します。片方が失敗しても、もう片方は push されます。
+- トークンは `repo`（Contents: Read and write）権限のある GitHub の Personal Access Token を使ってください。
+- 途中で止まったときは、エラーの直前に「❌」「[warn]」付きの説明が出ます。
+
+## 使うモデルとライセンス
+| 用途 | モデル / ツール | ライセンス |
+|---|---|---|
+| 立ち絵・背景 | `cagliostrolab/animagine-xl-4.0`（SDXL 系） | CreativeML Open RAIL++-M（商用可・利用制限条項あり） |
+| VAE（fp16 安定化） | `madebyollin/sdxl-vae-fp16-fix` | MIT |
+| 自動スコア | `openai/clip-vit-large-patch14` | MIT |
+| 背景除去 | rembg `isnet-anime` | MIT（rembg）/ Apache-2.0（IS-Net） |
+| BGM | ACE-Step v1 3.5B（`ACE-Step/ACE-Step-v1-3.5B`） | Apache-2.0 |
+| ボーカル混入チェック | demucs `htdemucs` | MIT |
+
+**キャラクター改変義務**：既存キャラクター名・作品名・作家名はプロンプトに一切入れていません（外見設定 docs/CHARACTER_WORLD.md 2-2 のみ）。
+採用前に `colab_out/preview_chara.jpg` を目視し、既存キャラクターに酷似していないか確認してください。
+"""
+
+SETTINGS = r"""
+REPO = "shinaaaaa/ai-game-dev-battle-s1-claude_code"  #@param {type:"string"}
+#@markdown clone するブランチ（無ければ既定ブランチ）
+BASE_BRANCH = "claude/stoic-brahmagupta-o6ivvn"  #@param {type:"string"}
+#@markdown 生成するもの
+DO_CHARA = True  #@param {type:"boolean"}
+DO_BG = True  #@param {type:"boolean"}
+DO_BGM = True  #@param {type:"boolean"}
+#@markdown 候補数（多いほど良い 1 枚を選びやすいが時間がかかる）
+N_BASE = 8  #@param {type:"integer"}
+N_CAND = 4  #@param {type:"integer"}
+BGM_CANDIDATES = 2  #@param {type:"integer"}
+#@markdown 動作確認用の短縮モード（候補数を減らす）
+QUICK_TEST = False  #@param {type:"boolean"}
+ACE_STEP_COMMIT = "__ACE__"
+"""
+
+GPU_TOKEN = r"""
+import os, sys, json, subprocess, getpass, datetime, urllib.request, urllib.error
+
+STATUS = {}  # ステージごとの結果（最後に表示）
+
+# --- GPU 確認 ---
+try:
+    smi = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+                         capture_output=True, text=True, timeout=30).stdout.strip()
+except Exception:
+    smi = ""
+if not smi:
+    raise SystemExit("❌ GPU が見つかりません。メニューの「ランタイム → ランタイムのタイプを変更」で L4 GPU を選び、"
+                     "「ランタイム → すべてのセルを実行」をやり直してください。")
+print("GPU:", smi)
+try:
+    vram_gb = float(smi.split(",")[1].strip().split()[0]) / 1024
+except Exception:
+    vram_gb = 0
+if "L4" not in smi:
+    print(f"⚠️ L4 ではありません（{smi}）。VRAM {vram_gb:.0f}GB で続行します。16GB 未満だと失敗することがあります。")
+
+# --- GitHub トークン ---
+TOKEN = getpass.getpass("GitHub トークンを貼り付けて Enter: ").strip()
+if not TOKEN:
+    raise SystemExit("❌ トークンが空です。このセルをもう一度実行してください。")
+
+def gh_api(path):
+    req = urllib.request.Request(f"https://api.github.com{path}",
+                                 headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+try:
+    info = gh_api(f"/repos/{REPO}")
+    can_push = bool(info.get("permissions", {}).get("push"))
+    print("GitHub: リポジトリ確認 OK", "(push 権限あり)" if can_push else "")
+    if not can_push:
+        print("⚠️ このトークンには push 権限が無いようです。生成は続けますが push で失敗します。"
+              "Contents: Read and write 権限のトークンを作り直してください。")
+except urllib.error.HTTPError as e:
+    print(f"⚠️ トークンの確認に失敗しました（HTTP {e.code}）。生成は続けますが push で失敗する可能性があります。")
+except Exception as e:
+    print(f"⚠️ GitHub API に接続できませんでした: {e!r}")
+
+# --- Hugging Face トークン（任意。Colab の「シークレット」に HF_TOKEN があれば使う。無くても公開モデルは取得可） ---
+try:
+    from google.colab import userdata
+    _hf = userdata.get("HF_TOKEN")
+    if _hf:
+        os.environ["HF_TOKEN"] = _hf
+        print("HF_TOKEN: Colab シークレットから設定しました")
+except Exception:
+    pass
+
+JST = datetime.timezone(datetime.timedelta(hours=9))
+STAMP = datetime.datetime.now(JST).strftime("%Y%m%d-%H%M")
+PUSH_BRANCH = f"assets/colab-{STAMP}"
+print("push 先ブランチ:", PUSH_BRANCH)
+"""
+
+CLONE = r"""
+import shlex, time
+
+WORK = "/content/repo"
+STUDIO = "/content/studio"
+os.makedirs(STUDIO, exist_ok=True)
+
+def _mask(s):
+    return s.replace(TOKEN, "***") if TOKEN else s
+
+def sh(cmd, cwd=None, check=True, quiet=False):
+    # シェル実行（出力中のトークンは *** に置換）
+    if not quiet:
+        print("$", _mask(cmd))
+    r = subprocess.run(cmd, shell=True, cwd=cwd, text=True, capture_output=True)
+    out = _mask((r.stdout or "") + (r.stderr or ""))
+    if out.strip() and not quiet:
+        print(out[-4000:])
+    if check and r.returncode != 0:
+        raise RuntimeError(f"command failed ({r.returncode}): {_mask(cmd)}")
+    return r
+
+def run_stream(args, env=None, cwd=None):
+    # 長い処理をログを流しながら実行し、終了コードを返す
+    print("$", _mask(" ".join(shlex.quote(a) for a in args)))
+    p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env, cwd=cwd, bufsize=1)
+    for line in p.stdout:
+        line = _mask(line.rstrip("\n").split("\r")[-1])
+        # 進捗バー（tqdm）の途中経過は間引き、100% の行だけ出す
+        if "%|" in line and "100%" not in line:
+            continue
+        print(line, flush=True)
+    return p.wait()
+
+def commit_and_push(paths, title, body):
+    # 指定パスだけをコミットして PUSH_BRANCH に push。成功なら True
+    sh("git add -A -- " + " ".join(shlex.quote(p) for p in paths), cwd=WORK, check=False)
+    if not sh("git diff --cached --name-only", cwd=WORK, quiet=True).stdout.strip():
+        print("（コミットする変更なし）")
+        return False
+    sh(f"git commit -q -m {shlex.quote(title)} -m {shlex.quote(body)}", cwd=WORK)
+    url = f"https://x-access-token:{TOKEN}@github.com/{REPO}.git"
+    for i in range(3):
+        r = sh(f"git push -q {url} HEAD:refs/heads/{PUSH_BRANCH}", cwd=WORK, check=False)
+        if r.returncode == 0:
+            print(f"✅ push 完了: {PUSH_BRANCH}")
+            return True
+        print(f"push 失敗（{i + 1}/3）。10 秒後に再試行 …")
+        time.sleep(10)
+    print("❌ push に失敗しました。トークンの権限（Contents: Read and write）を確認してください。生成物は Colab 上の /content/repo に残っています。")
+    return False
+
+if os.path.exists(WORK):
+    sh(f"rm -rf {WORK}")
+r = sh(f"git clone -q --depth 1 -b {shlex.quote(BASE_BRANCH)} https://github.com/{REPO}.git {WORK}", check=False)
+if r.returncode != 0:
+    print(f"⚠️ ブランチ {BASE_BRANCH} が見つからないので既定ブランチを clone します")
+    sh(f"git clone -q --depth 1 https://github.com/{REPO}.git {WORK}")
+sh("git config user.name 'colab-asset-studio'", cwd=WORK)
+sh("git config user.email 'colab-asset-studio@users.noreply.github.com'", cwd=WORK)
+sh(f"git checkout -q -b {PUSH_BRANCH}", cwd=WORK)
+print(sh("git log --oneline -1", cwd=WORK, quiet=True).stdout)
+"""
+
+CHARA_RUN = r"""
+if not DO_CHARA:
+    print("DO_CHARA=False のためスキップ")
+    STATUS["chara"] = "skipped"
+else:
+    print("📦 画像生成ライブラリをインストール中 …（約 1〜2 分）")
+    # Colab の transformers が 4.x なら huggingface_hub<1.0 と両立する diffusers を選ぶ（本体の環境を壊さない）
+    try:
+        import transformers as _tf
+        _tf_major = int(_tf.__version__.split(".")[0])
+    except Exception:
+        _tf_major = 0
+    _diff = "'diffusers>=0.32,<0.38' 'huggingface_hub<1.0'" if _tf_major == 4 else "-U diffusers"
+    if _tf_major == 0:
+        _diff += " transformers"
+    r = sh(f"{sys.executable} -m pip install -q {_diff} accelerate safetensors 'rembg[cpu]' scipy", check=False, quiet=True)
+    if r.returncode != 0:
+        print(_mask(r.stdout + r.stderr)[-3000:])
+        print("⚠️ pip install でエラーが出ました。インストール済みのもので続行します。")
+    args = [sys.executable, f"{STUDIO}/chara_gen.py", "--repo", WORK, "--n-base", str(N_BASE), "--n-cand", str(N_CAND)]
+    if not DO_BG:
+        args.append("--no-bg")
+    if QUICK_TEST:
+        args.append("--quick")
+    rc = run_stream(args, env={**os.environ, "PYTHONUNBUFFERED": "1"})
+    n = len([f for f in os.listdir(f"{WORK}/public/assets/chara") if f.endswith(".webp")]) if os.path.isdir(f"{WORK}/public/assets/chara") else 0
+    print(f"\n立ち絵ステージ: 終了コード {rc}, WebP {n} 枚")
+    if n:
+        pushed = commit_and_push(
+            ["public/assets/chara", "public/assets/bg", "colab_out"],
+            "assets(chara): ミルティ立ち絵（表情9種＋衣装4種×3表情）とタイトル背景を生成",
+            "colab/asset_studio.ipynb により自動生成。\n"
+            "Animagine XL 4.0 (cagliostrolab/animagine-xl-4.0, CreativeML Open RAIL++-M) + rembg isnet-anime。\n"
+            "一覧: colab_out/preview_chara.jpg / スコア: colab_out/report_chara.json")
+        STATUS["chara"] = f"{n} 枚" + (" → push 済み" if pushed else " → push 失敗")
+    else:
+        STATUS["chara"] = f"失敗（終了コード {rc}）"
+    try:
+        from IPython.display import Image as _Img, display
+        if os.path.exists(f"{WORK}/colab_out/preview_chara.jpg"):
+            display(_Img(filename=f"{WORK}/colab_out/preview_chara.jpg", width=1100))
+    except Exception:
+        pass
+"""
+
+BGM_RUN = r"""
+ACE_PY = "/content/ace_venv/bin/python"
+ACE_PKGS = [
+    # ACE-Step の requirements.txt で検証済みの版に合わせる（venv 内だけで有効。Colab 本体の版は変えない）
+    "transformers==4.50.0", "accelerate==1.6.0", "diffusers==0.33.1", "huggingface_hub>=0.30,<1.0",
+    "librosa==0.11.0", "soundfile", "loguru", "pypinyin==0.53.0", "py3langid==0.3.0", "hangul-romanize==0.1.0",
+    "num2words==0.5.14", "spacy", "cutlet", "fugashi[unidic-lite]", "click",
+    # 後処理・自動評価
+    "pyloudnorm", "scipy", "demucs==4.1.0",
+]
+
+def make_ace_env():
+    # Colab の torch / torchaudio を共有する venv を作り、ACE-Step と依存を入れる
+    if not os.path.exists(ACE_PY):
+        r = sh(f"{sys.executable} -m venv --system-site-packages /content/ace_venv", check=False)
+        if r.returncode != 0 or not os.path.exists(ACE_PY):
+            print("venv が使えないので virtualenv で作成します")
+            sh("rm -rf /content/ace_venv")
+            sh(f"{sys.executable} -m pip install -q virtualenv")
+            sh(f"{sys.executable} -m virtualenv -q --system-site-packages /content/ace_venv")
+    pip = f"{ACE_PY} -m pip install -q"
+    sh(f"{pip} --no-deps 'git+https://github.com/ace-step/ACE-Step.git@{ACE_STEP_COMMIT}'", quiet=True)
+    r = sh(pip + " " + " ".join(shlex.quote(p) for p in ACE_PKGS), check=False, quiet=True)
+    if r.returncode != 0:
+        print(_mask(r.stdout + r.stderr)[-3000:])
+        print("⚠️ 依存のインストールでエラー。可能な範囲で続行します")
+    sh(f"{ACE_PY} -c 'import torch, acestep, transformers, diffusers; print(\"torch\", torch.__version__, \"transformers\", transformers.__version__, \"diffusers\", diffusers.__version__)'", check=False)
+
+if not DO_BGM:
+    print("DO_BGM=False のためスキップ")
+    STATUS["bgm"] = "skipped"
+else:
+    rc = -1
+    try:
+        print("📦 ACE-Step の環境を作成中 …（約 2〜4 分）")
+        make_ace_env()
+        args = [ACE_PY, f"{STUDIO}/bgm_gen.py", "--repo", WORK, "--work", "/content/bgm_work",
+                "--candidates", str(1 if QUICK_TEST else BGM_CANDIDATES)]
+        env = {**os.environ, "PYTHONUNBUFFERED": "1", "TOKENIZERS_PARALLELISM": "false"}
+        rc = run_stream(args, env=env, cwd=STUDIO)
+        if rc == 3:
+            print("\n🔁 ACE-Step の読み込みに失敗したので、公式 requirements.txt どおりの依存で入れ直して再試行します")
+            sh(f"{ACE_PY} -m pip install -q 'git+https://github.com/ace-step/ACE-Step.git@{ACE_STEP_COMMIT}'", check=False, quiet=True)
+            rc = run_stream(args, env=env, cwd=STUDIO)
+    except Exception as e:
+        print("❌ BGM ステージでエラー:", _mask(repr(e)))
+    files = sorted(f for f in os.listdir(f"{WORK}/public/assets/bgm") if f.endswith((".ogg", ".mp3"))) if os.path.isdir(f"{WORK}/public/assets/bgm") else []
+    print(f"\nBGM ステージ: 終了コード {rc}, ファイル {files}")
+    if files:
+        pushed = commit_and_push(
+            ["public/assets/bgm", "colab_out"],
+            "assets(bgm): ACE-Step によるループ BGM（title / main / fever）を生成",
+            "colab/asset_studio.ipynb により自動生成。ACE-Step v1 3.5B (Apache-2.0)、[instrumental]。\n"
+            "拍に合わせたループ点（manifest.json の loops）・-14 LUFS 正規化・Opus 112k + MP3 128k。\n"
+            "指標: colab_out/report_bgm.json")
+        STATUS["bgm"] = ", ".join(files) + (" → push 済み" if pushed else " → push 失敗")
+        try:
+            from IPython.display import Audio, display
+            for f in files:
+                if f.endswith(".ogg"):
+                    print(f); display(Audio(f"{WORK}/public/assets/bgm/{f}"))
+        except Exception:
+            pass
+    else:
+        STATUS["bgm"] = f"失敗（終了コード {rc}）"
+"""
+
+SUMMARY = r"""
+print("=" * 60)
+print("🏁 完了")
+print("push 先ブランチ:", PUSH_BRANCH)
+print(f"URL: https://github.com/{REPO}/tree/{PUSH_BRANCH}")
+for k, v in STATUS.items():
+    print(f"  - {k}: {v}")
+print("=" * 60)
+print("このブランチ名をテックリードに伝えてください。")
+TOKEN = ""  # メモリからも消す
+"""
+
+
+def build() -> dict:
+    cells = [
+        md(INTRO),
+        code(SETTINGS.replace("__ACE__", ACE_STEP_COMMIT), "⚙️ 設定（通常は変更不要）"),
+        code(GPU_TOKEN, "🔑 GPU 確認と GitHub トークン入力"),
+        code(CLONE, "📥 リポジトリを取得してブランチを作成"),
+        md("### 生成スクリプト（下の 3 セルはファイルを書き出すだけです）"),
+        writefile("audio_post.py"),
+        writefile("chara_gen.py"),
+        writefile("bgm_gen.py"),
+        md("### 🎨 立ち絵・背景（Animagine XL 4.0）"),
+        code(CHARA_RUN, "🎨 立ち絵・背景を生成して push（約 15〜25 分）"),
+        md("### 🎵 BGM（ACE-Step）"),
+        code(BGM_RUN, "🎵 BGM を生成して push（約 15〜25 分）"),
+        code(SUMMARY, "🏁 結果"),
+    ]
+    return {
+        "cells": cells,
+        "metadata": {
+            "accelerator": "GPU",
+            "colab": {"gpuType": "L4", "machine_shape": "hm", "provenance": [], "name": "asset_studio.ipynb"},
+            "kernelspec": {"display_name": "Python 3", "name": "python3"},
+            "language_info": {"name": "python"},
+        },
+        "nbformat": 4,
+        "nbformat_minor": 0,
+    }
+
+
+if __name__ == "__main__":
+    OUT.write_text(json.dumps(build(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("wrote", OUT)

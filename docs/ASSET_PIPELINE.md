@@ -2,6 +2,65 @@
 
 『ほしくずパレード』の音・声・絵をどう作り、どこに置くか。
 
+## 🌙 オーナー向け：Colab で立ち絵・背景・BGM を一括生成（3 ステップ）
+
+ノートブック：`colab/asset_studio.ipynb`（GitHub 上で開き「Open in Colab」、または Colab の「ノートブックを開く → GitHub」で URL を指定）
+
+1. **ランタイム → ランタイムのタイプを変更 → 「L4 GPU」** を選んで保存
+2. **ランタイム → すべてのセルを実行**（Ctrl+F9）
+3. 最初に出る入力欄に **GitHub トークン**（Contents: Read and write 権限）を貼り付けて Enter
+
+あとは自動で進みます（目安 40〜60 分）。最後のセルに表示される **ブランチ名 `assets/colab-YYYYMMDD-HHMM`** をテックリードに伝えてください。
+立ち絵と BGM は別々のコミットで push されるので、片方が失敗してももう片方は届きます。
+
+### ノートブックがやること
+| 順番 | 内容 |
+|---|---|
+| GPU 確認 | `nvidia-smi`。L4 以外でも続行（VRAM 16GB 未満は非推奨） |
+| トークン | `getpass` で入力（ノート・ログに残さない）。GitHub API で push 権限を事前確認。HF トークンは不要（Colab シークレット `HF_TOKEN` があれば自動で使う） |
+| clone | `https://github.com/shinaaaaa/ai-game-dev-battle-s1-claude_code`（`claude/stoic-brahmagupta-o6ivvn`、無ければ既定ブランチ）→ 新ブランチ `assets/colab-<JST日時>` |
+| 立ち絵 | `colab/studio/chara_gen.py`（下記）→ commit → push |
+| BGM | ACE-Step 専用 venv を作成 → `colab/studio/bgm_gen.py`（下記）→ commit → push |
+| 結果 | push 先ブランチと各ステージの結果を表示 |
+
+ノートブックは `colab/studio/build_notebook.py` が `colab/studio/*.py` を `%%writefile` セルとして埋め込んで生成する（**スクリプトを直したら `python3 colab/studio/build_notebook.py` を再実行**）。
+
+### 立ち絵（Animagine XL 4.0）— `colab/studio/chara_gen.py`
+- モデル：`cagliostrolab/animagine-xl-4.0`（diffusers, fp16）＋ VAE `madebyollin/sdxl-vae-fp16-fix`（fp16 での NaN/黒画像対策。取得できなければ同梱 VAE を自動 fp32 decode）。Euler a / 28 step / CFG 5 / 832x1216。L4 での VRAM は約 10〜12GB。
+- **長文プロンプト対応**：SDXL の CLIP は 77 トークンで切り捨てるため、75 トークンずつ両テキストエンコーダでエンコードして連結した `prompt_embeds` を渡す（表情タグや品質タグが無視されない）。
+- **一貫性**：同じプロンプト骨格・連番 seed で基準立ち絵（normal）を 8 枚 → 自動スコアで 1 枚選ぶ。
+  - スコア = CLIP ViT-L/14 の画像-テキスト類似度（キャラ説明文・衣装説明文）− 構図ペナルティ（rembg 前景面積が 20〜58% から外れる／左右・上端で切れる／前景の塊が複数／重心が中央から外れる）
+- **表情差分 9 種**：基準画像から img2img（strength 0.40〜0.50）。候補 4 枚ずつ、「表情テキスト類似度 − normal テキスト類似度」×2 ＋ 基準画像との CLIP 画像類似度 ×0.4 − 構図ペナルティ で選ぶ。
+- **衣装差分 4 種 × 3 表情**：`pajama`（星柄パジャマ）/ `magical`（魔法少女風パステルドレス）/ `gothic`（ゆめかわゴシック）/ `yukata`（星と月の浴衣）。候補は「基準画像から img2img（0.72）」と「同じ seed の txt2img」を交互に作り、衣装テキスト類似度＋基準画像との類似度で選ぶ。その衣装 normal から smile / joy を img2img。
+- 背景除去：rembg `isnet-anime`（`post_process_mask` + `decontaminate`）→ 768x1152 に中央切り抜き → WebP 品質 85（200KB を超えたら品質を 5 ずつ下げる）。
+- 出力：`public/assets/chara/milty_<expr>.webp`（default 衣装）、`milty_<outfit>_<expr>.webp`、再現用 `milty_generation.json`、
+  一覧 `colab_out/preview_chara.jpg`、基準候補 `colab_out/preview_chara_base_candidates.jpg`、スコア `colab_out/report_chara.json`。
+- タイトル背景（任意）：768x1344 で 3 候補 → CLIP で選択 → 1088x1920 に拡大して img2img（0.35）で描き込み → `public/assets/bg/title.webp`（1080x1920）。
+- ⚠️ 現状の `src/ui/Chara.ts` は `png → svg` の順にしか探さないため、**WebP を表示するには UI 担当側で `webp` を候補に加える必要がある**。
+
+### BGM（ACE-Step）— `colab/studio/bgm_gen.py` + `audio_post.py`
+- ACE-Step v1 3.5B（`ACE-Step/ACE-Step-v1-3.5B`, Apache-2.0）。ソースは `github.com/ace-step/ACE-Step` の固定コミット。Colab 本体の torch を共有する venv（`--system-site-packages`）に、ACE-Step の requirements と同じ版（transformers 4.50.0 / diffusers 0.33.1 / accelerate 1.6.0 …）を入れて実行する（本体の画像生成環境と衝突させないため）。読み込みに失敗したら公式 requirements どおりに入れ直して 1 回だけ再試行。
+- bf16、`overlapped_decode=True`、60 step / guidance 15 / APG / ERG(tag, diffusion)。保存は torchaudio ではなく soundfile（新しい torchaudio の save は torchcodec 依存で落ちやすいため置き換え）。
+- 曲：`title`（オルゴール・グロッケン・84BPM・F）/ `main`（ゆめかわポップ・ベル・やさしいビート・116BPM・C）/ `fever`（4 つ打ち・アルペジオ・140BPM・D）。タグと歌詞の両方に `[instrumental]`。80〜92 秒で生成し、各曲 2 候補。
+- 候補の自動選択（`report_bgm.json` に記録）：demucs `htdemucs` で分離したボーカル成分のミックス比（dB）と、ボーカルが目立つ 0.5 秒窓の割合を最優先で減点 → 短時間ラウドネス（3 秒窓）の標準偏差・無音窓の数 → ループ点の類似度。
+- ループ化：librosa の拍検出（BPM ヒント付き）で、拍位置かつ小節（4 拍）単位の L0 < L1 を探す（ループ長 ≥ 45 秒前後、L1 は末尾 3 秒より前＝生成のエンディング/フェードを避ける）。L0・L1 前後 1 小節の log-mel + chroma の類似度と音量差で評価。
+  書き出しは「L1 直前 0.6 秒（≤1 拍）を L0 直前と等パワークロスフェード → L1 直前 0.12 秒は L0 直前とサンプル一致 → L1 以降に L0 からの 1 秒を付加」。再生側は `loopStart=L0 / loopEnd=L1`（`manifest.json` の `loops`）。MP3 のエンコーダ遅延等で数十 ms ずれても継ぎ目は連続する。
+- 音量：pyloudnorm で -14 LUFS（integrated）に合わせ、先読みリミッターでサンプルピーク -1.5 dBFS。
+- エンコード：Ogg Opus 112kbps（48kHz）＋ MP3 128kbps（Safari 旧版向け）。1 曲あたり 約 1MB + 1.3MB。
+- 出力：`public/assets/bgm/<id>.ogg|.mp3`、`public/assets/bgm/manifest.json`（`files` / `loops`（秒）/ `bpm`）。
+- ランタイム：`AudioManager` は manifest を読み、`BgmFilePlayer` が `AudioBufferSourceNode.loop` + `loopStart/loopEnd` でループ、曲切替は 1.2 秒のほぼ等パワーのクロスフェード。ファイルが無い／デコード失敗時は合成 BGM にフォールバック。
+- 後処理だけをローカルで試す：`python colab/studio/audio_post.py in.wav --id main --bpm 116 --out /tmp/bgm`（要 numpy / scipy / soundfile / librosa / pyloudnorm / ffmpeg）。
+
+### ライセンス
+| 素材 | 生成に使ったもの | ライセンス / 条件 |
+|---|---|---|
+| 立ち絵・背景 | Animagine XL 4.0（cagliostrolab） | **CreativeML Open RAIL++-M**：生成物の商用利用可。違法・有害用途の禁止など利用制限条項（Attachment A）を守ること。再配布時は同ライセンスの制限条項を引き継ぐ |
+| 〃 | sdxl-vae-fp16-fix（madebyollin） | MIT |
+| 〃（選別のみ） | CLIP ViT-L/14（OpenAI） | MIT |
+| 〃（背景除去） | rembg / IS-Net anime | MIT / Apache-2.0 |
+| BGM | ACE-Step v1 3.5B（ACE Studio & StepFun） | **Apache-2.0**：生成物の利用に制限なし。クレジットに「ACE-Step により生成」と明記 |
+| 〃（選別のみ） | demucs htdemucs（Meta） | MIT |
+
 ## 全体図
 
 ```
@@ -19,8 +78,8 @@
                 public/assets/voice/<id>.ogg|.mp3 + manifest.json ──► AudioManager.playVoice()
 
  colab/voice_generation.ipynb     … 上記を Colab で実行し assets/voice-* ブランチへ push（バックアップ手段）
- colab/character_sprites.ipynb    … Animagine XL 4.0 (L4) → rembg → public/assets/chara/milty_<expr>.png
-                                     → assets/character-sprites ブランチへ push（＋背景 public/assets/bg/）
+ colab/asset_studio.ipynb         … 【推奨】立ち絵（表情9＋衣装4×3）・タイトル背景・BGM 3 曲を一括生成し assets/colab-* へ push
+colab/character_sprites.ipynb    … （旧）立ち絵のみ。asset_studio に統合済み
 
  src/audio/se.ts, songs.ts, bgm.ts … SE / BGM はすべて Web Audio のプログラム合成（ファイル不要）
  public/assets/bgm/<id>.ogg|.mp3  … 置けば合成 BGM より優先再生（AI 生成 BGM への差し替え口）
@@ -33,9 +92,11 @@
 | ボイス | `public/assets/voice/<voiceId>.ogg` / `.mp3` | id は `VOICE_LINES[].id`（大文字可、英数と `_`）。ogg 非対応ブラウザ（旧 Safari）は mp3 を使う |
 | ボイス一覧 | `public/assets/voice/manifest.json` | `{"files": {"<id>": ["ogg","mp3"]}}`。載っていない id は取得しない（404 を出さない） |
 | 動作確認用 | `public/assets/voice/sample_*.ogg` | `gen_voice.py --samples` |
-| BGM 差し替え | `public/assets/bgm/<title|main|fever>.ogg` / `.mp3` | 任意。`manifest.json`（同形式）があればそれに従い、無ければ ogg→mp3 の順に探す |
-| 立ち絵 | `public/assets/chara/milty_<expression>.png` / `.webp` | 768x1152 透過。expression = normal, smile, joy, surprise, wink, sleepy, sad, shy, fever |
-| 背景 | `public/assets/bg/title_bg.(webp|jpg)`, `game_bg.(webp|jpg)` | 768x1152 |
+| BGM 差し替え | `public/assets/bgm/<title|main|fever>.ogg` / `.mp3` | 任意。`manifest.json`（`files` + `loops: {id: {start, end}}` 秒）があればそれに従い、無ければ ogg→mp3 の順に探す |
+| 立ち絵 | `public/assets/chara/milty_<expression>.webp` | 768x1152 透過 WebP。expression = normal, smile, joy, surprise, wink, sleepy, sad, shy, fever |
+| 立ち絵（衣装） | `public/assets/chara/milty_<outfit>_<expression>.webp` | outfit = pajama, magical, gothic, yukata / expression = normal, smile, joy |
+| 背景 | `public/assets/bg/title.webp` | 1080x1920（タイトル） |
+| 確認用 | `colab_out/preview_*.jpg`, `colab_out/report_*.json` | ゲームでは使わない（テックリード確認用） |
 
 ランタイム側の URL はすべて `import.meta.env.BASE_URL` 起点（GitHub Pages のサブパス配信対応）。
 
@@ -99,7 +160,7 @@ tools/.voicevox/venv/bin/python tools/gen_voice.py --only v_tap_01 v_tap_02 --fo
   - `fever`「スターシャワー・ラッシュ」D major / 140BPM / 32小節。4つ打ち＋16分アルペジオ。
 - `src/audio/bgm.ts`：先読みスケジューラ（25ms 間隔・0.2 秒先読み）。曲切替は 1.2 秒クロスフェード。低負荷モード（`quality: 'low'` または 2 コア以下）でアルペジオ間引き・パッド簡略化・リバーブを軽量ディレイに置換。
 
-## 立ち絵・背景（Colab L4）
+## 立ち絵・背景（旧ノート。asset_studio.ipynb に統合済み）
 
 `colab/character_sprites.ipynb`
 
