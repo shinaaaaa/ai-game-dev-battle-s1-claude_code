@@ -265,6 +265,11 @@ export class UI {
     clearTimeout(this.typeTimer);
     clearTimeout(this.sayTimer);
     this.bubble.classList.add('show');
+    // 全文での吹き出しの下端を先に測り、おしらせカードをその下へずらす（カードで吹き出しを隠さない）
+    this.bubbleText.textContent = text;
+    const bottom = this.charaWrap.offsetTop + this.bubble.offsetTop + this.bubble.offsetHeight;
+    this.root.style.setProperty('--bubble-bottom', `${Math.round(bottom)}px`);
+    this.root.classList.toggle('bubble-on', !this.charaWrap.classList.contains('hidden'));
     this.bubbleText.textContent = '';
     const chars = [...text];
     let i = 0;
@@ -282,6 +287,7 @@ export class UI {
   private hideBubble(): void {
     clearTimeout(this.typeTimer);
     this.bubble.classList.remove('show');
+    this.root.classList.remove('bubble-on');
   }
 
   /* ---------------- 下部ナビ ---------------- */
