@@ -84,7 +84,7 @@ export class UI {
     // 下部ナビ
     this.buildNav();
     // ルーレット
-    this.roulette = new Roulette(this.audio, () => this.vibrate(30));
+    this.roulette = new Roulette(() => this.vibrate(30));
 
     root.append(this.hud.el, this.charaWrap, this.nav, this.notices.el, this.roulette.el, this.toasts.el);
     // fx canvas はモーダルより上に重ねる
@@ -336,8 +336,8 @@ export class UI {
   /* ---------------- フィーバー ---------------- */
   private onFeverButton(): void {
     void this.audio.unlock();
-    const ok = this.game.triggerFever();
-    if (!ok) this.audio.playSe('error');
+    // 失敗時の error SE は Game 側が鳴らす
+    this.game.triggerFever();
     this.scheduleHud();
   }
 

@@ -1,4 +1,3 @@
-import type { AudioAPI } from '../core/contracts';
 import { CharaPortrait } from './Chara';
 import { el, button } from './dom';
 import { AI_NOTICE, GAME_SUBTITLE, GAME_TITLE } from './credits';
@@ -94,7 +93,7 @@ export class Roulette {
   private queue: number[] = [];
   private hideTimer: number | undefined;
 
-  constructor(private audio: AudioAPI, private onResultShown: () => void) {
+  constructor(private onResultShown: () => void) {
     this.el = el('div', 'roulette');
     this.el.setAttribute('aria-live', 'polite');
     const title = el('div', 'roulette-title', 'ほしうらない');
@@ -140,11 +139,9 @@ export class Roulette {
     const base = Math.ceil(this.rot / 360) * 360;
     this.rot = base + 360 * 5 + targetMod;
     this.wheel.style.transform = `rotate(${this.rot}deg)`;
-    this.audio.playSe('roulette');
     this.wheel.style.transitionDuration = `${SPIN_MS}ms`;
     window.setTimeout(() => {
       this.spinning = false;
-      this.audio.playSe('rouletteStop');
       this.el.classList.add('stopped');
       if (this.pendingLabel !== null) this.showResult(this.pendingLabel);
       else this.hideTimer = window.setTimeout(() => this.finish(), 2500);

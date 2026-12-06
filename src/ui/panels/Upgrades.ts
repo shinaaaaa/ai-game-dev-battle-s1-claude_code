@@ -85,12 +85,9 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
         root.classList.add('shake');
         return false;
       }
+      // SE（upgrade / error）は Game 側が鳴らす
       const ok = ctx.game.buyUpgrade(u.id);
-      if (!ok) {
-        ctx.audio.playSe('error');
-        return false;
-      }
-      ctx.audio.playSe('upgrade');
+      if (!ok) return false;
       const p = ctx.centerOf(btn);
       ctx.fx.burst(p.x, p.y, { count: 14, speed: 200, shape: ['star', 'sparkle'], life: 0.7 });
       root.classList.remove('flash');
