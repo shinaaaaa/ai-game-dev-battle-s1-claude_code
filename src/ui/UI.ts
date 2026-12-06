@@ -380,12 +380,17 @@ export class UI {
 
     bus.on('reward:coins', ({ amount, screenX, screenY, kind }) => {
       this.hud.logReward(amount);
-      if (this.modals.count > 0) return;
+      // タイトル表示中（fx canvas はタイトルより上に重なる）やモーダル表示中はポップアップを出さない
+      if (!this.started || this.modals.count > 0) return;
       const p = this.local(screenX, screenY);
       this.fx.popCoins(p.x, p.y, amount, kind);
     });
 
     bus.on('reward:shards', ({ amount }) => {
+      if (!this.started) {
+        this.scheduleHud();
+        return;
+      }
       const p = this.ctx.centerOf(this.hud.shardPill);
       this.fx.popLabel(p.x, p.y + 30, `+${formatNumber(amount)}`, { fill: '#ffffff', stroke: '#8f7cff', size: 22 });
       this.fx.burst(p.x, p.y, { count: 16, colors: ['#c9b6ff', '#b8dcff', '#ffffff', '#e8f7ff'], shape: ['sparkle', 'star'], speed: 140 });
@@ -454,7 +459,9 @@ export class UI {
 
     bus.on('affection:changed', ({ value }) => {
       const stage = this.affection(value);
-      if (this.charaWrap.classList.contains('hidden')) {
+      if (!this.started) {
+        // タイトル表示中はハート演出を出さない（fx canvas がタイトルより上に重なるため）
+      } else if (this.charaWrap.classList.contains('hidden')) {
         this.fx.hearts(this.fx.width * 0.8, this.fx.height * 0.25, 5);
       } else {
         const p = this.ctx.centerOf(this.charaWrap);
