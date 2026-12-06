@@ -1,0 +1,14 @@
+{
+  "id": "20261206-220924-outfit-ccz5",
+  "type": "outfit",
+  "branch": "assets/colab-jobs",
+  "base": "claude/stoic-brahmagupta-o6ivvn",
+  "priority": 2,
+  "note": "新しい基準立ち絵に合わせて衣装を作り直し（gothic/yukataは衣装らしさを強化）",
+  "created_at": "2026-12-06T13:09:24.254Z",
+  "created_by": "Claude",
+  "params": {
+    "outfit": "magical",
+    "n_cand": 4
+  }
+}
