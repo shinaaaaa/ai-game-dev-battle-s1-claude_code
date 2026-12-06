@@ -62,10 +62,15 @@ export class Sparkles {
       this.life[i] = this.maxLife[i];
     }
     this.alive = this.capacity;
+    this.points.visible = true;
   }
 
   update(dt: number): void {
-    if (this.alive === 0) return;
+    if (this.alive === 0) {
+      // 何も光っていないときは描画しない（ドローコール節約）
+      this.points.visible = false;
+      return;
+    }
     let any = 0;
     for (let i = 0; i < this.capacity; i++) {
       const i3 = i * 3;
