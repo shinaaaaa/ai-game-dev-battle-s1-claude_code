@@ -88,7 +88,7 @@ tools/.voicevox/venv/bin/python tools/gen_voice.py --only v_tap_01 v_tap_02 --fo
 
 > ⚠️ 確認状況：このコンテナからは各キャラ規約ページ（tsumugi-official.studio.site 等）に直接アクセスできなかったため、
 > VVM 同梱の規約（README.txt/TERMS.txt）と検索結果による二次情報で確認している。
-> **リリース前に人間が https://tsumugi-official.studio.site/rule を開き、「他キャラクターの声としての利用」の可否を最終確認すること。**
+> **確認済み（2026-12-06）**：オーナーが春日部つむぎの利用規約を確認し、オリジナルキャラクター（ミルティ）の声としての使用に問題ないと判断。条件：README とゲーム内に「VOICEVOX:春日部つむぎ」を必ず表記すること（両方に記載済み）。
 
 ## BGM・SE（プログラム合成）
 
