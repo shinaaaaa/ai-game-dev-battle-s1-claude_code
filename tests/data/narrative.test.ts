@@ -23,11 +23,11 @@ const ITER2_TRIGGERS: VoiceTrigger[] = [
   'chucker', 'slotReach', 'slotWin', 'slotLose', 'jackpot', 'mission', 'outfit', 'sugarExchange',
 ];
 const OUTFIT_IDS: OutfitId[] = ['default', 'pajama', 'magical', 'gothic', 'yukata'];
-/** ナラティブ側が使ってよい stat キー（schema.ts の NarrativeStatKey ＋ 第1イテレーションからある 'talks'） */
+/** ナラティブ側が使ってよい stat キー（schema.ts の NarrativeStatKey ＝ docs/BALANCE.md §5） */
 const KNOWN_STAT_KEYS: string[] = [
-  'chuckerIn', 'slotSpins', 'slotReach', 'slotWins', 'jackpots', 'sugarEarned', 'sugarExchanged', 'missionsDone',
-  'talks',
-] satisfies (NarrativeStatKey | 'talks')[];
+  'dropped', 'chuckerIn', 'slotSpins', 'slotWins', 'jackpotStarts', 'jackpotWins',
+  'sugarEarned', 'exchanged', 'omake', 'itemsCollected', 'missionsClaimed',
+] satisfies NarrativeStatKey[];
 
 function walk(c: UnlockCondition): UnlockCondition[] {
   return c.type === 'all' ? [c, ...c.conditions.flatMap(walk)] : [c];
@@ -121,7 +121,7 @@ describe('narrative data', () => {
     expect(DIARY.length).toBeGreaterThanOrEqual(28);
     expect(dupes(DIARY.map((d) => d.id))).toEqual([]);
     const types = new Set(DIARY.flatMap((d) => walk(d.unlock)).map((c) => (c.type === 'stat' ? `stat:${c.key}` : c.type)));
-    for (const t of ['stat:chuckerIn', 'stat:jackpots', 'stat:slotReach', 'stat:sugarExchanged', 'outfit', 'rebirths', 'item', 'affection']) {
+    for (const t of ['stat:chuckerIn', 'stat:jackpotWins', 'stat:slotSpins', 'stat:exchanged', 'stat:missionsClaimed', 'outfit', 'rebirths', 'item', 'affection']) {
       expect(types.has(t), t).toBe(true);
     }
     // 既存の結末（diary_14）より前に核心回 diary_13 がある

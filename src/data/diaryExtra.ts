@@ -6,8 +6,7 @@ import type { DiaryEntry } from './schema';
  * 日常回（ミルティの可愛さ・街の住人）と核心回（点と点）を交互に置く。
  * 伏線の対応表は docs/CHARACTER_WORLD.md §6。
  *
- * stat キーはロジック担当とすり合わせ中（schema.ts の NarrativeStatKey / docs/BALANCE.md）。
- * 'talks' は第1イテレーションから Game.ts が記録している「ミルティとのおしゃべり回数」。
+ * stat キーは docs/BALANCE.md §5（ロジック担当）に合わせている（schema.ts の NarrativeStatKey）。
  */
 export const DIARY_EXTRA: DiaryEntry[] = [
   // ───────────── しずくの月 ─────────────
@@ -17,8 +16,8 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     title: 'エプロンのひも',
     body:
       'きょうも、エプロンのひもが三回ほどけた。三回めは、あのひとに「ほどけてるよ」って言われた。はずかしくて、マカロンをひとつおまけしちゃった。\nちょうちょ結び、ほんとはにがてなの。だれかに教えてもらったはずなんだけど、その人は、いつもミルティのうしろにまわって、ゆっくり結んでくれた気がする。「うさぎの耳を、ふたつつくって」って。\nうさぎの耳、あした練習します。',
-    unlock: { type: 'stat', key: 'talks', value: 10 },
-    hint: 'ミルティと なんどか おしゃべり（タップ）すると…',
+    unlock: { type: 'stat', key: 'dropped', value: 600 },
+    hint: 'ゆめコインを なんまいか 落としてみると…',
   },
   {
     id: 'diary_16',
@@ -26,7 +25,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     title: 'ほしのゲート',
     body:
       'プッシャーの奥で、ほしのゲートが、右へ、左へ、ゆらゆらしてる。キラリン隊の子が「あれは、ねがいごとの入り口なんだよ」って教えてくれた。くぐれたコインは、星にうらなってもらえるんだって。\nあなたのコインがくぐると、ゲートがちりんって鳴る。ほかのコインのときは鳴らないのに。\nいったりきたりするゲートを見てると、だれかが毎晩、ドアのところを行ったり来たりしてるみたいで、ちょっとだけ、さみしくなる。どうしてかな。',
-    unlock: { type: 'stat', key: 'chuckerIn', value: 10 },
+    unlock: { type: 'stat', key: 'chuckerIn', value: 100 },
     hint: 'ほしのゲートに、コインを なんまいか くぐらせたら',
   },
   {
@@ -35,7 +34,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     title: 'おかし工房のおなべ',
     body:
       'お店のうらの、おかし工房。ゆめコインを月明かりのおなべでことこと煮つめると、スターシュガーになるの。きらきらで、なめるとほっぺがきゅっとなる。\nでもね、コインをお砂糖にしちゃうと、プッシャーに入れるぶんが減っちゃう。どっちにしようって、あなたが真剣になやんでる顔、すき。\n工房のレシピ帳のさいしょのページには「にがいもののあとは、ひとさじのおさとう」って書いてある。ミルティの字じゃないけど、なんだか、すごくやさしい字。',
-    unlock: { type: 'stat', key: 'sugarExchanged', value: 1 },
+    unlock: { type: 'stat', key: 'exchanged', value: 1 },
     hint: 'おかし工房で、ゆめコインを スターシュガーに かえてみたら',
   },
   {
@@ -48,7 +47,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
       type: 'all',
       conditions: [
         { type: 'item', itemId: 'sw_cupcake_cloud' },
-        { type: 'affection', value: 15 },
+        { type: 'affection', value: 20 },
       ],
     },
     hint: 'ひつじ雲のカップケーキを拾って、ミルティと ともだちになったら',
@@ -61,8 +60,8 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     title: 'ほしうらないのリーチ',
     body:
       'ほしうらないスロットのリールは三つ。キラリン隊いわく、ひだりが「きのう」、まんなかが「きょう」、みぎが「あした」なんだって。\nきのうと、きょうがそろって、リーチになると、ミルティは息をとめちゃう。胸のおくで、ぴっ、ぴっ、がはやくなる。\nでもね、「あした」のリールって、いつもちょっとだけ、止まるのをためらうの。まるで、あしたが来るのを、こわがってるみたいに。\nあなたが「だいじょうぶ」って言ってくれたら、そろう気がするんだけどな。',
-    unlock: { type: 'stat', key: 'slotReach', value: 5 },
-    hint: 'ほしうらないスロットで、なんどか リーチを見たら',
+    unlock: { type: 'stat', key: 'slotSpins', value: 300 },
+    hint: 'ほしうらないスロットを、たくさん まわしたら',
   },
   {
     id: 'diary_20',
@@ -70,7 +69,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     title: 'おねがいごと帳',
     body:
       'カウンターの引き出しに、おねがいごと帳が入ってた。ミルティがあなたにおねがいしたいことを、こっそり書いておくノート。\nいくつか、もうかなえてもらっちゃった。はなまるをつけるの、たのしい。\nふしぎなのは、さいしょのページ。ミルティが書くまえから、だれかの字で「いっぺんに がんばらなくていいよ。まいにち、すこしずつ」って書いてあったこと。\nこの字、どこかで見た。……そうだ、レシピ帳とおなじ字だ。',
-    unlock: { type: 'stat', key: 'missionsDone', value: 5 },
+    unlock: { type: 'stat', key: 'missionsClaimed', value: 5 },
     hint: 'ミルティの「おねがいごと」を いくつか かなえてあげたら',
   },
   {
@@ -91,8 +90,8 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     unlock: {
       type: 'all',
       conditions: [
-        { type: 'affection', value: 45 },
-        { type: 'feverCount', value: 5 },
+        { type: 'affection', value: 120 },
+        { type: 'feverCount', value: 20 },
       ],
     },
     hint: 'ミルティと もっとなかよくなって、スターシャワーを いくどか 楽しんだら',
@@ -105,8 +104,14 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     title: '月が、ひとしずく泣いた夜',
     body:
       'ムーンジャックポット！　お店じゅうがコインであふれて、ミルティ、ころんじゃった。\nノエル爺が言うには、ジャックポットは「月がひとしずく泣いた夜」なんだって。ずっとためてた光が、こらえきれなくて、こぼれちゃうの。\nころんだまま空を見てたら、手の甲に、ぽたんって、あったかいしずくが落ちてきた。\nなんでかな。ずっとまえにも、こうやって、だれかの涙が手に落ちてきたことがある気がする。そのひとは、泣いてるのに「だいじょうぶだよ」って言ってた。',
-    unlock: { type: 'stat', key: 'jackpots', value: 1 },
-    hint: 'ムーンジャックポットを はじめて あてたら',
+    unlock: {
+      type: 'all',
+      conditions: [
+        { type: 'rebirths', value: 1 },
+        { type: 'stat', key: 'jackpotWins', value: 2 },
+      ],
+    },
+    hint: '月がめぐったあと、ムーンジャックポットを なんどか あてたら',
   },
   {
     id: 'diary_24',
@@ -134,7 +139,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
   },
   {
     id: 'diary_26',
-    dateLabel: 'まどろみ暦 ？？？年 つきみちの月 とおか',
+    dateLabel: 'まどろみ暦 ？？？年 わすれなの月 じゅうさんや（よい）',
     title: 'ねふだのついたゆかた',
     body:
       'ゆかたを着せてもらった。ラベンダーに、白いあさがお。帯にはミントのとんぼ玉。\n……なのに、帯どめに、ちいさなねふだがついたままだったの。いちども着てないんだ、これ。\nいつかの夏、だれかと花火を見に行く約束をしてた。ゆかたも買って、ちょうちんのある道を、手をつないで歩くはずだった。\nその夏は、来なかったのかな。それとも、ミルティが行けなかったのかな。\nねふだ、まだ取らないでおく。ほんとうの花火の日に、そのひとに取ってもらうんだ。',
@@ -176,8 +181,8 @@ export const DIARY_EXTRA: DiaryEntry[] = [
     unlock: {
       type: 'all',
       conditions: [
-        { type: 'stat', key: 'chuckerIn', value: 1000 },
-        { type: 'affection', value: 100 },
+        { type: 'stat', key: 'chuckerIn', value: 100000 },
+        { type: 'affection', value: 1500 },
       ],
     },
     hint: 'ほしのゲートに、たくさん たくさん コインをくぐらせ、ひみつをわけあう仲になったら',
@@ -192,10 +197,11 @@ export const DIARY_EXTRA: DiaryEntry[] = [
       type: 'all',
       conditions: [
         { type: 'rebirths', value: 6 },
-        { type: 'stat', key: 'sugarExchanged', value: 50 },
+        { type: 'item', itemId: 'me_spoon' },
+        { type: 'item', itemId: 'sw_cookie_fullmoon' },
       ],
     },
-    hint: '月がむっつ めぐり、おかし工房で なんども お砂糖を つくったら',
+    hint: '月がむっつ めぐり、工房のスプーンと 満月クッキーを 見つけたら',
   },
 
   // ───────────── あさ（結末とその後） ─────────────
@@ -210,7 +216,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
       conditions: [
         { type: 'item', itemId: 'mo_last_piece' },
         { type: 'item', itemId: 'un_postmark_wake' },
-        { type: 'rebirths', value: 7 },
+        { type: 'rebirths', value: 8 },
       ],
     },
     hint: '満月の夜のあと、ポストンが とどけてくれるものがあるかも',
@@ -227,7 +233,7 @@ export const DIARY_EXTRA: DiaryEntry[] = [
         { type: 'item', itemId: 'st_nameless' },
         { type: 'item', itemId: 'mo_last_piece' },
         { type: 'collectionCount', value: 68 },
-        { type: 'affection', value: 250 },
+        { type: 'affection', value: 12000 },
       ],
     },
     hint: 'ほとんどすべての たからものを あつめ、いちばんの なかよしで 春をむかえたら',

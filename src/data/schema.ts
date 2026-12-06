@@ -24,19 +24,20 @@ export type UnlockCondition =
 
 /**
  * ナラティブ側の解放条件で使う `stat` キー（SaveData.stats の累計値）。
- * ロジック担当とキー名をそろえる（docs/BALANCE.md）。
- * - chuckerIn: ほしのゲート入賞の累計回数
- * - slotSpins: ほしうらないスロットの累計回転数
- * - slotReach: リーチ演出の累計回数
- * - slotWins: スロット当たりの累計回数
- * - jackpots: ムーンジャックポット当選の累計回数
- * - sugarEarned: スターシュガー累計獲得量
- * - sugarExchanged: おかし工房で両替した累計回数
- * - missionsDone: 達成したミッション数
+ * docs/BALANCE.md §5（ロジック担当）の定義に合わせる。
+ * - dropped: 累計投入回数（手動＋オート）
+ * - chuckerIn: ほしのゲート入賞の累計
+ * - slotSpins / slotWins: スロット回転数 / 当たり回数
+ * - jackpotStarts / jackpotWins: ムーンジャックポット抽選に入った回数 / 当選回数
+ * - sugarEarned: 累計スターシュガー獲得（全転生通算）
+ * - exchanged: おかし工房で両替したゆめコインの累計枚数
+ * - omake: ミルティのおまけを受け取った回数
+ * - itemsCollected: たからもの入手の延べ数
+ * - missionsClaimed: ミッション報酬を受け取った数
  */
 export type NarrativeStatKey =
-  | 'chuckerIn' | 'slotSpins' | 'slotReach' | 'slotWins' | 'jackpots'
-  | 'sugarEarned' | 'sugarExchanged' | 'missionsDone';
+  | 'dropped' | 'chuckerIn' | 'slotSpins' | 'slotWins' | 'jackpotStarts' | 'jackpotWins'
+  | 'sugarEarned' | 'exchanged' | 'omake' | 'itemsCollected' | 'missionsClaimed';
 
 /** 衣装 ID（ゲーム内で獲得できる着せ替え） */
 export type OutfitId = 'default' | 'pajama' | 'magical' | 'gothic' | 'yukata';

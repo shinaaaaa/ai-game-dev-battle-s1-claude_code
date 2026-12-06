@@ -40,8 +40,8 @@ const DIARY_BASE: DiaryEntry[] = [
     title: 'ミルティのなまえ',
     body:
       'ノエル爺に「ミルティ・ルミエールって、いい名前だね」って言われた。ルミエールは、とおい国のことばで「ひかり」なんだって。\nでもね、だれがつけてくれたのか、思い出せないの。自分でつけたのかな。\nミルクティーを飲むと、なんだか名前のことを思い出しそうになる。あまくて、あったかくて、だれかのひざの上みたいな味。',
-    unlock: { type: 'totalEarned', value: 1e5 },
-    hint: 'ゆめコインを たくさん あつめると…（累計 10万まい）',
+    unlock: { type: 'totalEarned', value: 2e4 },
+    hint: 'ゆめコインを たくさん あつめると…（累計 2万まい）',
   },
   {
     id: 'diary_05',
@@ -67,7 +67,7 @@ const DIARY_BASE: DiaryEntry[] = [
     title: 'あけぼのの魔女のうわさ',
     body:
       'キラリン隊の子たちが「あけぼのの魔女が来ると、街がきえちゃう」ってこわがってた。\nノエル爺にきいたら、ふふって笑って「あれは魔女なんかじゃないよ。とてもやさしいひとさ」だって。\n月が欠けてるのも、満ちるのを忘れたんじゃなくて、待ってるんだって。なにを待ってるの？　って聞いたら、爺はミルティの頭をなでて、なにも言わなかった。',
-    unlock: { type: 'affection', value: 30 },
+    unlock: { type: 'affection', value: 60 },
     hint: 'もっと なかよくなったら、街のうわさを教えてくれるかも',
   },
   {
@@ -98,7 +98,7 @@ const DIARY_BASE: DiaryEntry[] = [
       type: 'all',
       conditions: [
         { type: 'item', itemId: 'me_wristband' },
-        { type: 'affection', value: 60 },
+        { type: 'affection', value: 250 },
       ],
     },
     hint: '名前の書かれた落としものを拾い、ミルティと しんゆうに近づいたら',
@@ -131,7 +131,7 @@ const DIARY_BASE: DiaryEntry[] = [
       type: 'all',
       conditions: [
         { type: 'rebirths', value: 5 },
-        { type: 'affection', value: 160 },
+        { type: 'affection', value: 5000 },
       ],
     },
     hint: '月がほとんど満ちて、ミルティとの絆がとても深くなったら',
@@ -145,9 +145,9 @@ const DIARY_BASE: DiaryEntry[] = [
     unlock: {
       type: 'all',
       conditions: [
-        { type: 'collectionCount', value: 40 },
+        { type: 'collectionCount', value: 60 },
         { type: 'item', itemId: 'mo_last_piece' },
-        { type: 'affection', value: 250 },
+        { type: 'affection', value: 12000 },
       ],
     },
     hint: 'ほぼすべての思い出をあつめ、さいごの月のかけらを見つけ、いちばんの なかよしになったら',
@@ -164,9 +164,9 @@ export const DIARY_ORDER: readonly string[] = [
   // ほしふりの月（転生0：白い部屋の気配）
   'diary_19', 'diary_05', 'diary_20', 'diary_06', 'diary_21', 'diary_07', 'diary_22',
   // つきみちの月（転生1〜2：時間が動きだす）
-  'diary_08', 'diary_23', 'diary_09', 'diary_24', 'diary_25', 'diary_10', 'diary_26',
+  'diary_08', 'diary_23', 'diary_09', 'diary_24', 'diary_25', 'diary_10',
   // わすれなの月（転生3〜6：真相へ）
-  'diary_27', 'diary_11', 'diary_28', 'diary_12', 'diary_29', 'diary_13', 'diary_30',
+  'diary_27', 'diary_11', 'diary_26', 'diary_28', 'diary_12', 'diary_29', 'diary_13', 'diary_30',
   // あさ（結末とその後）
   'diary_14', 'diary_31', 'diary_32',
 ];

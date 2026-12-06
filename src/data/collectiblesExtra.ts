@@ -13,7 +13,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'sweets', rarity: 1, icon: '🍃', shape: 'macaron', color: '#bff2dc',
     flavor:
       'すっとする夢からつくるマカロン。キラリン隊には「はみがきの味」と不評だが、ミルティはこっそり気に入っている。ミルティの髪の毛先と同じ色なのは、たまたまだそうだ。',
-    appearCondition: { type: 'totalEarned', value: 2e3 },
+    appearCondition: { type: 'totalEarned', value: 900 },
   },
   {
     id: 'sw_macaron_lemon',
@@ -21,7 +21,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'sweets', rarity: 2, icon: '🌼', shape: 'macaron', color: '#fff1a0',
     flavor:
       'あまずっぱい夢のマカロン。おめざめレモンドロップと同じレモンを使っているが、こちらは目がさめない。ミルティは「さめないなら、だいじょうぶ」と言って、ひとつだけ味見する。',
-    appearCondition: { type: 'totalEarned', value: 2e4 },
+    appearCondition: { type: 'totalEarned', value: 7000 },
   },
   {
     id: 'sw_macaron_sky',
@@ -29,7 +29,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'sweets', rarity: 3, icon: '🫧', shape: 'macaron', color: '#c4e8ff',
     flavor:
       'ほしのゲートをくぐったコインの、しゅわっとした音からつくるマカロン。色は「昼の空」。ソルベールの職人はだれも昼の空を見たことがないので、水色のクレヨンを見本にしている。',
-    appearCondition: { type: 'stat', key: 'chuckerIn', value: 30 },
+    appearCondition: { type: 'stat', key: 'chuckerIn', value: 300 },
   },
   {
     id: 'sw_donut_ring',
@@ -37,7 +37,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'sweets', rarity: 2, icon: '🍩', shape: 'candy', color: '#ffd0e4',
     flavor:
       'ほしうらないがあたった夜に焼く、まんなかに穴のあいたドーナツ。穴からのぞくと、なくしたものが見つかるといわれている。ミルティがのぞくと、いつも白い天井しか見えない。',
-    appearCondition: { type: 'stat', key: 'slotWins', value: 10 },
+    appearCondition: { type: 'stat', key: 'slotWins', value: 100 },
   },
   {
     id: 'sw_pudding_moon',
@@ -45,7 +45,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'sweets', rarity: 3, icon: '🍮', shape: 'cake', color: '#ffe8a8',
     flavor:
       'やわらかくて、かまなくても食べられるプリン。ミルティは食べるとき、なぜか口をあけて待ってしまう。だれかがスプーンで、ひとくちずつ運んでくれるのを待っているみたいに。',
-    appearCondition: { type: 'totalEarned', value: 2e6 },
+    appearCondition: { type: 'totalEarned', value: 8e4 },
   },
   {
     id: 'sw_sugar_drop',
@@ -53,7 +53,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'sweets', rarity: 2, icon: '🧂', shape: 'gem', color: '#fff9e6',
     flavor:
       'ゆめコインを月明かりのおなべで煮つめてできる、星形のお砂糖。忘れられた夢の、いちばんあまいところだけが残る。にがいもののあとに、ひとつぶ。それがソルベールのならわし。',
-    appearCondition: { type: 'stat', key: 'sugarExchanged', value: 3 },
+    appearCondition: { type: 'stat', key: 'exchanged', value: 100 },
   },
   {
     id: 'sw_cookie_fullmoon',
@@ -71,7 +71,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'star', rarity: 2, icon: '🎵', shape: 'star', color: '#e3dcff',
     flavor:
       '耳にあてると、だれかの鼻歌がきこえる星座のかけら。じょうずではないし、ときどき音もはずれる。それでも、この歌を聞くと、ミルティはすぐに眠くなる。',
-    appearCondition: { type: 'affection', value: 20 },
+    appearCondition: { type: 'affection', value: 30 },
   },
   {
     id: 'st_round_stool',
@@ -87,7 +87,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'star', rarity: 2, icon: '✴️', shape: 'star', color: '#ffe9f6',
     flavor:
       'ほしうらないで、ふたつの星がそろったときに生まれる星。三つめを待っているあいだだけ、強くまたたく。待つのはどきどきするけれど、待っている時間がいちばんきれいなのだと、ノエル爺は言う。',
-    appearCondition: { type: 'stat', key: 'slotReach', value: 1 },
+    appearCondition: { type: 'stat', key: 'slotSpins', value: 100 },
   },
   {
     id: 'st_triple',
@@ -95,7 +95,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'star', rarity: 4, icon: '🌟', shape: 'star', color: '#fff4b8',
     flavor:
       'ほしうらないの「きのう」「きょう」「あした」が、ぜんぶ同じ星にそろったしるし。あしたも、きょうと同じくらいいい日になる、という意味。「あした」のリールがそろうのは、とてもめずらしい。',
-    appearCondition: { type: 'stat', key: 'slotWins', value: 30 },
+    appearCondition: { type: 'stat', key: 'slotWins', value: 1500 },
   },
   {
     id: 'st_morning_star',
@@ -129,7 +129,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'memento', rarity: 3, icon: '🥄', shape: 'key', color: '#eef3ff',
     flavor:
       'おかし工房の引き出しから出てきた、ちいさな銀のスプーン。お砂糖をはかるのに、ちょうどいい大きさ。柄には、だれかの指のあとが、すりへるほどついている。毎晩ひとさじずつ、なにかをあまくしてきた形。',
-    appearCondition: { type: 'stat', key: 'sugarExchanged', value: 10 },
+    appearCondition: { type: 'stat', key: 'exchanged', value: 1000 },
   },
   {
     id: 'me_obidome',
@@ -153,7 +153,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'memento', rarity: 2, icon: '📒', shape: 'letter', color: '#ffe4ef',
     flavor:
       'ミルティが、あなたへのおねがいを書きためているノート。かなったものには、はなまる。さいしょのページだけは、ミルティより前に、だれかがやさしい字で書いている。「まいにち、すこしずつ」。',
-    appearCondition: { type: 'stat', key: 'missionsDone', value: 1 },
+    appearCondition: { type: 'stat', key: 'missionsClaimed', value: 1 },
   },
   {
     id: 'me_music_box',
@@ -161,7 +161,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'memento', rarity: 4, icon: '🎶', shape: 'gem', color: '#f2e2ff',
     flavor:
       'こと座の鼻歌と同じ曲がながれるオルゴール。ねじが止まりかけると、いつのまにか、だれかが巻きなおしてくれている。ミルティは一度も巻いたことがないのに、止まったことは一度もない。',
-    appearCondition: { type: 'affection', value: 80 },
+    appearCondition: { type: 'affection', value: 600 },
   },
   {
     id: 'me_alarm_clock',
@@ -179,7 +179,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'unicorn', rarity: 2, icon: '🔔', shape: 'heart', color: '#fff0c8',
     flavor:
       'ポストンが首にさげている鈴の、予備のひとつ。ほしのゲートに結んであって、とどけたい気持ちのこもったコインがくぐると、ちりんと鳴る。ゲートが鳴るのは、なぜかいつもあなたのコインのときだけ。',
-    appearCondition: { type: 'stat', key: 'chuckerIn', value: 50 },
+    appearCondition: { type: 'stat', key: 'chuckerIn', value: 500 },
   },
   {
     id: 'un_carousel',
@@ -187,7 +187,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'unicorn', rarity: 3, icon: '🎠', shape: 'gem', color: '#ffd9f2',
     flavor:
       'ソルベールの遊園地で、いちばん古いユニコーンの木馬。ずっと回りつづけて、どこにも行かない。でも、止まったときにだけ、降りることができる。木馬はいつも、だれかが降りるのを待っている。',
-    appearCondition: { type: 'totalEarned', value: 5e5 },
+    appearCondition: { type: 'totalEarned', value: 5e4 },
   },
   {
     id: 'un_rein',
@@ -195,7 +195,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'unicorn', rarity: 3, icon: '🌈', shape: 'ribbon', color: '#e0f0ff',
     flavor:
       'ユニコーンを迷わせないための、リボンでできたたづな。にぎる人と、引かれるユニコーン、どちらの手首にも結べるように、両はしがちょうちょ結びになっている。',
-    appearCondition: { type: 'affection', value: 40 },
+    appearCondition: { type: 'affection', value: 100 },
   },
   {
     id: 'un_postmark_wake',
@@ -206,7 +206,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     appearCondition: {
       type: 'all',
       conditions: [
-        { type: 'rebirths', value: 7 },
+        { type: 'rebirths', value: 8 },
         { type: 'item', itemId: 'mo_last_piece' },
       ],
     },
@@ -219,7 +219,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'moon', rarity: 4, icon: '🌙', shape: 'gem', color: '#e8f0ff',
     flavor:
       'ムーンジャックポットの夜、月からこぼれたひとしずく。ふつうの月のしずくとちがって、あたたかい。ノエル爺は「だれかが、だれかのために泣いた夜だけ、月もいっしょに泣くんだよ」と言う。',
-    appearCondition: { type: 'stat', key: 'jackpots', value: 1 },
+    appearCondition: { type: 'stat', key: 'jackpotWins', value: 1 },
   },
   {
     id: 'mo_pot',
@@ -227,7 +227,7 @@ export const COLLECTIBLES_EXTRA: CollectibleDef[] = [
     category: 'moon', rarity: 2, icon: '🍲', shape: 'moon', color: '#f0e6ff',
     flavor:
       'おかし工房の主役。月明かりを注いで、ゆめコインをことこと煮つめる。ふたのつまみが三日月の形で、月が満ちるたびに、すこしずつ丸くなっていくらしい。',
-    appearCondition: { type: 'stat', key: 'sugarExchanged', value: 1 },
+    appearCondition: { type: 'stat', key: 'exchanged', value: 1 },
   },
   {
     id: 'mo_nightcap',
