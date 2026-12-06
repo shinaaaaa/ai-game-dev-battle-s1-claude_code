@@ -151,7 +151,10 @@ class Queue:
             r = git(["push", "-q", "origin", f"HEAD:refs/heads/{JOBS_BRANCH}"], self.path, check=False)
             if r.returncode == 0:
                 return res
-            log(f"  colab-jobs への push が競合（{i + 1}/{tries}）。取り直して再試行 …")
+            err = mask((r.stderr or "").strip())[-600:]
+            if any(k in err for k in ("403", "Permission", "denied", "Authentication", "401", "not found", "Write access")):
+                raise GitError("colab-jobs に push できません（トークンに書き込み権限がありません）: " + err)
+            log(f"  colab-jobs への push が失敗（{i + 1}/{tries}）。取り直して再試行 … {err}")
             time.sleep(3 + 2 * i)
         raise GitError("colab-jobs に push できませんでした")
 

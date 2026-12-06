@@ -121,10 +121,12 @@ try:
     can_push = bool(info.get("permissions", {}).get("push"))
     print("GitHub: リポジトリ確認 OK", "(push 権限あり)" if can_push else "")
     if not can_push:
-        print("⚠️ このトークンには push 権限が無いようです。生成は続けますが push で失敗します。"
-              "Contents: Read and write 権限のトークンを作り直してください。")
+        raise SystemExit("❌ このトークンにはこのリポジトリへの書き込み（push）権限がありません。\n"
+                         f"   Fine-grained token なら Repository access に {REPO} を含め、"
+                         "Permissions → Contents を「Read and write」にして作り直し、このセルからやり直してください。")
 except urllib.error.HTTPError as e:
-    print(f"⚠️ トークンの確認に失敗しました（HTTP {e.code}）。生成は続けますが push で失敗する可能性があります。")
+    raise SystemExit(f"❌ トークンの確認に失敗しました（HTTP {e.code}）。トークンが正しいか（期限切れ・コピー漏れがないか）確認して、"
+                     "このセルからやり直してください。")
 except Exception as e:
     print(f"⚠️ GitHub API に接続できませんでした: {e!r}")
 
