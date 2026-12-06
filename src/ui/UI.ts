@@ -634,7 +634,6 @@ export class UI {
 
     bus.on('toast', ({ text, icon }) => {
       // 通知カード／全画面演出で見せているものはトーストを重ねない
-      if (/^(おねがいごと達成|あたらしいいしょう)/.test(text)) return;
       if (this.jackpot.active && /ジャックポット|ざんねん賞/.test(text)) return;
       this.toasts.show(text, icon);
     });

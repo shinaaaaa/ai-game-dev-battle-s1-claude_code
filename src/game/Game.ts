@@ -1073,7 +1073,6 @@ export class Game implements GameAPI {
         this.se('unlock');
         this.sayNew('mission');
         this.unlockDirty = true;
-        bus.emit('toast', { text: `おねがいごと達成！「${missionText(def.id).name}」`, icon: '⭐' });
         this.markDirty();
       }
     }
@@ -1117,7 +1116,6 @@ export class Game implements GameAPI {
     if (!isOutfitId(id) || d.outfits.includes(id)) return false;
     d.outfits.push(id);
     bus.emit('outfit:unlocked', { outfitId: id });
-    bus.emit('toast', { text: `あたらしいいしょう「${outfitText(id).name}」を手に入れた！`, icon: '👗' });
     this.se('unlock');
     this.sayNew('outfit');
     this.unlockDirty = true;
