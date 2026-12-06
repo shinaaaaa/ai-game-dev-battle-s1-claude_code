@@ -4,14 +4,23 @@ import { el, button } from './dom';
 import { formatNumber, formatSecShort } from './format';
 import { ICONS } from './icons';
 
-/** 上部HUD：所持コイン（カウントアップ）・月のかけら・毎秒の目安・フィーバーゲージ */
+/** ゆめコインがこの枚数以下になったら、ゆっくり点滅して「ひりつき」を出す */
+export const LOW_COINS = 20;
+
+/**
+ * 上部HUD：ゆめコイン（残機・カウントアップ）・スターシュガー・月のかけら・毎秒の目安・フィーバーゲージ・せってい
+ */
 export class Hud {
   readonly el: HTMLElement;
   readonly coinPill: HTMLElement;
+  readonly sugarPill: HTMLElement;
   readonly shardPill: HTMLElement;
   readonly feverBtn: HTMLButtonElement;
+  readonly gearBtn: HTMLButtonElement;
   private coinNum: HTMLElement;
+  private sugarNum: HTMLElement;
   private shardNum: HTMLElement;
+  private shownSugar = -1;
   private rateEl: HTMLElement;
   private feverFill: HTMLElement;
   private feverWrap: HTMLElement;
@@ -25,13 +34,13 @@ export class Hud {
   private rateLog: Array<[number, number]> = [];
   private startedAt = performance.now();
 
-  constructor(private game: GameAPI, onFever: () => void) {
+  constructor(private game: GameAPI, onFever: () => void, onSettings: () => void) {
     this.el = el('div', 'hud');
     const row = el('div', 'hud-row');
 
     this.coinPill = el('div', 'pill hud-coins');
     this.coinPill.setAttribute('role', 'status');
-    this.coinPill.setAttribute('aria-label', 'ゆめコイン');
+    this.coinPill.setAttribute('aria-label', 'ゆめコイン（のこり）');
     const ci = el('span', 'hud-ico');
     ci.innerHTML = ICONS.coin;
     this.coinNum = el('span', 'hud-num', '0');
@@ -40,16 +49,26 @@ export class Hud {
     coinTexts.append(el('span', 'hud-cap', 'ゆめコイン'), this.coinNum);
     this.coinPill.append(ci, coinTexts);
 
-    this.shardPill = el('div', 'pill hud-shards');
+    this.sugarPill = el('div', 'pill hud-sugar');
+    this.sugarPill.setAttribute('aria-label', 'スターシュガー');
+    const sui = el('span', 'hud-ico');
+    sui.innerHTML = ICONS.sugar;
+    this.sugarNum = el('span', 'hud-num hud-num-sugar', '0');
+    const sugarTexts = el('div', 'hud-coin-texts');
+    sugarTexts.append(el('span', 'hud-cap', 'スターシュガー'), this.sugarNum);
+    this.sugarPill.append(sui, sugarTexts);
+
+    this.gearBtn = button('hud-gear nav-settings', ICONS.gear, 'せってい');
+    this.gearBtn.addEventListener('click', onSettings);
+
+    row.append(this.coinPill, this.sugarPill, this.gearBtn);
+
+    this.shardPill = el('div', 'chip-mini hud-shards');
     this.shardPill.setAttribute('aria-label', '月のかけら');
     const si = el('span', 'hud-ico');
     si.innerHTML = ICONS.shard;
-    this.shardNum = el('span', 'hud-num-s', '0');
-    const shardTexts = el('div', 'hud-coin-texts');
-    shardTexts.append(el('span', 'hud-cap', '月のかけら'), this.shardNum);
-    this.shardPill.append(si, shardTexts);
-
-    row.append(this.coinPill, this.shardPill);
+    this.shardNum = el('b', 'hud-num-s', '0');
+    this.shardPill.append(si, this.shardNum);
 
     // フィーバーゲージ
     this.feverWrap = el('div', 'fever');
@@ -69,7 +88,7 @@ export class Hud {
     this.feverWrap.append(bar, this.feverBtn);
 
     const sub = el('div', 'hud-sub');
-    sub.append(this.rateEl);
+    sub.append(this.shardPill, this.rateEl);
 
     this.el.append(row, sub, this.feverWrap);
     this.shownCoins = this.targetCoins = store.data.coins;
@@ -111,6 +130,19 @@ export class Hud {
       this.targetCoins = d.coins;
       this.animateCoins();
     }
+    this.coinPill.classList.toggle('low', d.coins <= LOW_COINS);
+    this.coinPill.classList.toggle('empty', d.coins <= 0);
+    const sugar = d.sugar ?? 0;
+    if (sugar !== this.shownSugar) {
+      if (this.shownSugar >= 0 && sugar > this.shownSugar) {
+        this.sugarPill.classList.remove('bump');
+        void this.sugarPill.offsetWidth;
+        this.sugarPill.classList.add('bump');
+      }
+      this.shownSugar = sugar;
+      this.sugarNum.textContent = formatNumber(sugar);
+    }
+    this.shardPill.hidden = (d.moonShards ?? 0) <= 0 && (d.rebirths ?? 0) <= 0;
     if (d.moonShards !== this.shownShards) {
       if (this.shownShards >= 0 && d.moonShards > this.shownShards) {
         this.shardPill.classList.remove('bump');

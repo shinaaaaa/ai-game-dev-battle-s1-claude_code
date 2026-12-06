@@ -5,8 +5,9 @@ import type { UiCtx } from '../context';
 import { el, button, holdRepeat, iconNode } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
+import { buildExchange } from './Exchange';
 
-type Tab = 'coins' | 'shards' | 'rebirth';
+type Tab = 'sugar' | 'shards' | 'rebirth';
 
 interface CardRefs {
   root: HTMLElement;
@@ -17,19 +18,19 @@ interface CardRefs {
   sig: string;
 }
 
-export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
-  let tab: Tab = initialTab;
+export function openUpgrades(ctx: UiCtx, initialTab: Tab | 'coins' = 'sugar'): void {
+  let tab: Tab = initialTab === 'coins' ? 'sugar' : initialTab;
   const content = el('div', 'upg');
   const tabs = el('div', 'tabs');
   tabs.setAttribute('role', 'tablist');
-  const tabDefs: Array<[Tab, string]> = [
-    ['coins', 'ゆめコイン'],
-    ['shards', '月のかけら'],
-    ['rebirth', '月の満ち欠け'],
+  const tabDefs: Array<[Tab, string, string]> = [
+    ['sugar', 'シュガー', ICONS.sugar],
+    ['shards', 'かけら', ICONS.shard],
+    ['rebirth', '満ち欠け', ICONS.moon],
   ];
   const tabBtns = new Map<Tab, HTMLButtonElement>();
-  for (const [id, label] of tabDefs) {
-    const b = button('tab', label, label);
+  for (const [id, label, icon] of tabDefs) {
+    const b = button('tab', `<span class="tab-ico">${icon}</span>${label}`, label);
     b.setAttribute('role', 'tab');
     b.addEventListener('click', () => {
       if (tab === id) return;
@@ -41,8 +42,9 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
     tabs.append(b);
   }
   const wallet = el('div', 'upg-wallet');
+  const kobo = buildExchange(ctx);
   const list = el('div', 'upg-list');
-  content.append(tabs, wallet, list);
+  content.append(tabs, wallet, kobo.el, list);
 
   const cards = new Map<string, CardRefs>();
   let listKey = '';
@@ -51,13 +53,17 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
   const renderWallet = () => {
     const d = store.data;
     wallet.innerHTML = '';
-    const c = el('span', 'pill pill-coin');
-    c.innerHTML = ICONS.coin;
-    c.append(el('b', '', formatNumber(d.coins)));
     const s = el('span', 'pill pill-shard');
     s.innerHTML = ICONS.shard;
     s.append(el('b', '', formatNumber(d.moonShards)));
-    wallet.append(c, s);
+    if (tab === 'sugar') {
+      const su = el('span', 'pill pill-sugar');
+      su.innerHTML = ICONS.sugar;
+      su.append(el('b', '', formatNumber(d.sugar ?? 0)));
+      wallet.append(su);
+    } else wallet.append(s);
+    kobo.el.hidden = tab !== 'sugar';
+    if (tab === 'sugar') kobo.update();
   };
 
   const buildCard = (u: UpgradeView): CardRefs => {
@@ -115,7 +121,7 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
     if (maxed) r.cost.textContent = 'さいだい！';
     else if (u.locked) r.cost.textContent = '？？？';
     else {
-      r.cost.innerHTML = u.currency === 'sugar' ? ICONS.coin : ICONS.shard;
+      r.cost.innerHTML = u.currency === 'sugar' ? ICONS.sugar : ICONS.shard;
       r.cost.append(el('b', '', formatNumber(u.cost)));
     }
   };
@@ -151,7 +157,7 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
     go.addEventListener('click', async () => {
       const ok = await ctx.modals.confirm({
         title: '月の満ち欠け',
-        message: `ゆめコインとつよくする（ゆめコイン）がリセットされて、月のかけらを ${formatNumber(pv.shards)} こ もらえるよ。\nコレクションと日記はそのまま残るから安心してね。\n\nほんとうに満ちさせる？`,
+        message: `ゆめコイン・スターシュガーと、シュガーでつよくしたものがリセットされて、月のかけらを ${formatNumber(pv.shards)} こ もらえるよ。\nコレクションと日記はそのまま残るから安心してね。\n\nほんとうに満ちさせる？`,
         ok: '満ちさせる！',
         cancel: 'まだいい',
       });

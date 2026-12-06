@@ -1,4 +1,6 @@
 import '../styles/ui.css';
+import '../styles/night.css';
+import '../styles/iter2.css';
 import type { AudioAPI, GameAPI, StageAPI } from '../core/contracts';
 import { bus } from '../core/events';
 import { store } from '../core/store';
@@ -17,6 +19,11 @@ import { openDiary, unseenDiaryCount } from './panels/Diary';
 import { affectionStage, openProfile, unseenProfileCount } from './panels/Profile';
 import { openCredits, openSettings } from './panels/Settings';
 import { openUpgrades } from './panels/Upgrades';
+import { openMissions } from './panels/Missions';
+import { chuckerIn, SlotMachine, slotWinBanner } from './Slot';
+import { JackpotShow } from './Jackpot';
+import { claimableCount, missionTitle, outfitName } from './compat';
+import { assetUrl } from './dom';
 
 /**
  * UI・エフェクト本体。
@@ -29,6 +36,9 @@ export class UI {
   private toasts!: Toasts;
   private notices!: Notices;
   private roulette!: Roulette;
+  private slot!: SlotMachine;
+  private jackpot!: JackpotShow;
+  private reachEdge!: HTMLElement;
   private charaWrap!: HTMLElement;
   private chara!: CharaPortrait;
   private bubble!: HTMLElement;
@@ -78,15 +88,54 @@ export class UI {
     };
 
     // HUD
-    this.hud = new Hud(this.game, () => this.onFeverButton());
+    this.hud = new Hud(
+      this.game,
+      () => this.onFeverButton(),
+      () => {
+        void this.audio.unlock();
+        this.openPanel('settings');
+      },
+    );
     // キャラ
     this.buildChara();
     // 下部ナビ
     this.buildNav();
     // ルーレット
     this.roulette = new Roulette(() => this.vibrate(30));
+    // ほしうらないスロット＋ジャックポット
+    this.slot = new SlotMachine({
+      onReach: (on) => {
+        this.reachEdge.classList.toggle('on', on);
+        if (on) this.vibrate([30, 80, 30]);
+      },
+      onWin: (label, id) => {
+        if (!this.started) return;
+        slotWinBanner(this.root, label, /jackpot|fever/i.test(id));
+        const p = this.ctx.centerOf(this.slot.el);
+        this.fx.burst(p.x, p.y, { count: 30, speed: 260, shape: ['star', 'sparkle'], life: 1.1 });
+        this.vibrate([30, 40, 60]);
+      },
+      onMiss: () => {},
+      onStop: (i) => {
+        this.audio.playSe('rouletteStop', { volume: 0.45, rate: 1 + i * 0.08 });
+        this.vibrate(8);
+      },
+    });
+    this.reachEdge = el('div', 'reach-edge');
+    this.reachEdge.setAttribute('aria-hidden', 'true');
+    this.jackpot = new JackpotShow(root, {
+      onBeat: () => this.vibrate(18),
+      onWin: () => {
+        this.fx.coinRain(3800);
+        const w = this.fx.width;
+        const h = this.fx.height;
+        for (let i = 0; i < 5; i++) this.fx.burst(w * (0.1 + i * 0.2), h * 0.4, { count: 22, speed: 300, life: 1.3 });
+        this.vibrate([60, 40, 60, 40, 120]);
+      },
+      onLose: () => this.vibrate(40),
+    });
 
-    root.append(this.hud.el, this.charaWrap, this.nav, this.notices.el, this.roulette.el, this.toasts.el);
+    root.append(this.reachEdge, this.hud.el, this.slot.el, this.charaWrap, this.nav, this.notices.el, this.roulette.el, this.toasts.el);
     // fx canvas はモーダルより上に重ねる
     root.append(this.modals.layer, this.fx.canvas);
 
@@ -96,7 +145,12 @@ export class UI {
     this.lastAffLevel = this.affection(store.data.affection ?? 0).index;
     this.fx.coinValue = this.game.getDerived().coinValue;
     this.scheduleHud();
-    window.setInterval(() => this.hud.update(), 1000);
+    window.setInterval(() => {
+      this.hud.update();
+      this.refreshMissionBadge();
+    }, 1000);
+    this.slot.setStock(store.data.slotStock ?? 0);
+    this.slot.setPool(store.data.jackpotPool ?? 0);
 
     // タイトル
     this.title = new Title(() => this.startFromTitle(), () => openCredits(this.ctx));
@@ -217,12 +271,14 @@ export class UI {
   private buildNav(): void {
     this.nav = el('nav', 'nav');
     this.nav.setAttribute('aria-label', 'メニュー');
+    // せっていは HUD 右上の歯車へ（ナビは片手で押しやすい5つに絞る）
+    const img = (f: string) => `<img src="${assetUrl(`assets/img/${f}`)}" alt="" draggable="false">`;
     const items: Array<[PanelId, string, string]> = [
-      ['upgrades', 'つよくする', ICONS.wand],
-      ['collection', 'コレクション', ICONS.box],
-      ['diary', 'にっき', ICONS.book],
-      ['profile', 'ミルティ', ICONS.heart],
-      ['settings', 'せってい', ICONS.gear],
+      ['upgrades', 'つよくする', img('icon_upgrade.svg')],
+      ['missions', 'おねがい', ICONS.wish],
+      ['collection', 'コレクション', img('icon_collection.svg')],
+      ['diary', 'にっき', img('icon_diary.svg')],
+      ['profile', 'ミルティ', img('icon_milty.svg')],
     ];
     for (const [id, label, icon] of items) {
       const b = button(`nav-btn nav-${id}`, '', label);
@@ -243,13 +299,15 @@ export class UI {
   private openPanel(id: PanelId, arg?: string): void {
     switch (id) {
       case 'upgrades':
-        return openUpgrades(this.ctx, (arg as 'coins' | 'shards' | 'rebirth') ?? 'coins');
+        return openUpgrades(this.ctx, (arg as 'sugar' | 'shards' | 'rebirth') ?? 'sugar');
+      case 'missions':
+        return openMissions(this.ctx, arg);
       case 'collection':
         return openCollection(this.ctx, arg);
       case 'diary':
         return openDiary(this.ctx, arg);
       case 'profile':
-        return openProfile(this.ctx);
+        return openProfile(this.ctx, arg === 'outfit' ? 'outfit' : 'profile');
       case 'settings':
         return openSettings(this.ctx);
       case 'credits':
@@ -263,6 +321,22 @@ export class UI {
     const p = unseenProfileCount();
     this.setBadge('diary', d);
     this.setBadge('profile', p);
+    this.refreshMissionBadge();
+    document.body.classList.toggle('q-low', store.settings.quality === 'low');
+  }
+
+  private missionBadge = -1;
+  private refreshMissionBadge(): void {
+    let n = 0;
+    try {
+      n = claimableCount(this.game);
+    } catch {
+      n = 0;
+    }
+    if (n === this.missionBadge) return;
+    this.missionBadge = n;
+    this.setBadge('missions', n);
+    this.badges.get('missions')?.parentElement?.classList.toggle('glow', n > 0);
   }
 
   private setBadge(id: string, n: number): void {
@@ -436,6 +510,71 @@ export class UI {
     };
     bus.on('diary:unlocked', ({ entryId }) => diaryNotice('日記の断片を見つけた', 'にっきで読めるよ', 'diary', entryId));
     bus.on('profile:unlocked', () => diaryNotice('ミルティのことが少しわかった', 'プロフィールが増えたよ', 'profile'));
+
+    /* ---- 第2イテレーション：ゲート・スロット・ジャックポット・シュガー・おねがい・衣装 ---- */
+    bus.on('chucker:in', ({ screenX, screenY }) => {
+      if (!this.started) return;
+      const p = this.local(screenX, screenY);
+      chuckerIn(this.root, p.x, p.y);
+      this.fx.burst(p.x, p.y, { count: 10, speed: 160, shape: ['star', 'sparkle'], life: 0.6, colors: ['#fff3a8', '#b5f0e0', '#ffffff', '#ffb7d5'] });
+    });
+    bus.on('slot:stock', ({ count }) => this.slot.setStock(count));
+    bus.on('slot:start', ({ reels, reach, resultId }) => this.slot.start(reels, reach, resultId));
+    bus.on('slot:result', ({ resultId, label }) => this.slot.setResult(resultId, label));
+    bus.on('jackpot:pool', ({ pool }) => this.slot.setPool(pool));
+    bus.on('jackpot:start', ({ pool }) => {
+      if (!this.started) return;
+      this.modals.closeAll();
+      this.jackpot.start(pool);
+    });
+    bus.on('jackpot:result', ({ win, amount }) => {
+      if (!this.started) return;
+      this.jackpot.result(win, amount);
+      this.scheduleHud();
+    });
+    bus.on('reward:sugar', ({ amount, screenX, screenY }) => {
+      this.scheduleHud();
+      if (!this.started || this.modals.count > 0 || amount <= 0) return;
+      const p = this.local(screenX, screenY);
+      this.fx.popLabel(p.x, p.y - 8, `+${formatNumber(amount)}`, { fill: '#ffffff', stroke: '#b07bff', size: 20 });
+      this.fx.burst(p.x, p.y, { count: 8, colors: ['#ffd3ec', '#c9b6ff', '#ffffff', '#b5f0e0'], shape: ['sparkle', 'star'], speed: 120, life: 0.7 });
+      const t = this.ctx.centerOf(this.hud.sugarPill);
+      this.fx.burst(t.x, t.y, { count: 6, colors: ['#ffd3ec', '#ffffff'], shape: 'sparkle', speed: 80, life: 0.5, size: 5 });
+    });
+    bus.on('mission:complete', ({ missionId }) => {
+      this.notices.push(() =>
+        noticeCard({
+          badge: 'かなった！',
+          title: missionTitle(this.game, missionId),
+          sub: 'おねがいごとで ごほうびを うけとってね',
+          icon: ICONS.wish,
+          cls: 'notice-mission',
+          onTap: () => this.openPanel('missions', missionId),
+        }),
+      );
+      this.missionBadge = -1;
+      this.refreshMissionBadge();
+      this.vibrate(25);
+    });
+    bus.on('outfit:unlocked', ({ outfitId }) => {
+      this.notices.push(() =>
+        noticeCard({
+          badge: 'きせかえ',
+          title: `「${outfitName(outfitId)}」をてにいれた！`,
+          sub: 'ミルティ → きせかえ で きがえられるよ',
+          icon: ICONS.dress,
+          cls: 'notice-outfit',
+          onTap: () => this.openPanel('profile', 'outfit'),
+        }),
+      );
+      this.vibrate(25);
+    });
+    bus.on('outfit:changed', () => {
+      this.chara.refresh();
+      if (!this.started) return;
+      const p = this.ctx.centerOf(this.charaWrap);
+      this.fx.burst(p.x, p.y, { count: 16, speed: 180, shape: ['sparkle', 'heart', 'star'], life: 0.9 });
+    });
 
     bus.on('roulette:start', ({ resultIndex }) => this.roulette.start(resultIndex));
     bus.on('roulette:result', ({ label }) => this.roulette.setResult(label));

@@ -2,7 +2,8 @@ import { store } from '../../core/store';
 import { AFFECTION_LEVELS, PROFILE } from '../../data';
 import { CharaPortrait } from '../Chara';
 import type { UiCtx } from '../context';
-import { el, uiPrefs, saveUiPrefs } from '../dom';
+import { el, button, uiPrefs, saveUiPrefs } from '../dom';
+import { buildOutfits } from './Outfits';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
 
@@ -27,7 +28,65 @@ export function affectionStage(value: number): { index: number; name: string; ne
   return { index: Math.max(0, index), name: index >= 0 ? AFFECTION_LEVELS[index].name : '', next };
 }
 
-export function openProfile(ctx: UiCtx): void {
+export type ProfileTab = 'profile' | 'outfit';
+
+export function openProfile(ctx: UiCtx, initial: ProfileTab = 'profile'): void {
+  let tab: ProfileTab = initial;
+  const root = el('div', 'prof-root');
+  const tabs = el('div', 'tabs tabs-2');
+  tabs.setAttribute('role', 'tablist');
+  const tabBtns = new Map<ProfileTab, HTMLButtonElement>();
+  const pane = el('div', 'prof-pane');
+  let disposeOutfit: (() => void) | null = null;
+  const render = () => {
+    for (const [id, b] of tabBtns) {
+      b.classList.toggle('active', id === tab);
+      b.setAttribute('aria-selected', String(id === tab));
+    }
+    disposeOutfit?.();
+    disposeOutfit = null;
+    pane.innerHTML = '';
+    if (tab === 'profile') pane.append(buildProfile(ctx));
+    else {
+      const o = buildOutfits(ctx);
+      pane.append(o.el);
+      disposeOutfit = o.dispose;
+    }
+    if (modal) modal.body.scrollTop = 0;
+  };
+  for (const [id, label, icon] of [
+    ['profile', 'プロフィール', ICONS.heart],
+    ['outfit', 'きせかえ', ICONS.dress],
+  ] as Array<[ProfileTab, string, string]>) {
+    const b = button('tab', '', label);
+    b.innerHTML = `<span class="tab-ico">${icon}</span>${label}`;
+    b.setAttribute('role', 'tab');
+    b.dataset.tab = id;
+    b.addEventListener('click', () => {
+      if (tab === id) return;
+      tab = id;
+      ctx.audio.playSe('button');
+      render();
+    });
+    tabBtns.set(id, b);
+    tabs.append(b);
+  }
+  root.append(tabs, pane);
+  let modal: ReturnType<UiCtx['modals']['open']> | null = null;
+  render();
+  modal = ctx.modals.open({
+    title: 'ミルティ',
+    icon: ICONS.heart,
+    content: root,
+    cls: 'panel-profile',
+    onClose: () => {
+      disposeOutfit?.();
+      ctx.refreshPrefs();
+    },
+  });
+}
+
+function buildProfile(ctx: UiCtx): HTMLElement {
   const unlocked = new Set(store.data.profileUnlocked ?? []);
   const content = el('div', 'prof');
   const card = el('div', 'prof-card');
@@ -75,5 +134,5 @@ export function openProfile(ctx: UiCtx): void {
   for (const id of unlocked) if (!seen.includes(id)) seen.push(id);
   saveUiPrefs();
 
-  ctx.modals.open({ title: 'ミルティ', icon: ICONS.heart, content, cls: 'panel-profile', onClose: () => ctx.refreshPrefs() });
+  return content;
 }

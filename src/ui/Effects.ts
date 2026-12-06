@@ -7,7 +7,7 @@ import { formatNumber } from './format';
  * 座標はすべて root 要素基準の CSS px。
  */
 
-type Shape = 'star' | 'sparkle' | 'heart' | 'dot' | 'ring';
+type Shape = 'star' | 'sparkle' | 'heart' | 'dot' | 'ring' | 'coin';
 
 interface Particle {
   x: number; y: number; vx: number; vy: number;
@@ -28,6 +28,8 @@ interface PopText {
 }
 
 export const PASTELS = ['#ffb7d5', '#c9b6ff', '#b5f0e0', '#b8dcff', '#fff3a8', '#ffd6ea', '#ffffff'];
+/** パステルメタリックのコイン色（シャンパンゴールド・ローズゴールド・パールミント・パールラベンダー） */
+export const COIN_METALS = ['#ffe08a', '#ffc2b8', '#bff3e2', '#ddd0ff', '#fff4c2'];
 
 const KIND_STYLE: Record<CoinKind, { fill: string; stroke: string }> = {
   dream: { fill: '#ffffff', stroke: '#ff8cc0' },
@@ -74,6 +76,8 @@ export class Effects {
   private last = 0;
   private rainUntil = 0;
   private rainAcc = 0;
+  private coinRainUntil = 0;
+  private coinRainAcc = 0;
   private hue = 0;
   /** 1枚あたりの価値（ポップの大きさ基準） */
   coinValue = 1;
@@ -187,6 +191,11 @@ export class Effects {
   stopRain(): void {
     this.rainUntil = 0;
   }
+  /** 画面を埋めるコインの雨（ジャックポット当選時） */
+  coinRain(durationMs: number): void {
+    this.coinRainUntil = Math.max(this.coinRainUntil, performance.now() + durationMs);
+    this.kick();
+  }
 
   /** 獲得ポップ（近くの同種ポップに合算・間引き） */
   popCoins(x: number, y: number, amount: number, kind: CoinKind): void {
@@ -276,6 +285,22 @@ export class Effects {
       }
     }
 
+    if (this.coinRainUntil > now) {
+      this.coinRainAcc += dt * (this.low ? 18 : 60);
+      while (this.coinRainAcc >= 1 && this.parts.length < this.maxParts()) {
+        this.coinRainAcc -= 1;
+        const life = 2.4 + Math.random();
+        this.parts.push({
+          x: Math.random() * this.w, y: -20,
+          vx: (Math.random() - 0.5) * 60, vy: 160 + Math.random() * 220,
+          g: 120, drag: 0, life, max: life,
+          size: 9 + Math.random() * 8, rot: Math.random() * 6, vr: 4 + Math.random() * 6,
+          color: COIN_METALS[(Math.random() * COIN_METALS.length) | 0],
+          shape: 'coin', twinkle: false,
+        });
+      }
+    }
+
     // particles
     const parts = this.parts;
     let n = 0;
@@ -309,7 +334,21 @@ export class Effects {
       const s = p.size * (p.shape === 'sparkle' ? 1.3 : 1) * (0.6 + 0.4 * Math.min(1, t * 3));
       ctx.scale(s, s);
       ctx.fillStyle = p.color;
-      if (p.shape === 'dot') {
+      if (p.shape === 'coin') {
+        // くるくる回るコイン（横幅を回転角で潰す）
+        ctx.rotate(-p.rot);
+        ctx.scale(Math.max(0.15, Math.abs(Math.cos(p.rot))), 1);
+        ctx.beginPath();
+        ctx.arc(0, 0, 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 0.16;
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath();
+        ctx.arc(-0.3, -0.3, 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'dot') {
         ctx.beginPath();
         ctx.arc(0, 0, 0.6, 0, Math.PI * 2);
         ctx.fill();
@@ -354,7 +393,7 @@ export class Effects {
     texts.length = m;
     ctx.globalAlpha = 1;
 
-    if (parts.length || texts.length || this.rainUntil > now) {
+    if (parts.length || texts.length || this.rainUntil > now || this.coinRainUntil > now) {
       this.raf = requestAnimationFrame(this.tick);
     } else {
       this.raf = 0;

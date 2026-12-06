@@ -1,7 +1,7 @@
 import { CharaPortrait } from './Chara';
-import { el, button } from './dom';
+import { el, button, assetUrl } from './dom';
 import { AI_NOTICE, GAME_SUBTITLE, GAME_TITLE } from './credits';
-import { ROULETTE_SEGMENTS, ROULETTE_SPIN_MS } from '../game/roulette';
+import { rouletteSegments, rouletteSpinMs } from './compat';
 
 /* ---------------- トースト ---------------- */
 export class Toasts {
@@ -79,9 +79,10 @@ export function noticeCard(o: { badge: string; title: string; sub?: string; icon
 }
 
 /* ---------------- ほしうらない（ルーレット） ---------------- */
-const WHEEL = ROULETTE_SEGMENTS;
+/** 旧ルーレット（互換）。ロジック側の roulette.ts が無くなったら空 */
+const WHEEL = rouletteSegments() ?? [{ label: '', icon: '✦', color: '#c9b6ff' }];
 /** 結果イベントより少しだけ早く止める */
-const SPIN_MS = Math.max(1200, ROULETTE_SPIN_MS - 150);
+const SPIN_MS = Math.max(1200, rouletteSpinMs() - 150);
 
 export class Roulette {
   readonly el: HTMLElement;
@@ -233,16 +234,23 @@ export class Title {
     const clouds = el('div', 'title-clouds');
     for (let i = 0; i < 3; i++) clouds.append(el('i', `cl cl${i}`));
     const logo = el('div', 'title-logo');
-    const main = el('h1', 'logo-main');
-    [...GAME_TITLE].forEach((ch, i) => {
-      const s = el('span', '', ch);
-      s.style.setProperty('--i', String(i));
-      main.append(s);
-    });
-    logo.append(el('div', 'logo-en', 'Hoshikuzu Parade'), main, el('div', 'logo-sub', GAME_SUBTITLE));
+    // 文字ロゴは public/assets/img/logo.svg。h1 は読み上げ用に残す
+    const main = el('h1', 'logo-main sr-only', `${GAME_TITLE} ${GAME_SUBTITLE}`);
+    const img = el('img', 'logo-img') as HTMLImageElement;
+    img.src = assetUrl('assets/img/logo.svg');
+    img.alt = '';
+    img.draggable = false;
+    const glow = el('div', 'logo-glow');
+    logo.append(glow, img, main);
     const chara = new CharaPortrait('title-chara');
     chara.setExpression('smile');
     const start = el('div', 'title-start', 'タップしてはじめる');
+    const marquee = el('div', 'title-marquee');
+    for (let i = 0; i < 14; i++) {
+      const b = el('i', 'mq-bulb');
+      b.style.setProperty('--i', String(i));
+      marquee.append(b);
+    }
     this.startEl = start;
     const foot = el('div', 'title-foot');
     const ai = el('p', 'title-ai', AI_NOTICE);
@@ -253,7 +261,8 @@ export class Title {
       onCredits();
     });
     foot.append(ai, link);
-    this.el.append(sky, moon, clouds, chara.el, logo, start, foot);
+    const aurora = el('div', 'title-aurora');
+    this.el.append(sky, aurora, moon, clouds, marquee, chara.el, logo, start, foot);
     this.el.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('.title-link')) return;
       // 盤面（three.js / Rapier）の読み込みが終わるまでは開始しない
