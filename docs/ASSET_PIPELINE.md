@@ -104,18 +104,38 @@ colab/character_sprites.ipynb    … （旧）立ち絵のみ。asset_studio に
 
 ### コンテナ / ローカルでの生成（Linux x86_64 で動作確認済み）
 
+**セリフを追加・変更したら（テックリードの再実行手順）**
 ```bash
-bash tools/setup_voicevox.sh                 # 初回のみ。GitHub Releases から直接取得（API 不使用）
-node tools/export_voice_lines.mjs            # VOICE_LINES → tools/voice_lines.json
-tools/.voicevox/venv/bin/python tools/gen_voice.py          # 未生成分のみ合成（--force で全再生成）
-tools/.voicevox/venv/bin/python tools/gen_voice.py --only v_tap_01 v_tap_02 --force
+bash tools/setup_voicevox.sh   # 初回のみ（tools/.voicevox/ は gitignore 済み）
+node tools/export_voice_lines.mjs && tools/.voicevox/venv/bin/python tools/gen_voice.py --force
+tools/.voicevox/venv/bin/python tools/voice_metrics.py   # 任意：客観指標（要 pip install numpy librosa soundfile を venv に）
 ```
+- `--only v_tap_01 v_tap_02` で一部だけ、`--dump` で合成せず `tools/voice_prosody.json`（アクセント句ごとのピッチ Hz・長さ・ポーズ）だけ更新。
+- 113 本で約 3 分（4 コア CPU）。
+- バージョン：voicevox_core 0.17.1 / VOICEVOX ONNX Runtime 1.17.3 / VVM 0.17.1（`0.vvm` のみ使用）。公式ダウンローダーは GitHub API のレート制限で失敗しやすいので `setup_voicevox.sh` は固定 URL から取得。
 
-- 72 本で約 2 分半（4 コア CPU）。出力は合計 約 2.8MB（ogg 1.2MB + mp3 1.6MB）。
-- 公式ダウンローダー（`download-linux-x64`）は GitHub API を使うため、未認証だとレート制限で失敗することがある。`setup_voicevox.sh` は固定 URL から取得するので API 不要。
-- バージョン：voicevox_core 0.17.1 / VOICEVOX ONNX Runtime 1.17.3 / VVM 0.17.1（`0.vvm` のみ使用）。
-- 表情（`VoiceLine.expression`）ごとに話速・音高・抑揚を変える（`gen_voice.py` の `EXPRESSION` 表）。ベースは「少し速く・少し高く・抑揚強め」で、ミルティの幼さ・明るさを出している。
-- 読みは `VoiceLine.speech`（なければ `text`）を使う。読み間違いはシナリオ担当に `speech` を直してもらうのが基本。
+**自然さのための処理（第2イテレーション, `tools/gen_voice.py`）**
+| 問題（オーナー指摘：「間・抑揚が生成音声すぎる」） | 対処 |
+|---|---|
+| 読点のたびに約 0.4〜0.6 秒の無音（VOICEVOX 既定）＋句ごとに抑揚がリセット | 句読点の種類ごとにポーズ長を指定：読点 0.16 秒 / 文末記号（。！？）0.30 秒 / 「……」0.55 秒（話速で割る）。入力は改訂済みの `speech`（句切り少なめ） |
+| 誤アクセント（複合語が 2 句に割れる、ひらがなの「つき」が頭高 など） | `tools/voice_overrides.json` に AquesTalk 風記法（`create_audio_query_from_kana`）で 27 本を修正。理由は各 `note` |
+| 抑揚が平板／過剰 | 表情ごとに intonationScale 1.12〜1.35、話速 1.00〜1.15（`EXPRESSION` 表） |
+| 語尾 | 「！」で終わる最終モーラの跳ね上がり（+1.5 半音超）を抑制、「♪」は軽く上げる、「。」「……」は下げて終える。最終モーラを 1.18 倍（「……」は 1.35 倍）に伸ばし、post_phoneme_length 0.18〜0.35 秒で余韻 |
+| 長い文が一息 | 読点のない 20 モーラ超の区間は中央付近の句境界に 0.07 秒の息継ぎ |
+
+**客観指標（`tools/voice_metrics.py`、同じ 72 本での before → after）**
+| 指標 | before | after |
+|---|---|---|
+| 文中の無音の平均長 | 0.38 秒 | 0.19 秒 |
+| 発話中に占める無音の割合 | 35.5% | 18.6% |
+| 1 本あたりの無音区間数 | 3.0 | 2.4 |
+| 疑問文以外で文末 F0 が +3 半音超跳ねる本数 | 1 | 0 |
+| F0 の幅（10〜90%、半音） | 10.0 | 9.6 |
+| 文末の余韻（最後の発声後の無音） | 0.11 秒 | 0.25 秒 |
+- 「句読点より無音が多い」と判定されるもの（after 44/113）は、主に促音（っ）の閉鎖区間（60ms 以上）を数えているため。音を聴いて確認するのは人間（テックリード／オーナー）。
+- 結果は `tools/voice_metrics.json`、合成パラメータは `tools/voice_prosody.json`。
+
+**読みの直し方**：`src/data/voice.ts` の `speech`（シナリオ担当）を直すのが基本。アクセントや句切りだけの問題は `tools/voice_overrides.json` に `{"kana": "ホシウ'ラナイ、スタ'アト", "note": "..."}` を追加（`'` アクセント核の直後、`/` 句の区切り、`、` ポーズ、句末の `？` で疑問。平板は句末に `'`）。
 
 ### Colab での生成（バックアップ手段）
 

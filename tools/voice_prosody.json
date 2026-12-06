@@ -1,0 +1,7821 @@
+{
+ "v_affectionUp_01": {
+  "text": "ハートコイン！ えへへ、うれしいな。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "ハアト'/コ'イン、エヘヘ'、ウレシ'イナ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ハアト'/コ'イン、エヘヘ'、ウレシ'イナ",
+  "phrases": [
+   {
+    "kana": "ハアト",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     300.0,
+     363.6,
+     399.8
+    ],
+    "dur_s": 0.336,
+    "pause_s": null
+   },
+   {
+    "kana": "コイン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     430.4,
+     445.2,
+     346.7
+    ],
+    "dur_s": 0.393,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "エヘヘ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     265.1,
+     341.2,
+     379.6
+    ],
+    "dur_s": 0.496,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ウレシイナ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     272.1,
+     341.2,
+     448.8,
+     451.3,
+     381.5
+    ],
+    "dur_s": 0.65,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_affectionUp_02": {
+  "text": "もっとなかよくなれた気がする！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "モ'ット、ナ'カヨク/ナレ'タ/キガ'/スル'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "モ'ット、ナ'カヨク/ナレ'タ/キガ'/スル'",
+  "phrases": [
+   {
+    "kana": "モット",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     293.5,
+     0,
+     273.2
+    ],
+    "dur_s": 0.454,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ナカヨク",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     277.6,
+     425.7,
+     415.7,
+     303.6
+    ],
+    "dur_s": 0.44,
+    "pause_s": null
+   },
+   {
+    "kana": "ナレタ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     249.1,
+     281.9,
+     292.6
+    ],
+    "dur_s": 0.31,
+    "pause_s": null
+   },
+   {
+    "kana": "キガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     259.3,
+     244.0
+    ],
+    "dur_s": 0.206,
+    "pause_s": null
+   },
+   {
+    "kana": "スル",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     248.8,
+     273.0
+    ],
+    "dur_s": 0.318,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_affectionUp_03": {
+  "text": "あなたといると、胸のおくがぽわってするの。",
+  "expression": "shy",
+  "source": "override.kana",
+  "kana_in": "アナ'タト/イルト'、ムネ'ノ/オクガ'、ポワ'ッテ/スル'ノ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タト/イルト'、ムネ'ノ/オクガ'、ポワ'ッテ/スル'ノ",
+  "phrases": [
+   {
+    "kana": "アナタト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     274.0,
+     332.0,
+     433.9,
+     355.7
+    ],
+    "dur_s": 0.451,
+    "pause_s": null
+   },
+   {
+    "kana": "イルト",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     304.3,
+     302.9,
+     287.1
+    ],
+    "dur_s": 0.438,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ムネノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     268.0,
+     341.3,
+     397.5
+    ],
+    "dur_s": 0.342,
+    "pause_s": null
+   },
+   {
+    "kana": "オクガ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     324.5,
+     330.9,
+     313.9
+    ],
+    "dur_s": 0.433,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ポワッテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     274.8,
+     367.5,
+     0,
+     453.4
+    ],
+    "dur_s": 0.44,
+    "pause_s": null
+   },
+   {
+    "kana": "スルノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     341.1,
+     318.0,
+     314.2
+    ],
+    "dur_s": 0.444,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_affectionUp_04": {
+  "text": "もう、ぜったい忘れないよ。あなたのこと。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "モ'オ、ゼッタイ'/ワスレナイヨ'、アナ'タノ/コト'",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "モ'オ、ゼッタイ'/ワスレナイヨ'、アナ'タノ/コト'",
+  "phrases": [
+   {
+    "kana": "モオ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     300.4,
+     314.5
+    ],
+    "dur_s": 0.344,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ゼッタイ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     260.3,
+     0,
+     381.9,
+     389.1
+    ],
+    "dur_s": 0.413,
+    "pause_s": null
+   },
+   {
+    "kana": "ワスレナイヨ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     363.3,
+     355.8,
+     367.6,
+     381.9,
+     378.1,
+     329.5
+    ],
+    "dur_s": 0.756,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "アナタノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     245.3,
+     303.1,
+     417.3,
+     359.6
+    ],
+    "dur_s": 0.399,
+    "pause_s": null
+   },
+   {
+    "kana": "コト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     266.7,
+     276.8
+    ],
+    "dur_s": 0.355,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_chucker_01": {
+  "text": "ゲート、くぐった！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "ゲ'エト、クグ'ッタ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ゲ'エト、クグ'ッタ",
+  "phrases": [
+   {
+    "kana": "ゲエト",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     360.2,
+     434.0,
+     304.2
+    ],
+    "dur_s": 0.44,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "クグッタ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     288.8,
+     363.8,
+     0,
+     343.7
+    ],
+    "dur_s": 0.514,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_chucker_02": {
+  "text": "ちりんっ。ねがいごと、うけつけました！",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "チリ'ン、ネガイゴト'、ウケ_ツケマ'_シタ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "チリ'ン、ネガイゴト'、ウケ_ツケマ'_シタ",
+  "phrases": [
+   {
+    "kana": "チリン",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     310.9,
+     366.8,
+     348.1
+    ],
+    "dur_s": 0.486,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "ネガイゴト",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     244.2,
+     301.9,
+     364.0,
+     373.4,
+     371.0
+    ],
+    "dur_s": 0.614,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "ウケツケマシタ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     249.0,
+     348.8,
+     0,
+     423.9,
+     429.3,
+     0,
+     360.3
+    ],
+    "dur_s": 0.821,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_chucker_03": {
+  "text": "ナイスショット！ ねらってたでしょ？",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "ナイスショ'ット、ネラッテタ'デショ？",
+  "pause_kinds": [
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ナイスショ'ット、ネラッテタ'デショ？",
+  "phrases": [
+   {
+    "kana": "ナイスショット",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     302.2,
+     376.1,
+     422.0,
+     437.4,
+     0,
+     295.8
+    ],
+    "dur_s": 0.826,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "ネラッテタデショ",
+    "accent": 5,
+    "interrogative": true,
+    "pitch_hz": [
+     245.7,
+     309.8,
+     0,
+     396.3,
+     418.3,
+     401.1,
+     325.0
+    ],
+    "dur_s": 0.87,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_chucker_04": {
+  "text": "ほしうらない、ひとつ追加だよ。",
+  "expression": "normal",
+  "source": "override.kana",
+  "kana_in": "ホシウ'ラナイ、ヒト'ツ/ツイカダヨ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "ホシウ'ラナイ、ヒト'ツ/ツイカダヨ'",
+  "phrases": [
+   {
+    "kana": "ホシウラナイ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     273.7,
+     397.6,
+     447.2,
+     428.8,
+     318.9,
+     279.7
+    ],
+    "dur_s": 0.756,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ヒトツ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     258.2,
+     421.8,
+     367.3
+    ],
+    "dur_s": 0.353,
+    "pause_s": null
+   },
+   {
+    "kana": "ツイカダヨ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     294.0,
+     315.9,
+     363.8,
+     368.3,
+     341.2
+    ],
+    "dur_s": 0.718,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_chucker_05": {
+  "text": "あなたのコインだと、ゲートが鳴るの。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タノ/コ'インダト、ゲ'エトガ/ナル'ノ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タノ/コ'インダト、ゲ'エトガ/ナル'ノ",
+  "phrases": [
+   {
+    "kana": "アナタノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     267.1,
+     340.5,
+     441.5,
+     339.6
+    ],
+    "dur_s": 0.445,
+    "pause_s": null
+   },
+   {
+    "kana": "コインダト",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     334.6,
+     360.2,
+     332.3,
+     280.6,
+     271.1
+    ],
+    "dur_s": 0.665,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ゲエトガ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     339.9,
+     439.2,
+     403.9,
+     307.1
+    ],
+    "dur_s": 0.405,
+    "pause_s": null
+   },
+   {
+    "kana": "ナルノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     247.3,
+     293.4,
+     273.4
+    ],
+    "dur_s": 0.448,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_chucker_06": {
+  "text": "いまの、すっごくきれいに入った！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "イ'マノ、スッゴ'ク、キ'レイニ/ハ'イッタ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "イ'マノ、スッゴ'ク、キ'レイニ/ハ'イッタ",
+  "phrases": [
+   {
+    "kana": "イマノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     349.9,
+     408.5,
+     322.8
+    ],
+    "dur_s": 0.41,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "スッゴク",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     267.0,
+     0,
+     354.6,
+     287.8
+    ],
+    "dur_s": 0.548,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "キレイニ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     391.9,
+     465.1,
+     450.6,
+     352.4
+    ],
+    "dur_s": 0.402,
+    "pause_s": null
+   },
+   {
+    "kana": "ハイッタ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     301.4,
+     309.9,
+     0,
+     273.1
+    ],
+    "dur_s": 0.502,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_collectBig_01": {
+  "text": "わあっ、ざくざく出てきた！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "ワアッ'、ザ'クザク/デテ'/キ'タ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ワアッ'、ザ'クザク/デテ'/キ'タ",
+  "phrases": [
+   {
+    "kana": "ワアッ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     293.8,
+     345.7,
+     0
+    ],
+    "dur_s": 0.353,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ザクザク",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     332.0,
+     451.1,
+     448.0,
+     340.3
+    ],
+    "dur_s": 0.42,
+    "pause_s": null
+   },
+   {
+    "kana": "デテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     266.0,
+     298.2
+    ],
+    "dur_s": 0.219,
+    "pause_s": null
+   },
+   {
+    "kana": "キタ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     324.2,
+     285.6
+    ],
+    "dur_s": 0.31,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_collectBig_02": {
+  "text": "すごいすごい！ 夢がいっぱい！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "スゴ'イ、スゴ'イ、ユメ'ガ、イ'ッパイ",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "スゴ'イ、スゴ'イ、ユメ'ガ、イ'ッパイ",
+  "phrases": [
+   {
+    "kana": "スゴイ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     308.6,
+     363.4,
+     362.7
+    ],
+    "dur_s": 0.466,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "スゴイ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     284.3,
+     362.5,
+     369.0
+    ],
+    "dur_s": 0.479,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "ユメガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     272.1,
+     359.1,
+     363.5
+    ],
+    "dur_s": 0.416,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "イッパイ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     391.2,
+     0,
+     382.7,
+     321.2
+    ],
+    "dur_s": 0.475,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_collectBig_03": {
+  "text": "えへへ、あなたって天才かも！",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "エヘヘ'、アナ'タッテ、テンサイカ'モ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "エヘヘ'、アナ'タッテ、テンサイカ'モ",
+  "phrases": [
+   {
+    "kana": "エヘヘ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     300.9,
+     349.7,
+     380.1
+    ],
+    "dur_s": 0.46,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "アナタッテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     277.8,
+     347.3,
+     431.9,
+     0,
+     288.4
+    ],
+    "dur_s": 0.625,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "テンサイカモ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     302.7,
+     360.6,
+     416.2,
+     412.6,
+     433.5,
+     428.2
+    ],
+    "dur_s": 0.736,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_diary_01": {
+  "text": "わわっ、日記は読んじゃだめ～！",
+  "expression": "surprise",
+  "source": "override.kana",
+  "kana_in": "ワワ'ッ、ニッキワ'、ヨ'ンジャ/ダメ'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ワワ'ッ、ニッキワ'、ヨ'ンジャ/ダメ'",
+  "phrases": [
+   {
+    "kana": "ワワッ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     295.7,
+     343.6,
+     0
+    ],
+    "dur_s": 0.389,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "ニッキワ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     247.1,
+     0,
+     371.1,
+     387.8
+    ],
+    "dur_s": 0.522,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "ヨンジャ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     352.4,
+     439.2,
+     383.5
+    ],
+    "dur_s": 0.287,
+    "pause_s": null
+   },
+   {
+    "kana": "ダメ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     297.2,
+     301.3
+    ],
+    "dur_s": 0.344,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_diary_02": {
+  "text": "あれ？ こんなこと、書いたっけ……。",
+  "expression": "normal",
+  "source": "speech",
+  "kana_in": "アレ'？、コンナ'/コト'、カ'イタッケ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "ellipsis",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "アレ'？、コンナ'/コト'、カ'イタッケ",
+  "phrases": [
+   {
+    "kana": "アレ",
+    "accent": 2,
+    "interrogative": true,
+    "pitch_hz": [
+     279.7,
+     295.2
+    ],
+    "dur_s": 0.315,
+    "pause_s": 0.277
+   },
+   {
+    "kana": "コンナ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     298.8,
+     336.5,
+     368.2
+    ],
+    "dur_s": 0.319,
+    "pause_s": null
+   },
+   {
+    "kana": "コト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     377.1,
+     374.6
+    ],
+    "dur_s": 0.347,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "カイタッケ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     416.1,
+     455.2,
+     414.1,
+     0,
+     288.8
+    ],
+    "dur_s": 0.735,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_diary_03": {
+  "text": "あなたになら、読まれてもいいかな。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タニナラ、ヨ'マレテモ/イ'イカナ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タニナラ、ヨ'マレテモ/イ'イカナ",
+  "phrases": [
+   {
+    "kana": "アナタニナラ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     263.4,
+     325.0,
+     439.7,
+     405.9,
+     317.9,
+     261.5
+    ],
+    "dur_s": 0.745,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ヨマレテモ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     317.2,
+     428.4,
+     432.8,
+     371.6,
+     280.9
+    ],
+    "dur_s": 0.534,
+    "pause_s": null
+   },
+   {
+    "kana": "イイカナ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     286.3,
+     343.0,
+     340.6,
+     302.8
+    ],
+    "dur_s": 0.514,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_empty_01": {
+  "text": "コインなくなっちゃった？ はい、おまけ！",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "コ'イン、ナクナッチャッタ'？、ハ'イ、オマケ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "コ'イン、ナクナッチャッタ'？、ハ'イ、オマケ'",
+  "phrases": [
+   {
+    "kana": "コイン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     383.0,
+     410.1,
+     306.9
+    ],
+    "dur_s": 0.439,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "ナクナッチャッタ",
+    "accent": 7,
+    "interrogative": true,
+    "pitch_hz": [
+     253.2,
+     377.9,
+     421.7,
+     0,
+     408.0,
+     0,
+     287.5
+    ],
+    "dur_s": 0.863,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "ハイ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     424.1,
+     396.3
+    ],
+    "dur_s": 0.317,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "オマケ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     267.8,
+     319.2,
+     333.0
+    ],
+    "dur_s": 0.494,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_empty_02": {
+  "text": "だいじょうぶ、ミルティのとっておき、あげる！",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "ダイジョ'オブ、ミ'ルティノ/トッテオキ'、アゲル'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ダイジョ'オブ、ミ'ルティノ/トッテオキ'、アゲル'",
+  "phrases": [
+   {
+    "kana": "ダイジョオブ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     311.3,
+     374.5,
+     407.5,
+     420.4,
+     332.4
+    ],
+    "dur_s": 0.631,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "ミルティノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     339.7,
+     449.5,
+     428.4,
+     338.2
+    ],
+    "dur_s": 0.428,
+    "pause_s": null
+   },
+   {
+    "kana": "トッテオキ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     254.1,
+     0,
+     336.0,
+     348.6,
+     315.4
+    ],
+    "dur_s": 0.634,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "アゲル",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     252.4,
+     281.2,
+     290.1
+    ],
+    "dur_s": 0.4,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_empty_03": {
+  "text": "あなたには、いつもおまけしちゃうんだから。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タニワ、イ'ツモ、オマケ'/_シチャウ'/ン'ダカラ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タニワ、イ'ツモ、オマケ'/_シチャウ'/ン'ダカラ",
+  "phrases": [
+   {
+    "kana": "アナタニワ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     295.9,
+     357.2,
+     440.5,
+     377.8,
+     290.4
+    ],
+    "dur_s": 0.677,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "イツモ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     349.1,
+     416.4,
+     338.2
+    ],
+    "dur_s": 0.46,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "オマケ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     265.3,
+     321.6,
+     407.3
+    ],
+    "dur_s": 0.302,
+    "pause_s": null
+   },
+   {
+    "kana": "シチャウ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     431.6,
+     431.7
+    ],
+    "dur_s": 0.345,
+    "pause_s": null
+   },
+   {
+    "kana": "ンダカラ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     447.3,
+     437.5,
+     345.5,
+     299.1
+    ],
+    "dur_s": 0.511,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_feverEnd_01": {
+  "text": "ふぅ～、きらきらだったね！",
+  "expression": "smile",
+  "source": "override.kana",
+  "kana_in": "フ'ウ、キ'ラキラ、ダッタ'ネ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "フ'ウ、キ'ラキラ、ダッタ'ネ",
+  "phrases": [
+   {
+    "kana": "フウ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     387.2,
+     349.7
+    ],
+    "dur_s": 0.329,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "キラキラ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     395.5,
+     457.5,
+     370.4,
+     295.3
+    ],
+    "dur_s": 0.551,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ダッタネ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     265.0,
+     0,
+     401.2,
+     324.7
+    ],
+    "dur_s": 0.526,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_feverEnd_02": {
+  "text": "ほしくず、おそうじしなきゃ……。",
+  "expression": "sleepy",
+  "source": "speech",
+  "kana_in": "ホ_シクズ'、オソ'オジ/シナキャ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "ellipsis",
+  "speed": 1.0,
+  "intonation": 1.12,
+  "pitch": 0.0,
+  "kana": "ホ_シクズ'、オソ'オジ/シナキャ'",
+  "phrases": [
+   {
+    "kana": "ホシクズ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     268.8,
+     0,
+     369.1,
+     384.8
+    ],
+    "dur_s": 0.608,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "オソオジ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     244.8,
+     397.6,
+     448.7,
+     410.2
+    ],
+    "dur_s": 0.44,
+    "pause_s": null
+   },
+   {
+    "kana": "シナキャ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     350.2,
+     353.5,
+     299.3
+    ],
+    "dur_s": 0.583,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_feverEnd_03": {
+  "text": "ちょっとだけ、ねむくなっちゃった……。",
+  "expression": "sleepy",
+  "source": "speech",
+  "kana_in": "チョ'ットダケ、ネムクナッチャッタ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "ellipsis",
+  "speed": 1.0,
+  "intonation": 1.12,
+  "pitch": 0.0,
+  "kana": "チョ'ットダケ、ネムクナッチャッタ'",
+  "phrases": [
+   {
+    "kana": "チョットダケ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     378.0,
+     0,
+     373.8,
+     300.6,
+     269.2
+    ],
+    "dur_s": 0.736,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ネムクナッチャッタ",
+    "accent": 8,
+    "interrogative": false,
+    "pitch_hz": [
+     236.8,
+     321.7,
+     420.1,
+     435.7,
+     0,
+     418.3,
+     0,
+     302.3
+    ],
+    "dur_s": 1.031,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_feverStart_01": {
+  "text": "スターシャワー、いっくよ～！",
+  "expression": "fever",
+  "source": "speech",
+  "kana_in": "_スタアシャ'ワア、イ'ックヨ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "_スタアシャ'ワア、イ'ックヨ",
+  "phrases": [
+   {
+    "kana": "スタアシャワア",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     390.3,
+     418.2,
+     403.4,
+     330.2,
+     259.8
+    ],
+    "dur_s": 0.705,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "イックヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     342.4,
+     0,
+     365.1,
+     289.2
+    ],
+    "dur_s": 0.496,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_feverStart_02": {
+  "text": "ぽわっと、いっちゃお！ ほしふる夜だよ！",
+  "expression": "fever",
+  "source": "override.kana",
+  "kana_in": "ポワ'ット、イッチャオ'、ホシフル'/ヨ'ルダヨ",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ポワ'ット、イッチャオ'、ホシフル'/ヨ'ルダヨ",
+  "phrases": [
+   {
+    "kana": "ポワット",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     310.4,
+     380.0,
+     0,
+     317.6
+    ],
+    "dur_s": 0.529,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "イッチャオ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     265.2,
+     0,
+     376.3,
+     374.9
+    ],
+    "dur_s": 0.438,
+    "pause_s": 0.227
+   },
+   {
+    "kana": "ホシフル",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     258.7,
+     352.7,
+     430.3,
+     436.0
+    ],
+    "dur_s": 0.413,
+    "pause_s": null
+   },
+   {
+    "kana": "ヨルダヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     442.1,
+     442.4,
+     374.9,
+     306.7
+    ],
+    "dur_s": 0.524,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_feverStart_03": {
+  "text": "いっしょにいこ！ 星ぜんぶ、ふらせちゃお！",
+  "expression": "fever",
+  "source": "speech",
+  "kana_in": "イッショニ'/イコ'、ホシ'/ゼ'ンブ、フラセチャオ'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "イッショニ'/イコ'、ホシ'/ゼ'ンブ、フラセチャオ'",
+  "phrases": [
+   {
+    "kana": "イッショニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     272.1,
+     0,
+     380.6,
+     398.3
+    ],
+    "dur_s": 0.402,
+    "pause_s": null
+   },
+   {
+    "kana": "イコ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     392.3,
+     367.2
+    ],
+    "dur_s": 0.3,
+    "pause_s": 0.227
+   },
+   {
+    "kana": "ホシ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     275.6,
+     340.0
+    ],
+    "dur_s": 0.212,
+    "pause_s": null
+   },
+   {
+    "kana": "ゼンブ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     365.4,
+     428.2,
+     342.5
+    ],
+    "dur_s": 0.38,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "フラセチャオ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     253.3,
+     310.3,
+     408.7,
+     420.0,
+     410.0
+    ],
+    "dur_s": 0.598,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_idle_01": {
+  "text": "ふぁ……ちょっとうとうとしちゃった。",
+  "expression": "sleepy",
+  "source": "override.kana",
+  "kana_in": "ファ'、チョ'ット、ウ'トウト/シチャッタ'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "ellipsis",
+  "speed": 1.0,
+  "intonation": 1.12,
+  "pitch": 0.0,
+  "kana": "ファ'、チョ'ット、ウ'トウト/シチャッタ'",
+  "phrases": [
+   {
+    "kana": "ファ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     323.9
+    ],
+    "dur_s": 0.257,
+    "pause_s": 0.3
+   },
+   {
+    "kana": "チョット",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     371.5,
+     0,
+     295.2
+    ],
+    "dur_s": 0.519,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ウトウト",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     330.7,
+     462.3,
+     438.4,
+     316.8
+    ],
+    "dur_s": 0.389,
+    "pause_s": null
+   },
+   {
+    "kana": "シチャッタ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     246.8,
+     291.2,
+     0,
+     275.3
+    ],
+    "dur_s": 0.651,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_idle_02": {
+  "text": "るんるん♪ マカロン、なにいろにしよっかな。",
+  "expression": "smile",
+  "source": "override.kana",
+  "kana_in": "ルンルン'、マ'カロン/ナニ'イロニ/シヨ'ッカナ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "lilt",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ルンルン'、マ'カロン/ナニ'イロニ/シヨ'ッカナ",
+  "phrases": [
+   {
+    "kana": "ルンルン",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     305.3,
+     370.4,
+     387.1,
+     334.9
+    ],
+    "dur_s": 0.492,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "マカロン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     316.3,
+     412.5,
+     361.1,
+     297.7
+    ],
+    "dur_s": 0.418,
+    "pause_s": null
+   },
+   {
+    "kana": "ナニイロニ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     262.2,
+     331.8,
+     395.8,
+     390.5,
+     311.6
+    ],
+    "dur_s": 0.52,
+    "pause_s": null
+   },
+   {
+    "kana": "シヨッカナ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     258.8,
+     316.8,
+     0,
+     373.7,
+     391.4
+    ],
+    "dur_s": 0.661,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_idle_03": {
+  "text": "ねえ、ねむっちゃった？ ……おやすみ。",
+  "expression": "sleepy",
+  "source": "speech",
+  "kana_in": "ネ'エ、ネムッチャッタ'？、オヤスミ'",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.12,
+  "pitch": 0.0,
+  "kana": "ネ'エ、ネムッチャッタ'？、オヤスミ'",
+  "phrases": [
+   {
+    "kana": "ネエ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     328.6,
+     345.8
+    ],
+    "dur_s": 0.39,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ネムッチャッタ",
+    "accent": 6,
+    "interrogative": true,
+    "pitch_hz": [
+     259.7,
+     336.6,
+     0,
+     421.0,
+     0,
+     341.5
+    ],
+    "dur_s": 0.806,
+    "pause_s": 0.3
+   },
+   {
+    "kana": "オヤスミ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     252.2,
+     296.6,
+     369.5,
+     293.8
+    ],
+    "dur_s": 0.651,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_idle_04": {
+  "text": "ぴっ、ぴっ……あ、ううん、なんでもない。",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "ピ'ッ、ピ'ッ、ア'、ウ'ウン、ナ'ンデモナイ",
+  "pause_kinds": [
+   "comma",
+   "ellipsis",
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "ピ'ッ、ピ'ッ、ア'、ウ'ウン、ナ'ンデモナイ",
+  "phrases": [
+   {
+    "kana": "ピッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     382.7,
+     0
+    ],
+    "dur_s": 0.329,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ピッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     423.3,
+     0
+    ],
+    "dur_s": 0.354,
+    "pause_s": 0.55
+   },
+   {
+    "kana": "ア",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     296.2
+    ],
+    "dur_s": 0.236,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ウウン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     400.4,
+     447.7,
+     313.5
+    ],
+    "dur_s": 0.512,
+    "pause_s": 0.3
+   },
+   {
+    "kana": "ナンデモナイ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     311.9,
+     455.1,
+     444.5,
+     363.6,
+     294.9,
+     282.3
+    ],
+    "dur_s": 0.777,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_jackpot_01": {
+  "text": "ジャックポット！？ お、おみせがあふれちゃう！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "ジャッ_クポ'ット、オ'、オミセガ'、アフレチャウ'",
+  "pause_kinds": [
+   "sentence",
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ジャッ_クポ'ット、オ'、オミセガ'、アフレチャウ'",
+  "phrases": [
+   {
+    "kana": "ジャックポット",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     283.6,
+     0,
+     0,
+     464.8,
+     0,
+     332.9
+    ],
+    "dur_s": 0.732,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "オ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     307.7
+    ],
+    "dur_s": 0.203,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "オミセガ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     284.9,
+     340.3,
+     427.2,
+     431.7
+    ],
+    "dur_s": 0.527,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "アフレチャウ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     292.9,
+     355.4,
+     405.8,
+     436.9,
+     405.0
+    ],
+    "dur_s": 0.559,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_jackpot_02": {
+  "text": "やったぁ！ 星がぜんぶ味方したね！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "ヤッタ'ア、ホシガ'/ゼ'ンブ、ミカタ'/シタ'ネ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ヤッタ'ア、ホシガ'/ゼ'ンブ、ミカタ'/シタ'ネ",
+  "phrases": [
+   {
+    "kana": "ヤッタア",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     278.7,
+     0,
+     400.4,
+     348.2
+    ],
+    "dur_s": 0.485,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "ホシガ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     251.9,
+     344.1,
+     379.4
+    ],
+    "dur_s": 0.335,
+    "pause_s": null
+   },
+   {
+    "kana": "ゼンブ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     372.6,
+     422.7,
+     339.6
+    ],
+    "dur_s": 0.39,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ミカタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     242.1,
+     351.9,
+     401.8
+    ],
+    "dur_s": 0.313,
+    "pause_s": null
+   },
+   {
+    "kana": "シタネ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     404.7,
+     422.1,
+     384.9
+    ],
+    "dur_s": 0.427,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_jackpot_03": {
+  "text": "こんなの、ノエル爺にもじまんできちゃう！",
+  "expression": "fever",
+  "source": "speech",
+  "kana_in": "コンナノ'、ノエル'ジイニモ、ジマン'/デ_キチャウ'",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "コンナノ'、ノエル'ジイニモ、ジマン'/デ_キチャウ'",
+  "phrases": [
+   {
+    "kana": "コンナノ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     323.4,
+     370.5,
+     399.7,
+     389.2
+    ],
+    "dur_s": 0.513,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "ノエルジイニモ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     307.3,
+     415.2,
+     456.2,
+     456.4,
+     443.1,
+     384.6,
+     307.3
+    ],
+    "dur_s": 0.793,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "ジマン",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     265.4,
+     312.7,
+     366.6
+    ],
+    "dur_s": 0.284,
+    "pause_s": null
+   },
+   {
+    "kana": "デキチャウ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     342.3,
+     0,
+     405.8,
+     381.5
+    ],
+    "dur_s": 0.485,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_jackpot_04": {
+  "text": "ムーンジャックポット！ 月がないちゃった！",
+  "expression": "fever",
+  "source": "override.kana",
+  "kana_in": "ムウンジャックポ'ット、ツキ'ガ、ナイチャッタ'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ムウンジャックポ'ット、ツキ'ガ、ナイチャッタ'",
+  "phrases": [
+   {
+    "kana": "ムウンジャックポット",
+    "accent": 7,
+    "interrogative": false,
+    "pitch_hz": [
+     302.0,
+     383.6,
+     421.2,
+     423.7,
+     0,
+     448.7,
+     487.0,
+     0,
+     323.9
+    ],
+    "dur_s": 0.949,
+    "pause_s": 0.227
+   },
+   {
+    "kana": "ツキガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     271.5,
+     398.0,
+     365.8
+    ],
+    "dur_s": 0.406,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "ナイチャッタ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     288.0,
+     361.7,
+     418.5,
+     0,
+     373.3
+    ],
+    "dur_s": 0.608,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_jackpot_05": {
+  "text": "コインのなみだが、ざあざあ降ってくるよ！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "コ'インノ/ナミダガ'、ザ'アザア/フ'ッテ/ク'ルヨ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "コ'インノ/ナミダガ'、ザ'アザア/フ'ッテ/ク'ルヨ",
+  "phrases": [
+   {
+    "kana": "コインノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     375.1,
+     434.2,
+     404.2,
+     304.1
+    ],
+    "dur_s": 0.369,
+    "pause_s": null
+   },
+   {
+    "kana": "ナミダガ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     240.4,
+     262.5,
+     289.3,
+     304.6
+    ],
+    "dur_s": 0.552,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "ザアザア",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     361.3,
+     459.2,
+     429.4,
+     342.4
+    ],
+    "dur_s": 0.398,
+    "pause_s": null
+   },
+   {
+    "kana": "フッテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     305.7,
+     0,
+     356.5
+    ],
+    "dur_s": 0.282,
+    "pause_s": null
+   },
+   {
+    "kana": "クルヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     320.3,
+     294.8,
+     269.9
+    ],
+    "dur_s": 0.408,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_jackpot_06": {
+  "text": "月のなみだ、あったかい。……うれしなみだだね。",
+  "expression": "shy",
+  "source": "override.kana",
+  "kana_in": "ツキ'ノ/ナ'ミダ、アッタカ'イ、ウレシナ'ミダダネ",
+  "pause_kinds": [
+   "comma",
+   "ellipsis"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ツキ'ノ/ナ'ミダ、アッタカ'イ、ウレシナ'ミダダネ",
+  "phrases": [
+   {
+    "kana": "ツキノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     241.5,
+     347.0,
+     407.6
+    ],
+    "dur_s": 0.328,
+    "pause_s": null
+   },
+   {
+    "kana": "ナミダ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     389.5,
+     368.3,
+     293.0
+    ],
+    "dur_s": 0.467,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "アッタカイ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     252.2,
+     0,
+     365.3,
+     409.8,
+     353.3
+    ],
+    "dur_s": 0.67,
+    "pause_s": 0.529
+   },
+   {
+    "kana": "ウレシナミダダネ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     240.5,
+     306.0,
+     416.5,
+     448.8,
+     445.3,
+     373.3,
+     307.2,
+     284.5
+    ],
+    "dur_s": 0.982,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_mission_01": {
+  "text": "おねがいごと、かなえてくれた！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "オネガイゴト'、カナエ'テ/クレタ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "オネガイゴト'、カナエ'テ/クレタ'",
+  "phrases": [
+   {
+    "kana": "オネガイゴト",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     236.9,
+     274.9,
+     335.1,
+     353.9,
+     356.3,
+     349.6
+    ],
+    "dur_s": 0.689,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "カナエテ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     248.1,
+     305.0,
+     401.0,
+     385.7
+    ],
+    "dur_s": 0.4,
+    "pause_s": null
+   },
+   {
+    "kana": "クレタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     290.7,
+     264.9,
+     282.7
+    ],
+    "dur_s": 0.392,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_mission_02": {
+  "text": "はなまる、つけておくね！",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "ハナマル'、_ツケ'テ/オクネ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ハナマル'、_ツケ'テ/オクネ'",
+  "phrases": [
+   {
+    "kana": "ハナマル",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     236.6,
+     277.1,
+     341.5,
+     327.2
+    ],
+    "dur_s": 0.492,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ツケテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     390.1,
+     364.1
+    ],
+    "dur_s": 0.288,
+    "pause_s": null
+   },
+   {
+    "kana": "オクネ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     281.2,
+     269.8,
+     284.5
+    ],
+    "dur_s": 0.462,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_mission_03": {
+  "text": "ありがとう。ごほうび、受けとってね。",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "アリ'ガトオ、ゴ'ホオビ、ウケト'ッテネ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "アリ'ガトオ、ゴ'ホオビ、ウケト'ッテネ",
+  "phrases": [
+   {
+    "kana": "アリガトオ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     281.6,
+     322.6,
+     406.6,
+     336.7,
+     278.6
+    ],
+    "dur_s": 0.633,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "ゴホオビ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     348.9,
+     439.9,
+     378.0,
+     296.3
+    ],
+    "dur_s": 0.547,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "ウケトッテネ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     242.0,
+     365.3,
+     451.0,
+     0,
+     405.3,
+     330.4
+    ],
+    "dur_s": 0.732,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_mission_04": {
+  "text": "まいにち、すこしずつ。いいペースだね。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "マ'イニチ、_スコ'シズツ、イ'イ/ペ'エスダネ",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "マ'イニチ、_スコ'シズツ、イ'イ/ペ'エスダネ",
+  "phrases": [
+   {
+    "kana": "マイニチ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     315.4,
+     403.7,
+     354.3,
+     262.6
+    ],
+    "dur_s": 0.641,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "スコシズツ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     431.5,
+     429.6,
+     340.8,
+     276.0
+    ],
+    "dur_s": 0.727,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "イイ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     398.7,
+     450.0
+    ],
+    "dur_s": 0.244,
+    "pause_s": null
+   },
+   {
+    "kana": "ペエスダネ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     398.2,
+     397.0,
+     333.6,
+     290.1,
+     282.8
+    ],
+    "dur_s": 0.616,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_mission_05": {
+  "text": "あなたって、ほんとに約束まもるひとだね。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タッテ、ホントニ'、ヤ_クソクオ'/マモ'ル/_ヒトダネ'",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タッテ、ホントニ'、ヤ_クソクオ'/マモ'ル/_ヒトダネ'",
+  "phrases": [
+   {
+    "kana": "アナタッテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     270.0,
+     326.8,
+     401.9,
+     0,
+     278.9
+    ],
+    "dur_s": 0.675,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ホントニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     306.2,
+     347.4,
+     374.3,
+     367.9
+    ],
+    "dur_s": 0.587,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ヤクソクオ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     256.1,
+     0,
+     394.7,
+     418.5,
+     419.5
+    ],
+    "dur_s": 0.539,
+    "pause_s": null
+   },
+   {
+    "kana": "マモル",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     416.6,
+     438.0,
+     442.0
+    ],
+    "dur_s": 0.329,
+    "pause_s": null
+   },
+   {
+    "kana": "ヒトダネ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     326.9,
+     316.7,
+     318.3
+    ],
+    "dur_s": 0.56,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_newItem_01": {
+  "text": "あっ、はじめて見るのが出てきた！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "ア'ッ、ハジ'メテ/ミ'ル/ノガ'、デテ'/キ'タ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ア'ッ、ハジ'メテ/ミ'ル/ノガ'、デテ'/キ'タ",
+  "phrases": [
+   {
+    "kana": "アッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     350.9,
+     0
+    ],
+    "dur_s": 0.213,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "ハジメテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     254.8,
+     307.5,
+     460.0,
+     395.9
+    ],
+    "dur_s": 0.435,
+    "pause_s": null
+   },
+   {
+    "kana": "ミル",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     337.2,
+     349.4
+    ],
+    "dur_s": 0.18,
+    "pause_s": null
+   },
+   {
+    "kana": "ノガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     298.3,
+     270.4
+    ],
+    "dur_s": 0.335,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "デテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     273.9,
+     373.9
+    ],
+    "dur_s": 0.221,
+    "pause_s": null
+   },
+   {
+    "kana": "キタ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     398.7,
+     319.5
+    ],
+    "dur_s": 0.306,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_newItem_02": {
+  "text": "コレクションに、しまっておくね！",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "コレ'_クションニ、シマ'ッテ/オクネ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "コレ'_クションニ、シマ'ッテ/オクネ'",
+  "phrases": [
+   {
+    "kana": "コレクションニ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     263.9,
+     326.8,
+     0,
+     352.6,
+     295.7,
+     258.6
+    ],
+    "dur_s": 0.78,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "シマッテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     254.5,
+     326.4,
+     0,
+     368.2
+    ],
+    "dur_s": 0.423,
+    "pause_s": null
+   },
+   {
+    "kana": "オクネ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     294.9,
+     286.9,
+     300.7
+    ],
+    "dur_s": 0.459,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_newItem_03": {
+  "text": "これ……なんだか、なつかしい。",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "コレ'、ナ'ンダカ、ナ_ツカシ'イ",
+  "pause_kinds": [
+   "ellipsis",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "コレ'、ナ'ンダカ、ナ_ツカシ'イ",
+  "phrases": [
+   {
+    "kana": "コレ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     311.2,
+     323.8
+    ],
+    "dur_s": 0.328,
+    "pause_s": 0.55
+   },
+   {
+    "kana": "ナンダカ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     357.4,
+     467.5,
+     419.4,
+     295.7
+    ],
+    "dur_s": 0.591,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ナツカシイ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     275.4,
+     0,
+     459.2,
+     480.3,
+     381.9
+    ],
+    "dur_s": 0.75,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_outfit_01": {
+  "text": "じゃーん！ にあう？",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "ジャアン'、ニア'ウ？",
+  "pause_kinds": [
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ジャアン'、ニア'ウ？",
+  "phrases": [
+   {
+    "kana": "ジャアン",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     328.0,
+     405.9,
+     422.1
+    ],
+    "dur_s": 0.531,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "ニアウ",
+    "accent": 2,
+    "interrogative": true,
+    "pitch_hz": [
+     357.2,
+     470.4,
+     442.6
+    ],
+    "dur_s": 0.413,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_outfit_02": {
+  "text": "くるっとまわって……どうかな？",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "クル'ット、マワッテ'、ド'オカナ？",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "クル'ット、マワッテ'、ド'オカナ？",
+  "phrases": [
+   {
+    "kana": "クルット",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     317.3,
+     376.4,
+     0,
+     289.9
+    ],
+    "dur_s": 0.522,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "マワッテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     248.6,
+     311.3,
+     0,
+     369.2
+    ],
+    "dur_s": 0.573,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "ドオカナ",
+    "accent": 1,
+    "interrogative": true,
+    "pitch_hz": [
+     357.9,
+     457.1,
+     412.0,
+     328.2
+    ],
+    "dur_s": 0.506,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_outfit_03": {
+  "text": "あたらしいお洋服、うれしいな。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "アタラシ'イ/オヨ'オ_フク、ウレシ'イナ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "アタラシ'イ/オヨ'オ_フク、ウレシ'イナ",
+  "phrases": [
+   {
+    "kana": "アタラシイ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     251.7,
+     334.6,
+     409.2,
+     472.7,
+     495.5
+    ],
+    "dur_s": 0.544,
+    "pause_s": null
+   },
+   {
+    "kana": "オヨオフク",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     378.7,
+     308.2,
+     304.9,
+     0,
+     285.2
+    ],
+    "dur_s": 0.645,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ウレシイナ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     256.5,
+     322.7,
+     440.1,
+     440.4,
+     373.9
+    ],
+    "dur_s": 0.619,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_outfit_04": {
+  "text": "ちょっと、はずかしいかも。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "チョ'ット、ハズカシ'イカモ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "チョ'ット、ハズカシ'イカモ",
+  "phrases": [
+   {
+    "kana": "チョット",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     375.2,
+     0,
+     293.7
+    ],
+    "dur_s": 0.5,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ハズカシイカモ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     244.2,
+     281.8,
+     428.4,
+     461.3,
+     451.0,
+     355.8,
+     293.0
+    ],
+    "dur_s": 0.952,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_outfit_05": {
+  "text": "この服、はじめてなのに、なつかしいの。",
+  "expression": "normal",
+  "source": "speech",
+  "kana_in": "コノ'/_フク'、ハジ'メテナノニ、ナ_ツカシ'イノ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "コノ'/_フク'、ハジ'メテナノニ、ナ_ツカシ'イノ",
+  "phrases": [
+   {
+    "kana": "コノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     282.2,
+     312.6
+    ],
+    "dur_s": 0.21,
+    "pause_s": null
+   },
+   {
+    "kana": "フク",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     375.2
+    ],
+    "dur_s": 0.345,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ハジメテナノニ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     258.3,
+     305.5,
+     440.7,
+     448.3,
+     410.6,
+     343.2,
+     282.5
+    ],
+    "dur_s": 0.916,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ナツカシイノ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     250.6,
+     0,
+     410.1,
+     433.3,
+     425.2,
+     353.3
+    ],
+    "dur_s": 0.827,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_outfit_06": {
+  "text": "あなたが選んでくれた服なら、なんでもすき。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タガ/エラ'ンデ/クレタ'/_フク'ナラ、ナ'ンデモ/_スキ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タガ/エラ'ンデ/クレタ'/_フク'ナラ、ナ'ンデモ/_スキ'",
+  "phrases": [
+   {
+    "kana": "アナタガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     288.4,
+     354.5,
+     449.7,
+     366.5
+    ],
+    "dur_s": 0.484,
+    "pause_s": null
+   },
+   {
+    "kana": "エランデ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     284.6,
+     324.2,
+     358.2,
+     314.6
+    ],
+    "dur_s": 0.346,
+    "pause_s": null
+   },
+   {
+    "kana": "クレタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     269.3,
+     270.3,
+     296.4
+    ],
+    "dur_s": 0.311,
+    "pause_s": null
+   },
+   {
+    "kana": "フクナラ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     378.2,
+     370.5,
+     287.6
+    ],
+    "dur_s": 0.502,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ナンデモ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     313.9,
+     443.2,
+     453.4,
+     357.0
+    ],
+    "dur_s": 0.421,
+    "pause_s": null
+   },
+   {
+    "kana": "スキ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     312.9
+    ],
+    "dur_s": 0.463,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_rebirth_01": {
+  "text": "お月さまが、すこしだけ満ちたよ！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "オツ'キサマガ、スコ'シダケ、ミチ'タヨ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "オツ'キサマガ、スコ'シダケ、ミチ'タヨ",
+  "phrases": [
+   {
+    "kana": "オツキサマガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     277.1,
+     340.5,
+     430.5,
+     445.5,
+     425.0,
+     329.3
+    ],
+    "dur_s": 0.746,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "スコシダケ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     261.2,
+     436.8,
+     461.0,
+     385.7,
+     308.9
+    ],
+    "dur_s": 0.674,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ミチタヨ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     284.1,
+     370.8,
+     413.4,
+     348.1
+    ],
+    "dur_s": 0.561,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_rebirth_02": {
+  "text": "カレンダーがめくれた……！ はじめてだよ。",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "カレ'ンダアガ、メクレタ'、ハジ'メテダヨ",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "カレ'ンダアガ、メクレタ'、ハジ'メテダヨ",
+  "phrases": [
+   {
+    "kana": "カレンダアガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     277.0,
+     347.9,
+     444.3,
+     393.1,
+     314.3,
+     267.6
+    ],
+    "dur_s": 0.667,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "メクレタ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     239.1,
+     358.5,
+     373.7,
+     345.9
+    ],
+    "dur_s": 0.504,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "ハジメテダヨ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     261.0,
+     318.2,
+     441.9,
+     415.7,
+     335.2,
+     289.3
+    ],
+    "dur_s": 0.758,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_rebirth_03": {
+  "text": "月が満ちたら、なにか思い出せそうな気がする。",
+  "expression": "normal",
+  "source": "override.kana",
+  "kana_in": "ツキ'ガ/ミチ'タラ、ナ'ニカ、オモイダセ'ソオナ/キガ'/スル'",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "ツキ'ガ/ミチ'タラ、ナ'ニカ、オモイダセ'ソオナ/キガ'/スル'",
+  "phrases": [
+   {
+    "kana": "ツキガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     239.8,
+     354.3,
+     338.6
+    ],
+    "dur_s": 0.333,
+    "pause_s": null
+   },
+   {
+    "kana": "ミチタラ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     246.9,
+     291.7,
+     335.8,
+     274.7
+    ],
+    "dur_s": 0.552,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ナニカ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     286.4,
+     365.4,
+     280.6
+    ],
+    "dur_s": 0.486,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "オモイダセソオナ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     232.9,
+     281.2,
+     358.2,
+     385.9,
+     416.3,
+     426.7,
+     415.6,
+     352.4
+    ],
+    "dur_s": 0.835,
+    "pause_s": null
+   },
+   {
+    "kana": "キガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     261.6,
+     249.4
+    ],
+    "dur_s": 0.217,
+    "pause_s": null
+   },
+   {
+    "kana": "スル",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     254.7,
+     247.9
+    ],
+    "dur_s": 0.336,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_rebirth_04": {
+  "text": "もうすぐ、まんまるだね。……いっしょにいてね。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "モオス'グ、マンマルダネ'、イッショニ'、イテネ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "モオス'グ、マンマルダネ'、イッショニ'、イテネ'",
+  "phrases": [
+   {
+    "kana": "モオスグ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     298.5,
+     377.9,
+     429.3,
+     362.1
+    ],
+    "dur_s": 0.546,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "マンマルダネ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     265.1,
+     344.6,
+     390.6,
+     410.5,
+     418.3,
+     337.3
+    ],
+    "dur_s": 0.76,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "イッショニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     255.3,
+     0,
+     361.9,
+     385.9
+    ],
+    "dur_s": 0.605,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "イテネ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     266.1,
+     321.6,
+     311.7
+    ],
+    "dur_s": 0.47,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_return_01": {
+  "text": "おかえりなさい！ ちゃんとお店番してたよ！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "オカエリナサイ'、チャント'、オミ'セバン/_シテタ'ヨ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "オカエリナサイ'、チャント'、オミ'セバン/_シテタ'ヨ",
+  "phrases": [
+   {
+    "kana": "オカエリナサイ",
+    "accent": 7,
+    "interrogative": false,
+    "pitch_hz": [
+     266.8,
+     357.7,
+     407.9,
+     423.9,
+     429.5,
+     344.8,
+     301.4
+    ],
+    "dur_s": 0.823,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "チャント",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     338.5,
+     367.6,
+     373.9
+    ],
+    "dur_s": 0.471,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "オミセバン",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     262.4,
+     310.3,
+     440.5,
+     443.0,
+     438.7
+    ],
+    "dur_s": 0.485,
+    "pause_s": null
+   },
+   {
+    "kana": "シテタヨ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     421.5,
+     435.9,
+     398.2
+    ],
+    "dur_s": 0.525,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_return_02": {
+  "text": "おかえり～。コイン、こんなにたまってたよ！",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "オカエリ'、コ'イン、コンナニ'/タマ'ッテタヨ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "オカエリ'、コ'イン、コンナニ'/タマ'ッテタヨ",
+  "phrases": [
+   {
+    "kana": "オカエリ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     261.6,
+     321.2,
+     347.8,
+     351.1
+    ],
+    "dur_s": 0.583,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "コイン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     413.1,
+     428.1,
+     317.6
+    ],
+    "dur_s": 0.456,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "コンナニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     321.6,
+     375.5,
+     405.8,
+     390.4
+    ],
+    "dur_s": 0.453,
+    "pause_s": null
+   },
+   {
+    "kana": "タマッテタヨ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     344.7,
+     373.6,
+     0,
+     410.9,
+     349.3,
+     308.2
+    ],
+    "dur_s": 0.735,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_return_03": {
+  "text": "あ、来てくれた。……待ってたんだから。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "ア'、キ'テ/クレタ'、マ'ッテ/タ'ンダカラ",
+  "pause_kinds": [
+   "comma",
+   "ellipsis"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ア'、キ'テ/クレタ'、マ'ッテ/タ'ンダカラ",
+  "phrases": [
+   {
+    "kana": "ア",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     302.1
+    ],
+    "dur_s": 0.224,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "キテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     396.8,
+     424.5
+    ],
+    "dur_s": 0.284,
+    "pause_s": null
+   },
+   {
+    "kana": "クレタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     325.8,
+     285.8,
+     284.1
+    ],
+    "dur_s": 0.414,
+    "pause_s": 0.529
+   },
+   {
+    "kana": "マッテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     334.1,
+     0,
+     381.1
+    ],
+    "dur_s": 0.325,
+    "pause_s": null
+   },
+   {
+    "kana": "タンダカラ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     391.9,
+     405.8,
+     364.5,
+     298.3,
+     276.2
+    ],
+    "dur_s": 0.607,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_return_04": {
+  "text": "おかえり。今夜も、つづき、きかせてくれる？",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "オカエリ'、コ'ンヤモ、ツズキ'、_キカセテ'/クレル'？",
+  "pause_kinds": [
+   "sentence",
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "オカエリ'、コ'ンヤモ、ツズキ'、_キカセテ'/クレル'？",
+  "phrases": [
+   {
+    "kana": "オカエリ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     270.1,
+     329.2,
+     354.6,
+     355.5
+    ],
+    "dur_s": 0.576,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "コンヤモ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     425.0,
+     459.2,
+     415.3,
+     309.2
+    ],
+    "dur_s": 0.56,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ツズキ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     270.9,
+     300.3,
+     380.7
+    ],
+    "dur_s": 0.531,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "キカセテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     328.1,
+     389.1,
+     404.3
+    ],
+    "dur_s": 0.424,
+    "pause_s": null
+   },
+   {
+    "kana": "クレル",
+    "accent": 3,
+    "interrogative": true,
+    "pitch_hz": [
+     403.4,
+     394.4,
+     382.3
+    ],
+    "dur_s": 0.357,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_roulette_01": {
+  "text": "ほしうらない、スタート！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "ホシウ'ラナイ、スタ'アト",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ホシウ'ラナイ、スタ'アト",
+  "phrases": [
+   {
+    "kana": "ホシウラナイ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     277.6,
+     404.6,
+     458.3,
+     441.6,
+     329.5,
+     280.0
+    ],
+    "dur_s": 0.708,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "スタアト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     282.0,
+     422.4,
+     427.4,
+     322.7
+    ],
+    "dur_s": 0.562,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_roulette_02": {
+  "text": "どの星にとまるかな？ どきどき……！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "ド'ノ/ホシニ'、トマル'カナ？、ド'キドキ",
+  "pause_kinds": [
+   "comma",
+   "sentence"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ド'ノ/ホシニ'、トマル'カナ？、ド'キドキ",
+  "phrases": [
+   {
+    "kana": "ドノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     324.8,
+     439.8
+    ],
+    "dur_s": 0.178,
+    "pause_s": null
+   },
+   {
+    "kana": "ホシニ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     350.6,
+     335.4,
+     294.1
+    ],
+    "dur_s": 0.478,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "トマルカナ",
+    "accent": 3,
+    "interrogative": true,
+    "pitch_hz": [
+     269.2,
+     341.2,
+     417.9,
+     407.6,
+     318.3
+    ],
+    "dur_s": 0.596,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "ドキドキ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     334.3,
+     435.1,
+     390.7,
+     289.3
+    ],
+    "dur_s": 0.582,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_roulette_03": {
+  "text": "えいっ！ いいの来ますように！",
+  "expression": "wink",
+  "source": "override.kana",
+  "kana_in": "エ'イッ、イ'イノ、キマ'スヨオニ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "エ'イッ、イ'イノ、キマ'スヨオニ",
+  "phrases": [
+   {
+    "kana": "エイッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     336.8,
+     362.9,
+     0
+    ],
+    "dur_s": 0.384,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "イイノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     360.9,
+     405.8,
+     315.2
+    ],
+    "dur_s": 0.411,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "キマスヨオニ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     264.6,
+     333.7,
+     437.8,
+     411.2,
+     360.1,
+     321.2
+    ],
+    "dur_s": 0.79,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotLose_01": {
+  "text": "あう……おしかった！",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "ア'ウ、オシ'カッタ",
+  "pause_kinds": [
+   "ellipsis"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "ア'ウ、オシ'カッタ",
+  "phrases": [
+   {
+    "kana": "アウ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     371.8,
+     354.7
+    ],
+    "dur_s": 0.31,
+    "pause_s": 0.55
+   },
+   {
+    "kana": "オシカッタ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     263.1,
+     349.4,
+     409.7,
+     0,
+     283.5
+    ],
+    "dur_s": 0.709,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotLose_02": {
+  "text": "だいじょうぶ、つぎはきっと来るよ。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "ダイジョ'オブ、ツギ'ワ、キット'/ク'ルヨ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ダイジョ'オブ、ツギ'ワ、キット'/ク'ルヨ",
+  "phrases": [
+   {
+    "kana": "ダイジョオブ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     316.0,
+     385.0,
+     426.2,
+     443.4,
+     347.4
+    ],
+    "dur_s": 0.629,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "ツギワ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     289.7,
+     337.8,
+     346.3
+    ],
+    "dur_s": 0.452,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "キット",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     259.7,
+     0,
+     397.4
+    ],
+    "dur_s": 0.351,
+    "pause_s": null
+   },
+   {
+    "kana": "クルヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     429.1,
+     411.2,
+     330.8
+    ],
+    "dur_s": 0.44,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotLose_03": {
+  "text": "あしたのリール、はずかしがりやさんなの。",
+  "expression": "normal",
+  "source": "override.kana",
+  "kana_in": "アシタ'ノ/リイル'、ハズカシガリ'ヤサンナノ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "アシタ'ノ/リイル'、ハズカシガリ'ヤサンナノ",
+  "phrases": [
+   {
+    "kana": "アシタノ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     264.6,
+     319.8,
+     431.4,
+     394.6
+    ],
+    "dur_s": 0.421,
+    "pause_s": null
+   },
+   {
+    "kana": "リイル",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     311.5,
+     314.3,
+     307.3
+    ],
+    "dur_s": 0.405,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ハズカシガリヤサンナノ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     248.8,
+     276.0,
+     391.4,
+     410.6,
+     416.0,
+     431.3,
+     443.5,
+     406.2,
+     374.2,
+     335.4,
+     285.5
+    ],
+    "dur_s": 1.314,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotLose_04": {
+  "text": "むう。星さん、いじわる。",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "ム'ウ、ホ_シサン'、イジワ'ル",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "ム'ウ、ホ_シサン'、イジワ'ル",
+  "phrases": [
+   {
+    "kana": "ムウ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     357.8,
+     352.0
+    ],
+    "dur_s": 0.334,
+    "pause_s": 0.3
+   },
+   {
+    "kana": "ホシサン",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     281.0,
+     0,
+     403.4,
+     401.0
+    ],
+    "dur_s": 0.585,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "イジワル",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     286.4,
+     314.1,
+     397.4,
+     320.0
+    ],
+    "dur_s": 0.551,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotLose_05": {
+  "text": "はずれても、あなたといるとたのしいよ。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "ハズレテモ'、アナ'タト/イルト'、タノシ'イヨ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ハズレテモ'、アナ'タト/イルト'、タノシ'イヨ",
+  "phrases": [
+   {
+    "kana": "ハズレテモ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     257.1,
+     279.4,
+     368.5,
+     406.8,
+     363.9
+    ],
+    "dur_s": 0.641,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "アナタト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     255.4,
+     326.1,
+     450.5,
+     380.8
+    ],
+    "dur_s": 0.437,
+    "pause_s": null
+   },
+   {
+    "kana": "イルト",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     320.8,
+     311.6,
+     289.8
+    ],
+    "dur_s": 0.428,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "タノシイヨ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     272.7,
+     328.9,
+     430.8,
+     417.0,
+     348.2
+    ],
+    "dur_s": 0.726,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotReach_01": {
+  "text": "リーチ！ おねがい、そろって！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "リ'イチ、オネガイ'、ソロ'ッテ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "リ'イチ、オネガイ'、ソロ'ッテ",
+  "phrases": [
+   {
+    "kana": "リイチ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     340.6,
+     414.1,
+     279.4
+    ],
+    "dur_s": 0.51,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "オネガイ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     237.8,
+     292.2,
+     375.2,
+     395.5
+    ],
+    "dur_s": 0.462,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "ソロッテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     291.3,
+     372.6,
+     0,
+     338.8
+    ],
+    "dur_s": 0.56,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotReach_02": {
+  "text": "きのうと、きょうがそろったよ。あとは、あした！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "キノ'オト、キョ'オガ/ソロ'ッタヨ、ア'トワ、アシタ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "キノ'オト、キョ'オガ/ソロ'ッタヨ、ア'トワ、アシタ'",
+  "phrases": [
+   {
+    "kana": "キノオト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     297.3,
+     363.3,
+     411.6,
+     291.5
+    ],
+    "dur_s": 0.528,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "キョオガ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     419.2,
+     459.5,
+     371.2
+    ],
+    "dur_s": 0.298,
+    "pause_s": null
+   },
+   {
+    "kana": "ソロッタヨ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     277.5,
+     320.9,
+     0,
+     352.7,
+     287.5
+    ],
+    "dur_s": 0.614,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "アトワ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     346.4,
+     414.8,
+     322.1
+    ],
+    "dur_s": 0.399,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "アシタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     278.3,
+     333.1,
+     319.3
+    ],
+    "dur_s": 0.422,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotReach_03": {
+  "text": "どきどき……息、とめちゃう。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "ド'キドキ、イ'キ、トメチャウ'",
+  "pause_kinds": [
+   "ellipsis",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ド'キドキ、イ'キ、トメチャウ'",
+  "phrases": [
+   {
+    "kana": "ドキドキ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     331.2,
+     428.0,
+     391.0,
+     273.3
+    ],
+    "dur_s": 0.644,
+    "pause_s": 0.529
+   },
+   {
+    "kana": "イキ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     352.9,
+     286.9
+    ],
+    "dur_s": 0.438,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "トメチャウ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     252.1,
+     311.7,
+     377.2,
+     300.7
+    ],
+    "dur_s": 0.551,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotReach_04": {
+  "text": "とまって、とまって、そこでとまって！",
+  "expression": "fever",
+  "source": "speech",
+  "kana_in": "トマッテ'、トマッテ'、ソコデ'、トマッテ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "トマッテ'、トマッテ'、ソコデ'、トマッテ'",
+  "phrases": [
+   {
+    "kana": "トマッテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     291.1,
+     343.2,
+     0,
+     371.4
+    ],
+    "dur_s": 0.496,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "トマッテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     275.7,
+     336.3,
+     0,
+     374.1
+    ],
+    "dur_s": 0.497,
+    "pause_s": 0.227
+   },
+   {
+    "kana": "ソコデ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     274.7,
+     367.3,
+     399.8
+    ],
+    "dur_s": 0.428,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "トマッテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     301.1,
+     358.9,
+     0,
+     361.2
+    ],
+    "dur_s": 0.516,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotReach_05": {
+  "text": "あなたが見ててくれたら、そろう気がする。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "アナ'タガ/ミ'テテ/クレタ'ラ、ソロ'ウ/キガ'/スル'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "アナ'タガ/ミ'テテ/クレタ'ラ、ソロ'ウ/キガ'/スル'",
+  "phrases": [
+   {
+    "kana": "アナタガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     260.7,
+     326.3,
+     420.3,
+     333.2
+    ],
+    "dur_s": 0.412,
+    "pause_s": null
+   },
+   {
+    "kana": "ミテテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     265.9,
+     342.3,
+     301.7
+    ],
+    "dur_s": 0.332,
+    "pause_s": null
+   },
+   {
+    "kana": "クレタラ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     268.1,
+     265.5,
+     309.9,
+     280.3
+    ],
+    "dur_s": 0.48,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ソロウ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     245.4,
+     334.5,
+     427.9
+    ],
+    "dur_s": 0.313,
+    "pause_s": null
+   },
+   {
+    "kana": "キガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     308.0,
+     257.2
+    ],
+    "dur_s": 0.212,
+    "pause_s": null
+   },
+   {
+    "kana": "スル",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     253.5,
+     271.7
+    ],
+    "dur_s": 0.328,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotReach_06": {
+  "text": "月が光ってる。これ、もしかして……！",
+  "expression": "surprise",
+  "source": "override.kana",
+  "kana_in": "ツキ'ガ/ヒカッテ'ル、コレ'、モ'シカシテ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ツキ'ガ/ヒカッテ'ル、コレ'、モ'シカシテ",
+  "phrases": [
+   {
+    "kana": "ツキガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     273.9,
+     395.0,
+     370.6
+    ],
+    "dur_s": 0.304,
+    "pause_s": null
+   },
+   {
+    "kana": "ヒカッテル",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     241.8,
+     328.9,
+     0,
+     395.6,
+     318.1
+    ],
+    "dur_s": 0.559,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "コレ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     274.9,
+     283.0
+    ],
+    "dur_s": 0.286,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "モシカシテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     334.0,
+     439.3,
+     414.8,
+     351.2,
+     293.3
+    ],
+    "dur_s": 0.633,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotWin_01": {
+  "text": "そろったー！ ほしうらない、だいきち！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "ソロ'ッタ、ホシウ'ラナイ、ダイキチ'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ソロ'ッタ、ホシウ'ラナイ、ダイキチ'",
+  "phrases": [
+   {
+    "kana": "ソロッタ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     301.0,
+     367.0,
+     0,
+     304.2
+    ],
+    "dur_s": 0.536,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "ホシウラナイ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     267.8,
+     418.3,
+     466.4,
+     445.1,
+     338.0,
+     284.1
+    ],
+    "dur_s": 0.743,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ダイキチ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     307.7,
+     374.6,
+     388.8,
+     384.8
+    ],
+    "dur_s": 0.633,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotWin_02": {
+  "text": "やったね！ あしたも、いい日になるよ。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "ヤ'ッタネ、ア_シタ'モ、イ'イ/ヒニ'/ナ'ルヨ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ヤ'ッタネ、ア_シタ'モ、イ'イ/ヒニ'/ナ'ルヨ",
+  "phrases": [
+   {
+    "kana": "ヤッタネ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     321.3,
+     0,
+     386.0,
+     296.8
+    ],
+    "dur_s": 0.532,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "アシタモ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     250.0,
+     0,
+     392.7,
+     354.6
+    ],
+    "dur_s": 0.506,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "イイ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     398.8,
+     473.8
+    ],
+    "dur_s": 0.184,
+    "pause_s": null
+   },
+   {
+    "kana": "ヒニ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     352.7,
+     262.5
+    ],
+    "dur_s": 0.212,
+    "pause_s": null
+   },
+   {
+    "kana": "ナルヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     275.1,
+     308.2,
+     273.3
+    ],
+    "dur_s": 0.456,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotWin_03": {
+  "text": "コインのシャワー、いっくよ！",
+  "expression": "fever",
+  "source": "speech",
+  "kana_in": "コ'インノ/シャ'ワア、イ'ックヨ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.15,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "コ'インノ/シャ'ワア、イ'ックヨ",
+  "phrases": [
+   {
+    "kana": "コインノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     395.5,
+     451.9,
+     419.2,
+     318.8
+    ],
+    "dur_s": 0.363,
+    "pause_s": null
+   },
+   {
+    "kana": "シャワア",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     277.8,
+     272.7,
+     261.3
+    ],
+    "dur_s": 0.448,
+    "pause_s": 0.121
+   },
+   {
+    "kana": "イックヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     356.7,
+     0,
+     375.8,
+     303.8
+    ],
+    "dur_s": 0.496,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotWin_04": {
+  "text": "お星さま、ありがとう！ ふたりで山分けね。",
+  "expression": "wink",
+  "source": "override.kana",
+  "kana_in": "オホ'シサマ、アリ'ガトオ、フタリ'デ、ヤマワケネ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "オホ'シサマ、アリ'ガトオ、フタリ'デ、ヤマワケネ'",
+  "phrases": [
+   {
+    "kana": "オホシサマ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     270.2,
+     378.7,
+     430.3,
+     410.9,
+     333.2
+    ],
+    "dur_s": 0.637,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "アリガトオ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     265.6,
+     320.0,
+     406.3,
+     343.6,
+     293.6
+    ],
+    "dur_s": 0.617,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "フタリデ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     246.6,
+     384.7,
+     405.7,
+     330.3
+    ],
+    "dur_s": 0.53,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "ヤマワケネ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     243.8,
+     293.9,
+     351.9,
+     370.4,
+     327.5
+    ],
+    "dur_s": 0.642,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_slotWin_05": {
+  "text": "あしたのリール、ちゃんととまってくれた。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "ア_シタ'ノ/リイル'、チャント'、トマッテ'/クレタ'",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ア_シタ'ノ/リイル'、チャント'、トマッテ'/クレタ'",
+  "phrases": [
+   {
+    "kana": "アシタノ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     265.2,
+     0,
+     427.0,
+     419.8
+    ],
+    "dur_s": 0.402,
+    "pause_s": null
+   },
+   {
+    "kana": "リイル",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     333.7,
+     326.6,
+     295.2
+    ],
+    "dur_s": 0.424,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "チャント",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     327.9,
+     361.5,
+     354.4
+    ],
+    "dur_s": 0.467,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "トマッテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     245.1,
+     298.6,
+     0,
+     388.9
+    ],
+    "dur_s": 0.413,
+    "pause_s": null
+   },
+   {
+    "kana": "クレタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     388.3,
+     379.7,
+     374.7
+    ],
+    "dur_s": 0.419,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_start_01": {
+  "text": "さあ、ゆめコインを落としてみよっ！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "サ'ア、ユメコ'インオ、オトシ'テ/ミ'ヨッ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "サ'ア、ユメコ'インオ、オトシ'テ/ミ'ヨッ",
+  "phrases": [
+   {
+    "kana": "サア",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     349.9,
+     326.7
+    ],
+    "dur_s": 0.379,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ユメコインオ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     258.4,
+     338.9,
+     463.6,
+     461.2,
+     386.8,
+     294.7
+    ],
+    "dur_s": 0.73,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "オトシテ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     257.4,
+     374.1,
+     423.4,
+     399.5
+    ],
+    "dur_s": 0.341,
+    "pause_s": null
+   },
+   {
+    "kana": "ミヨッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     308.5,
+     274.1,
+     0
+    ],
+    "dur_s": 0.353,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_start_02": {
+  "text": "ぽわっと、いっちゃお！",
+  "expression": "wink",
+  "source": "override.kana",
+  "kana_in": "ポワ'ット、イッチャオ'",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "ポワ'ット、イッチャオ'",
+  "phrases": [
+   {
+    "kana": "ポワット",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     315.7,
+     392.9,
+     0,
+     319.8
+    ],
+    "dur_s": 0.563,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "イッチャオ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     271.3,
+     0,
+     401.0,
+     336.0
+    ],
+    "dur_s": 0.483,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_start_03": {
+  "text": "きょうはどんな夢が転がってくるかな？",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "キョ'オワ、ド'ンナ/ユメ'ガ、コロガッテ'/ク'ルカナ？",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "キョ'オワ、ド'ンナ/ユメ'ガ、コロガッテ'/ク'ルカナ？",
+  "phrases": [
+   {
+    "kana": "キョオワ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     360.3,
+     382.9,
+     294.7
+    ],
+    "dur_s": 0.481,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ドンナ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     337.0,
+     445.0,
+     426.3
+    ],
+    "dur_s": 0.299,
+    "pause_s": null
+   },
+   {
+    "kana": "ユメガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     327.4,
+     276.5,
+     277.4
+    ],
+    "dur_s": 0.44,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "コロガッテ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     244.8,
+     285.4,
+     353.9,
+     0,
+     382.0
+    ],
+    "dur_s": 0.497,
+    "pause_s": null
+   },
+   {
+    "kana": "クルカナ",
+    "accent": 1,
+    "interrogative": true,
+    "pitch_hz": [
+     425.2,
+     432.6,
+     373.7,
+     307.7
+    ],
+    "dur_s": 0.49,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_sugarExchange_01": {
+  "text": "ことこと煮つめて、スターシュガーのできあがり！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "コ'トコト/ニツメ'テ、_スタアシュ'ガアノ、デキアガ'リ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "コ'トコト/ニツメ'テ、_スタアシュ'ガアノ、デキアガ'リ",
+  "phrases": [
+   {
+    "kana": "コトコト",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     377.1,
+     460.9,
+     412.5,
+     310.8
+    ],
+    "dur_s": 0.385,
+    "pause_s": null
+   },
+   {
+    "kana": "ニツメテ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     251.2,
+     317.6,
+     330.8,
+     283.9
+    ],
+    "dur_s": 0.571,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "スタアシュガアノ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     396.6,
+     435.6,
+     456.6,
+     440.0,
+     384.1,
+     303.5
+    ],
+    "dur_s": 0.823,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "デキアガリ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     266.8,
+     367.3,
+     377.4,
+     369.1,
+     320.0
+    ],
+    "dur_s": 0.661,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_sugarExchange_02": {
+  "text": "コイン、お砂糖にしちゃってだいじょうぶ？",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "コ'イン、オサト'オニ/_シチャッテ'、ダイジョ'オブ？",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "コ'イン、オサト'オニ/_シチャッテ'、ダイジョ'オブ？",
+  "phrases": [
+   {
+    "kana": "コイン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     382.7,
+     408.5,
+     308.1
+    ],
+    "dur_s": 0.41,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "オサトオニ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     246.2,
+     363.4,
+     462.5,
+     459.1,
+     378.5
+    ],
+    "dur_s": 0.486,
+    "pause_s": null
+   },
+   {
+    "kana": "シチャッテ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     282.8,
+     0,
+     314.8
+    ],
+    "dur_s": 0.563,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "ダイジョオブ",
+    "accent": 3,
+    "interrogative": true,
+    "pitch_hz": [
+     289.7,
+     364.5,
+     407.4,
+     422.3,
+     369.7
+    ],
+    "dur_s": 0.605,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_sugarExchange_03": {
+  "text": "あまーいにおい。おなべ、ぴかぴかだよ。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "アマイ'、ニオ'イ、オナ'ベ、_ピカ_ピカダヨ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "アマイ'、ニオ'イ、オナ'ベ、_ピカ_ピカダヨ'",
+  "phrases": [
+   {
+    "kana": "アマイ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     278.9,
+     318.0,
+     372.7
+    ],
+    "dur_s": 0.445,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ニオイ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     342.4,
+     449.6,
+     380.2
+    ],
+    "dur_s": 0.528,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "オナベ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     277.1,
+     356.1,
+     340.8
+    ],
+    "dur_s": 0.437,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ピカピカダヨ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     371.0,
+     0,
+     421.6,
+     353.8,
+     289.4
+    ],
+    "dur_s": 0.819,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_sugarExchange_04": {
+  "text": "なやんだぶん、きっとおいしくなるよ。",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "ナヤ'ンダ/ブ'ン、キット'、オイシ'クナルヨ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "ナヤ'ンダ/ブ'ン、キット'、オイシ'クナルヨ",
+  "phrases": [
+   {
+    "kana": "ナヤンダ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     282.6,
+     369.3,
+     437.9,
+     381.6
+    ],
+    "dur_s": 0.45,
+    "pause_s": null
+   },
+   {
+    "kana": "ブン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     309.5,
+     317.8
+    ],
+    "dur_s": 0.302,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "キット",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     271.9,
+     0,
+     353.8
+    ],
+    "dur_s": 0.505,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "オイシクナルヨ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     324.9,
+     392.9,
+     433.1,
+     448.4,
+     411.5,
+     346.3,
+     290.5
+    ],
+    "dur_s": 0.795,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_sugarExchange_05": {
+  "text": "ひとさじ多めに入れちゃお。だれかのまね。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "_ヒト'サジ、オオメ'ニ/イレチャオ'、ダレ'カノ、マネ'",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "_ヒト'サジ、オオメ'ニ/イレチャオ'、ダレ'カノ、マネ'",
+  "phrases": [
+   {
+    "kana": "ヒトサジ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     389.6,
+     384.1,
+     305.8
+    ],
+    "dur_s": 0.664,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "オオメニ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     288.0,
+     369.0,
+     417.6,
+     384.5
+    ],
+    "dur_s": 0.437,
+    "pause_s": null
+   },
+   {
+    "kana": "イレチャオ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     287.2,
+     296.4,
+     357.9,
+     327.5
+    ],
+    "dur_s": 0.502,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "ダレカノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     274.4,
+     348.7,
+     413.0,
+     331.4
+    ],
+    "dur_s": 0.565,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "マネ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     259.8,
+     326.0
+    ],
+    "dur_s": 0.396,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_01": {
+  "text": "ひゃっ！ つ、つつかないで～！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "ヒャッ'、ツ'、_ツツ'カナイデ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ヒャッ'、ツ'、_ツツ'カナイデ",
+  "phrases": [
+   {
+    "kana": "ヒャッ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     297.5,
+     0
+    ],
+    "dur_s": 0.274,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "ツ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     263.1
+    ],
+    "dur_s": 0.23,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "ツツカナイデ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     389.4,
+     436.2,
+     379.4,
+     307.6,
+     269.9
+    ],
+    "dur_s": 0.695,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_02": {
+  "text": "ミルティです！ 見習いだけど、腕はたしかだよ！",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "ミ'ルティデ_ス、ミナライダ'ケド、ウデ'ワ/タ'_シカダヨ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ミ'ルティデ_ス、ミナライダ'ケド、ウデ'ワ/タ'_シカダヨ",
+  "phrases": [
+   {
+    "kana": "ミルティデス",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     340.8,
+     430.5,
+     382.9,
+     306.1,
+     0
+    ],
+    "dur_s": 0.612,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "ミナライダケド",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     239.2,
+     298.6,
+     377.5,
+     395.9,
+     412.0,
+     392.5,
+     311.1
+    ],
+    "dur_s": 0.793,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ウデワ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     277.6,
+     341.4,
+     350.1
+    ],
+    "dur_s": 0.287,
+    "pause_s": null
+   },
+   {
+    "kana": "タシカダヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     356.0,
+     0,
+     386.1,
+     329.7,
+     286.0
+    ],
+    "dur_s": 0.642,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_03": {
+  "text": "マカロン、焼きたてだよ。ひとつどう？",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "マ'カロン、ヤ_キタテダヨ'、_ヒト'ツ、ド'オ？",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "マ'カロン、ヤ_キタテダヨ'、_ヒト'ツ、ド'オ？",
+  "phrases": [
+   {
+    "kana": "マカロン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     334.4,
+     435.7,
+     354.5,
+     280.2
+    ],
+    "dur_s": 0.561,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ヤキタテダヨ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     250.5,
+     0,
+     416.2,
+     450.7,
+     443.8,
+     356.1
+    ],
+    "dur_s": 0.768,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "ヒトツ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     423.7,
+     331.5
+    ],
+    "dur_s": 0.472,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ドオ",
+    "accent": 1,
+    "interrogative": true,
+    "pitch_hz": [
+     385.5,
+     409.2
+    ],
+    "dur_s": 0.345,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_04": {
+  "text": "このつの？ ユニコーンさんとおそろいなの！",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "コノツ'ノ？、ユニコ'オンサント、オソロイナ'ノ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "コノツ'ノ？、ユニコ'オンサント、オソロイナ'ノ",
+  "phrases": [
+   {
+    "kana": "コノツノ",
+    "accent": 3,
+    "interrogative": true,
+    "pitch_hz": [
+     284.6,
+     328.4,
+     413.9,
+     364.9
+    ],
+    "dur_s": 0.552,
+    "pause_s": 0.257
+   },
+   {
+    "kana": "ユニコオンサント",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     257.3,
+     324.7,
+     448.8,
+     466.5,
+     444.7,
+     364.5,
+     319.3,
+     284.9
+    ],
+    "dur_s": 0.944,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "オソロイナノ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     249.7,
+     324.2,
+     366.6,
+     388.4,
+     409.6,
+     377.9
+    ],
+    "dur_s": 0.699,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_05": {
+  "text": "えへへ、ほめられると、すぐ調子にのっちゃう。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "エヘヘ'、ホメラレ'ルト、ス'グ、チョオシニ'/ノッチャウ'",
+  "pause_kinds": [
+   "sentence",
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "エヘヘ'、ホメラレ'ルト、ス'グ、チョオシニ'/ノッチャウ'",
+  "phrases": [
+   {
+    "kana": "エヘヘ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     288.5,
+     341.8,
+     380.2
+    ],
+    "dur_s": 0.499,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "ホメラレルト",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     264.7,
+     320.5,
+     409.6,
+     443.1,
+     444.4,
+     316.0
+    ],
+    "dur_s": 0.787,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "スグ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     403.1,
+     354.0
+    ],
+    "dur_s": 0.385,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "チョオシニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     314.8,
+     379.6,
+     422.7,
+     425.7
+    ],
+    "dur_s": 0.438,
+    "pause_s": null
+   },
+   {
+    "kana": "ノッチャウ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     394.8,
+     0,
+     425.6,
+     403.3
+    ],
+    "dur_s": 0.512,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_06": {
+  "text": "あっ、エプロンのひもほどけてた！",
+  "expression": "surprise",
+  "source": "speech",
+  "kana_in": "ア'ッ、エ'プロンノ/ヒモ'、ホドケ'テタ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.12,
+  "intonation": 1.35,
+  "pitch": 0.06,
+  "kana": "ア'ッ、エ'プロンノ/ヒモ'、ホドケ'テタ",
+  "phrases": [
+   {
+    "kana": "アッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     345.3,
+     0
+    ],
+    "dur_s": 0.21,
+    "pause_s": 0.239
+   },
+   {
+    "kana": "エプロンノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     323.4,
+     449.1,
+     464.3,
+     427.2,
+     336.7
+    ],
+    "dur_s": 0.493,
+    "pause_s": null
+   },
+   {
+    "kana": "ヒモ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     296.8,
+     291.8
+    ],
+    "dur_s": 0.31,
+    "pause_s": 0.128
+   },
+   {
+    "kana": "ホドケテタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     258.4,
+     308.8,
+     416.1,
+     409.0,
+     326.6
+    ],
+    "dur_s": 0.593,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_07": {
+  "text": "ゆめコインはね、だれかが忘れた夢なんだよ。",
+  "expression": "normal",
+  "source": "override.kana",
+  "kana_in": "ユメコ'インワネ、ダレ'カガ/ワスレタ'、ユメ'ナンダヨ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "ユメコ'インワネ、ダレ'カガ/ワスレタ'、ユメ'ナンダヨ",
+  "phrases": [
+   {
+    "kana": "ユメコインワネ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     258.1,
+     329.1,
+     461.8,
+     472.0,
+     422.8,
+     337.0,
+     283.0
+    ],
+    "dur_s": 0.925,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ダレカガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     268.5,
+     338.9,
+     417.8,
+     343.0
+    ],
+    "dur_s": 0.426,
+    "pause_s": null
+   },
+   {
+    "kana": "ワスレタ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     242.9,
+     288.2,
+     299.7,
+     323.0
+    ],
+    "dur_s": 0.572,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ユメナンダヨ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     262.9,
+     351.6,
+     446.5,
+     423.3,
+     337.5,
+     283.9
+    ],
+    "dur_s": 0.767,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_08": {
+  "text": "あなたのコイン、なんだかあったかいね。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "アナ'タノ/コ'イン、ナ'ンダカ、アッタカ'イネ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "アナ'タノ/コ'イン、ナ'ンダカ、アッタカ'イネ",
+  "phrases": [
+   {
+    "kana": "アナタノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     280.5,
+     350.0,
+     453.6,
+     365.0
+    ],
+    "dur_s": 0.43,
+    "pause_s": null
+   },
+   {
+    "kana": "コイン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     322.2,
+     331.6,
+     278.8
+    ],
+    "dur_s": 0.41,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ナンダカ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     320.4,
+     424.7,
+     385.1,
+     288.4
+    ],
+    "dur_s": 0.547,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "アッタカイネ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     250.0,
+     0,
+     369.4,
+     439.6,
+     435.8,
+     385.6
+    ],
+    "dur_s": 0.785,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_09": {
+  "text": "メレンゲさんのパン、ふわふわで飛んでくの。",
+  "expression": "joy",
+  "source": "speech",
+  "kana_in": "メレンゲサンノ'/パ'ン、フ'ワフワデ、トンデ'/ク'ノ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "メレンゲサンノ'/パ'ン、フ'ワフワデ、トンデ'/ク'ノ",
+  "phrases": [
+   {
+    "kana": "メレンゲサンノ",
+    "accent": 7,
+    "interrogative": false,
+    "pitch_hz": [
+     245.9,
+     305.9,
+     389.1,
+     402.7,
+     427.9,
+     422.8,
+     417.8
+    ],
+    "dur_s": 0.704,
+    "pause_s": null
+   },
+   {
+    "kana": "パン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     444.6,
+     422.9
+    ],
+    "dur_s": 0.286,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "フワフワデ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     399.2,
+     450.8,
+     374.5,
+     301.0,
+     275.2
+    ],
+    "dur_s": 0.651,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "トンデ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     311.2,
+     363.8,
+     391.6
+    ],
+    "dur_s": 0.316,
+    "pause_s": null
+   },
+   {
+    "kana": "クノ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     433.5,
+     384.0
+    ],
+    "dur_s": 0.294,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_10": {
+  "text": "ミルクティー、すき。なんでかな、ほっとするの。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "ミルク'ティイ、_スキ'、ナ'ンデカナ、ホット'/スル'ノ",
+  "pause_kinds": [
+   "comma",
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "ミルク'ティイ、_スキ'、ナ'ンデカナ、ホット'/スル'ノ",
+  "phrases": [
+   {
+    "kana": "ミルクティイ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     274.9,
+     345.5,
+     433.8,
+     378.5,
+     301.6
+    ],
+    "dur_s": 0.621,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "スキ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     355.8
+    ],
+    "dur_s": 0.486,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "ナンデカナ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     328.7,
+     450.3,
+     425.5,
+     318.9,
+     282.1
+    ],
+    "dur_s": 0.636,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ホット",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     259.0,
+     0,
+     393.0
+    ],
+    "dur_s": 0.295,
+    "pause_s": null
+   },
+   {
+    "kana": "スルノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     411.9,
+     417.7,
+     378.0
+    ],
+    "dur_s": 0.444,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_11": {
+  "text": "このリボン？ ないしょ。……たからものなの。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "コノ'/リ'ボン？、ナイショ'、タカラモノナ'ノ",
+  "pause_kinds": [
+   "sentence",
+   "ellipsis"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "コノ'/リ'ボン？、ナイショ'、タカラモノナ'ノ",
+  "phrases": [
+   {
+    "kana": "コノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     289.0,
+     329.3
+    ],
+    "dur_s": 0.193,
+    "pause_s": null
+   },
+   {
+    "kana": "リボン",
+    "accent": 1,
+    "interrogative": true,
+    "pitch_hz": [
+     382.5,
+     395.6,
+     324.7
+    ],
+    "dur_s": 0.475,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "ナイショ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     314.6,
+     395.8,
+     326.0
+    ],
+    "dur_s": 0.492,
+    "pause_s": 0.529
+   },
+   {
+    "kana": "タカラモノナノ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     242.3,
+     330.5,
+     376.3,
+     400.6,
+     414.2,
+     429.1,
+     386.9
+    ],
+    "dur_s": 0.921,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_12": {
+  "text": "月ってね、ずっと欠けたままなんだよ。",
+  "expression": "normal",
+  "source": "speech",
+  "kana_in": "_ツキ'ッテネ、ズット'、カケ'タ/ママ'ナ/ン'ダヨ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "_ツキ'ッテネ、ズット'、カケ'タ/ママ'ナ/ン'ダヨ",
+  "phrases": [
+   {
+    "kana": "ツキッテネ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     404.0,
+     0,
+     395.0,
+     306.7
+    ],
+    "dur_s": 0.66,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ズット",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     260.4,
+     0,
+     361.6
+    ],
+    "dur_s": 0.495,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "カケタ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     304.0,
+     424.4,
+     378.3
+    ],
+    "dur_s": 0.326,
+    "pause_s": null
+   },
+   {
+    "kana": "ママナ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     272.3,
+     294.3,
+     369.7
+    ],
+    "dur_s": 0.358,
+    "pause_s": null
+   },
+   {
+    "kana": "ンダヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     364.8,
+     325.6,
+     281.5
+    ],
+    "dur_s": 0.428,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_13": {
+  "text": "あけぼのの魔女？ こ、こわくないもん。",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "アケボノノ'/マ'ジョ？、コ'、コワ'クナイモン",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "アケボノノ'/マ'ジョ？、コ'、コワ'クナイモン",
+  "phrases": [
+   {
+    "kana": "アケボノノ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     267.9,
+     334.1,
+     371.9,
+     402.6,
+     406.2
+    ],
+    "dur_s": 0.545,
+    "pause_s": null
+   },
+   {
+    "kana": "マジョ",
+    "accent": 1,
+    "interrogative": true,
+    "pitch_hz": [
+     406.8,
+     331.5
+    ],
+    "dur_s": 0.415,
+    "pause_s": 0.3
+   },
+   {
+    "kana": "コ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     285.7
+    ],
+    "dur_s": 0.281,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "コワクナイモン",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     289.6,
+     365.8,
+     446.7,
+     425.0,
+     373.7,
+     329.6,
+     302.5
+    ],
+    "dur_s": 0.871,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_14": {
+  "text": "しずく時計の音、なんだか落ちつくんだ。",
+  "expression": "sleepy",
+  "source": "override.kana",
+  "kana_in": "シズクド'ケイノ/オ'ト、ナ'ンダカ、オチツク'ンダ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.12,
+  "pitch": 0.0,
+  "kana": "シズクド'ケイノ/オ'ト、ナ'ンダカ、オチツク'ンダ",
+  "phrases": [
+   {
+    "kana": "シズクドケイノ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     255.9,
+     289.4,
+     433.9,
+     447.4,
+     452.4,
+     420.1,
+     308.2
+    ],
+    "dur_s": 0.829,
+    "pause_s": null
+   },
+   {
+    "kana": "オト",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     267.8,
+     253.7
+    ],
+    "dur_s": 0.343,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ナンダカ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     316.8,
+     425.3,
+     377.7,
+     277.6
+    ],
+    "dur_s": 0.589,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "オチツクンダ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     253.6,
+     331.4,
+     402.4,
+     433.4,
+     404.8,
+     340.2
+    ],
+    "dur_s": 0.794,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_15": {
+  "text": "ねえ、朝って、どんな色だと思う？",
+  "expression": "normal",
+  "source": "speech",
+  "kana_in": "ネ'エ、ア'サッテ、ド'ンナ/イロ'ダト/オモ'ウ？",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.04,
+  "intonation": 1.18,
+  "pitch": 0.03,
+  "kana": "ネ'エ、ア'サッテ、ド'ンナ/イロ'ダト/オモ'ウ？",
+  "phrases": [
+   {
+    "kana": "ネエ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     317.9,
+     337.6
+    ],
+    "dur_s": 0.354,
+    "pause_s": 0.277
+   },
+   {
+    "kana": "アサッテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     320.8,
+     426.9,
+     0,
+     281.2
+    ],
+    "dur_s": 0.62,
+    "pause_s": 0.148
+   },
+   {
+    "kana": "ドンナ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     347.7,
+     466.2,
+     445.3
+    ],
+    "dur_s": 0.329,
+    "pause_s": null
+   },
+   {
+    "kana": "イロダト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     365.3,
+     316.1,
+     310.5,
+     298.0
+    ],
+    "dur_s": 0.415,
+    "pause_s": null
+   },
+   {
+    "kana": "オモウ",
+    "accent": 2,
+    "interrogative": true,
+    "pitch_hz": [
+     266.0,
+     285.1,
+     311.3
+    ],
+    "dur_s": 0.411,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_16": {
+  "text": "あなたの声、どこかで聞いたことある気がする。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タノ/コ'エ、ド'コカデ、キイタ'/コト'/ア'ル/キガ'/スル'",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タノ/コ'エ、ド'コカデ、キイタ'/コト'/ア'ル/キガ'/スル'",
+  "phrases": [
+   {
+    "kana": "アナタノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     244.3,
+     306.9,
+     423.2,
+     336.3
+    ],
+    "dur_s": 0.457,
+    "pause_s": null
+   },
+   {
+    "kana": "コエ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     277.1,
+     268.7
+    ],
+    "dur_s": 0.397,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ドコカデ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     293.0,
+     408.2,
+     339.6,
+     275.3
+    ],
+    "dur_s": 0.601,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "キイタ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     312.6,
+     365.2,
+     384.5
+    ],
+    "dur_s": 0.328,
+    "pause_s": null
+   },
+   {
+    "kana": "コト",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     330.3,
+     361.7
+    ],
+    "dur_s": 0.253,
+    "pause_s": null
+   },
+   {
+    "kana": "アル",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     374.4,
+     388.9
+    ],
+    "dur_s": 0.18,
+    "pause_s": null
+   },
+   {
+    "kana": "キガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     291.4,
+     241.5
+    ],
+    "dur_s": 0.218,
+    "pause_s": null
+   },
+   {
+    "kana": "スル",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     238.0,
+     248.6
+    ],
+    "dur_s": 0.342,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_17": {
+  "text": "目をとじるとね、ぴっ、ぴって音がするの。",
+  "expression": "sleepy",
+  "source": "override.kana",
+  "kana_in": "メ'オ/トジ'ルトネ、ピ'ッ、ピ'ッテ/オト'ガ/スル'ノ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.12,
+  "pitch": 0.0,
+  "kana": "メ'オ/トジ'ルトネ、ピ'ッ、ピ'ッテ/オト'ガ/スル'ノ",
+  "phrases": [
+   {
+    "kana": "メオ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     310.4,
+     379.3
+    ],
+    "dur_s": 0.245,
+    "pause_s": null
+   },
+   {
+    "kana": "トジルトネ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     287.8,
+     312.5,
+     398.1,
+     376.4,
+     291.7
+    ],
+    "dur_s": 0.692,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ピッ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     412.0,
+     0
+    ],
+    "dur_s": 0.325,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "ピッテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     394.2,
+     0,
+     434.7
+    ],
+    "dur_s": 0.35,
+    "pause_s": null
+   },
+   {
+    "kana": "オトガ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     346.3,
+     320.6,
+     279.1
+    ],
+    "dur_s": 0.34,
+    "pause_s": null
+   },
+   {
+    "kana": "スルノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     262.1,
+     293.0,
+     269.9
+    ],
+    "dur_s": 0.463,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_18": {
+  "text": "スタンプ、あとひとつなの。……だれとの約束だっけ。",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "_スタ'ンプ、アト_ヒト'ツナノ、ダレ'トノ/ヤ_クソクダッ'ケ",
+  "pause_kinds": [
+   "comma",
+   "ellipsis"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "_スタ'ンプ、アト_ヒト'ツナノ、ダレ'トノ/ヤ_クソクダッ'ケ",
+  "phrases": [
+   {
+    "kana": "スタンプ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     422.9,
+     419.8,
+     288.7
+    ],
+    "dur_s": 0.568,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "アトヒトツナノ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     248.1,
+     366.3,
+     0,
+     459.1,
+     444.2,
+     396.0,
+     309.9
+    ],
+    "dur_s": 0.901,
+    "pause_s": 0.55
+   },
+   {
+    "kana": "ダレトノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     275.4,
+     350.2,
+     455.0,
+     390.7
+    ],
+    "dur_s": 0.428,
+    "pause_s": null
+   },
+   {
+    "kana": "ヤクソクダッケ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     290.0,
+     0,
+     344.2,
+     380.5,
+     380.9,
+     0,
+     336.3
+    ],
+    "dur_s": 0.966,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_19": {
+  "text": "あなたの手首、ちょっとだけ見せて？",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "アナ'タノ/テ'クビ、チョ'ットダケ、ミセ'テ？",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "アナ'タノ/テ'クビ、チョ'ットダケ、ミセ'テ？",
+  "phrases": [
+   {
+    "kana": "アナタノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     293.4,
+     359.6,
+     470.4,
+     384.5
+    ],
+    "dur_s": 0.429,
+    "pause_s": null
+   },
+   {
+    "kana": "テクビ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     303.2,
+     332.3,
+     283.0
+    ],
+    "dur_s": 0.518,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "チョットダケ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     416.0,
+     0,
+     407.4,
+     333.4,
+     293.1
+    ],
+    "dur_s": 0.713,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ミセテ",
+    "accent": 2,
+    "interrogative": true,
+    "pitch_hz": [
+     284.1,
+     403.5,
+     338.6
+    ],
+    "dur_s": 0.482,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_20": {
+  "text": "おはなしのつづき、ずっと待ってたんだよ。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "オハナシノ'/ツズキ'、ズット'、マ'ッテ/タ'ンダヨ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "オハナシノ'/ツズキ'、ズット'、マ'ッテ/タ'ンダヨ",
+  "phrases": [
+   {
+    "kana": "オハナシノ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     262.4,
+     324.6,
+     373.6,
+     394.2,
+     390.2
+    ],
+    "dur_s": 0.529,
+    "pause_s": null
+   },
+   {
+    "kana": "ツズキ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     400.0,
+     393.4,
+     384.4
+    ],
+    "dur_s": 0.535,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ズット",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     276.1,
+     0,
+     365.4
+    ],
+    "dur_s": 0.496,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "マッテ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     356.4,
+     0,
+     406.8
+    ],
+    "dur_s": 0.315,
+    "pause_s": null
+   },
+   {
+    "kana": "タンダヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     382.6,
+     383.6,
+     342.4,
+     289.0
+    ],
+    "dur_s": 0.532,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_21": {
+  "text": "目がさめても、覚えててくれる？",
+  "expression": "sad",
+  "source": "speech",
+  "kana_in": "メ'ガ/サメ'テモ、オボエ'テテ/クレル'？",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "question",
+  "speed": 1.0,
+  "intonation": 1.15,
+  "pitch": 0.0,
+  "kana": "メ'ガ/サメ'テモ、オボエ'テテ/クレル'？",
+  "phrases": [
+   {
+    "kana": "メガ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     292.2,
+     330.7
+    ],
+    "dur_s": 0.227,
+    "pause_s": null
+   },
+   {
+    "kana": "サメテモ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     266.7,
+     297.9,
+     358.5,
+     297.0
+    ],
+    "dur_s": 0.587,
+    "pause_s": 0.16
+   },
+   {
+    "kana": "オボエテテ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     232.5,
+     273.3,
+     398.8,
+     433.4,
+     372.3
+    ],
+    "dur_s": 0.518,
+    "pause_s": null
+   },
+   {
+    "kana": "クレル",
+    "accent": 3,
+    "interrogative": true,
+    "pitch_hz": [
+     293.9,
+     272.7,
+     280.9
+    ],
+    "dur_s": 0.377,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_22": {
+  "text": "リボン、ほどいてくれる日、たのしみにしてるね。",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "リ'ボン、ホド'イテ/クレル'/ヒ'、タノシ'ミニ/_シテ'ルネ",
+  "pause_kinds": [
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "リ'ボン、ホド'イテ/クレル'/ヒ'、タノシ'ミニ/_シテ'ルネ",
+  "phrases": [
+   {
+    "kana": "リボン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     310.2,
+     358.6,
+     293.4
+    ],
+    "dur_s": 0.444,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ホドイテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     250.7,
+     354.1,
+     432.7,
+     386.4
+    ],
+    "dur_s": 0.426,
+    "pause_s": null
+   },
+   {
+    "kana": "クレル",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     292.4,
+     275.4,
+     287.3
+    ],
+    "dur_s": 0.266,
+    "pause_s": null
+   },
+   {
+    "kana": "ヒ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     293.4
+    ],
+    "dur_s": 0.298,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "タノシミニ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     248.7,
+     309.2,
+     433.9,
+     446.2,
+     408.1
+    ],
+    "dur_s": 0.548,
+    "pause_s": null
+   },
+   {
+    "kana": "シテルネ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     337.3,
+     347.0,
+     311.4
+    ],
+    "dur_s": 0.513,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_tap_23": {
+  "text": "だいすきだよ。ずっと、となりにいてくれて。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "ダ'イ_スキダヨ、ズット'、トナリニ'、イテ'/クレテ'",
+  "pause_kinds": [
+   "sentence",
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "ダ'イ_スキダヨ、ズット'、トナリニ'、イテ'/クレテ'",
+  "phrases": [
+   {
+    "kana": "ダイスキダヨ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     326.7,
+     438.1,
+     0,
+     369.1,
+     313.5,
+     265.8
+    ],
+    "dur_s": 0.812,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "ズット",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     253.7,
+     0,
+     356.9
+    ],
+    "dur_s": 0.502,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "トナリニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     260.9,
+     309.5,
+     371.2,
+     378.4
+    ],
+    "dur_s": 0.587,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "イテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     260.3,
+     314.9
+    ],
+    "dur_s": 0.23,
+    "pause_s": null
+   },
+   {
+    "kana": "クレテ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     356.0,
+     350.0,
+     330.1
+    ],
+    "dur_s": 0.448,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_title_01": {
+  "text": "ほしくずパレード！ミルティと月のおかしやさん♪",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "ホシクズパ'レエド、ミ'ルティト、ツキ'ノ/オカシヤサン'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "lilt",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "ホシクズパ'レエド、ミ'ルティト、ツキ'ノ/オカシヤサン'",
+  "phrases": [
+   {
+    "kana": "ホシクズパレエド",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     255.6,
+     306.2,
+     406.7,
+     402.0,
+     456.7,
+     459.1,
+     410.5,
+     301.7
+    ],
+    "dur_s": 0.914,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "ミルティト",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     356.4,
+     436.6,
+     378.0,
+     290.8
+    ],
+    "dur_s": 0.521,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ツキノ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     252.2,
+     385.1,
+     431.1
+    ],
+    "dur_s": 0.314,
+    "pause_s": null
+   },
+   {
+    "kana": "オカシヤサン",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     370.4,
+     362.6,
+     384.4,
+     392.3,
+     396.1,
+     414.9
+    ],
+    "dur_s": 0.719,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_title_02": {
+  "text": "いらっしゃいませ～！ 今夜もお店、ひらいてます！",
+  "expression": "smile",
+  "source": "speech",
+  "kana_in": "イラッシャイマ'セ、コ'ンヤモ、オミセ'、ヒラ'イテマ_ス",
+  "pause_kinds": [
+   "sentence",
+   "comma",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "イラッシャイマ'セ、コ'ンヤモ、オミセ'、ヒラ'イテマ_ス",
+  "phrases": [
+   {
+    "kana": "イラッシャイマセ",
+    "accent": 6,
+    "interrogative": false,
+    "pitch_hz": [
+     278.9,
+     322.4,
+     0,
+     406.0,
+     405.3,
+     412.4,
+     311.7
+    ],
+    "dur_s": 0.899,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "コンヤモ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     395.5,
+     435.1,
+     399.9,
+     298.4
+    ],
+    "dur_s": 0.571,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "オミセ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     286.5,
+     333.4,
+     381.0
+    ],
+    "dur_s": 0.45,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ヒライテマス",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     262.8,
+     342.8,
+     437.7,
+     414.0,
+     338.5,
+     0
+    ],
+    "dur_s": 0.717,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_title_03": {
+  "text": "ねむれない夜は、ソルベールへどうぞ。",
+  "expression": "wink",
+  "source": "speech",
+  "kana_in": "ネムレナイ'/ヨ'ルワ、ソルベ'エルエ/ド'オゾ",
+  "pause_kinds": [
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.08,
+  "intonation": 1.28,
+  "pitch": 0.05,
+  "kana": "ネムレナイ'/ヨ'ルワ、ソルベ'エルエ/ド'オゾ",
+  "phrases": [
+   {
+    "kana": "ネムレナイ",
+    "accent": 5,
+    "interrogative": false,
+    "pitch_hz": [
+     247.5,
+     308.3,
+     379.0,
+     404.2,
+     410.1
+    ],
+    "dur_s": 0.498,
+    "pause_s": null
+   },
+   {
+    "kana": "ヨルワ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     416.9,
+     401.6,
+     304.0
+    ],
+    "dur_s": 0.414,
+    "pause_s": 0.137
+   },
+   {
+    "kana": "ソルベエルエ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     254.9,
+     315.0,
+     418.3,
+     459.0,
+     446.7,
+     351.9
+    ],
+    "dur_s": 0.572,
+    "pause_s": null
+   },
+   {
+    "kana": "ドオゾ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     272.1,
+     321.6,
+     297.2
+    ],
+    "dur_s": 0.448,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_upgrade_01": {
+  "text": "パワーアップ！ プッシャーさん、ごきげんだよ！",
+  "expression": "joy",
+  "source": "override.kana",
+  "kana_in": "パワアア'ップ、プ'ッシャアサン、ゴキ'ゲンダヨ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.1,
+  "intonation": 1.32,
+  "pitch": 0.05,
+  "kana": "パワアア'ップ、プ'ッシャアサン、ゴキ'ゲンダヨ",
+  "phrases": [
+   {
+    "kana": "パワアアップ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     275.5,
+     333.2,
+     397.8,
+     419.5,
+     0,
+     292.8
+    ],
+    "dur_s": 0.693,
+    "pause_s": 0.248
+   },
+   {
+    "kana": "プッシャアサン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     411.2,
+     0,
+     415.0,
+     354.2,
+     286.2,
+     266.9
+    ],
+    "dur_s": 0.671,
+    "pause_s": 0.132
+   },
+   {
+    "kana": "ゴキゲンダヨ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     279.8,
+     401.4,
+     440.5,
+     420.3,
+     346.2,
+     294.4
+    ],
+    "dur_s": 0.757,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_upgrade_02": {
+  "text": "ありがとう！ お店がまたひとつ、ゆめかわに！",
+  "expression": "smile",
+  "source": "override.kana",
+  "kana_in": "アリ'ガトオ、オミセガ'/マタ'/ヒト'ツ、ユメカワ'ニ",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "exclaim",
+  "speed": 1.06,
+  "intonation": 1.25,
+  "pitch": 0.04,
+  "kana": "アリ'ガトオ、オミセガ'/マタ'/ヒト'ツ、ユメカワ'ニ",
+  "phrases": [
+   {
+    "kana": "アリガトオ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     295.1,
+     336.1,
+     415.5,
+     345.3,
+     290.9
+    ],
+    "dur_s": 0.641,
+    "pause_s": 0.267
+   },
+   {
+    "kana": "オミセガ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     254.3,
+     303.0,
+     410.4,
+     418.1
+    ],
+    "dur_s": 0.404,
+    "pause_s": null
+   },
+   {
+    "kana": "マタ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     413.6,
+     426.0
+    ],
+    "dur_s": 0.211,
+    "pause_s": null
+   },
+   {
+    "kana": "ヒトツ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     443.8,
+     442.2,
+     312.1
+    ],
+    "dur_s": 0.481,
+    "pause_s": 0.142
+   },
+   {
+    "kana": "ユメカワニ",
+    "accent": 4,
+    "interrogative": false,
+    "pitch_hz": [
+     274.6,
+     336.9,
+     419.1,
+     425.3,
+     389.1
+    ],
+    "dur_s": 0.717,
+    "pause_s": null
+   }
+  ]
+ },
+ "v_upgrade_03": {
+  "text": "ふふ、ふたりのお店、どんどん育ってくね。",
+  "expression": "shy",
+  "source": "speech",
+  "kana_in": "フ'フ、_フタリ'ノ/オミセ'、ド'ンドン/ソダ'ッテ/クネ'",
+  "pause_kinds": [
+   "sentence",
+   "comma"
+  ],
+  "breaths": [],
+  "end": "period",
+  "speed": 1.02,
+  "intonation": 1.2,
+  "pitch": 0.04,
+  "kana": "フ'フ、_フタリ'ノ/オミセ'、ド'ンドン/ソダ'ッテ/クネ'",
+  "phrases": [
+   {
+    "kana": "フフ",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     328.0,
+     265.3
+    ],
+    "dur_s": 0.392,
+    "pause_s": 0.288
+   },
+   {
+    "kana": "フタリノ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     0,
+     345.4,
+     394.6,
+     375.2
+    ],
+    "dur_s": 0.429,
+    "pause_s": null
+   },
+   {
+    "kana": "オミセ",
+    "accent": 3,
+    "interrogative": false,
+    "pitch_hz": [
+     297.3,
+     280.7,
+     281.8
+    ],
+    "dur_s": 0.486,
+    "pause_s": 0.154
+   },
+   {
+    "kana": "ドンドン",
+    "accent": 1,
+    "interrogative": false,
+    "pitch_hz": [
+     321.5,
+     429.7,
+     413.5,
+     318.8
+    ],
+    "dur_s": 0.42,
+    "pause_s": null
+   },
+   {
+    "kana": "ソダッテ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     249.5,
+     288.1,
+     0,
+     349.2
+    ],
+    "dur_s": 0.41,
+    "pause_s": null
+   },
+   {
+    "kana": "クネ",
+    "accent": 2,
+    "interrogative": false,
+    "pitch_hz": [
+     294.8,
+     283.0
+    ],
+    "dur_s": 0.342,
+    "pause_s": null
+   }
+  ]
+ }
+}
