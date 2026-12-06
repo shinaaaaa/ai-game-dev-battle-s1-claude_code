@@ -1,22 +1,473 @@
+import '../styles/ui.css';
 import type { AudioAPI, GameAPI, StageAPI } from '../core/contracts';
 import { bus } from '../core/events';
 import { store } from '../core/store';
+import { COLLECTIBLES } from '../data';
+import { CharaPortrait } from './Chara';
+import type { PanelId, UiCtx } from './context';
+import { el, button, iconNode, uiPrefs } from './dom';
+import { Effects } from './Effects';
+import { formatDuration, formatNumber } from './format';
+import { Hud } from './Hud';
+import { ICONS } from './icons';
+import { ModalHost } from './Modals';
+import { feverCutin, noticeCard, Notices, rebirthCutin, Roulette, Title, Toasts } from './Overlays';
+import { openCollection } from './panels/Collection';
+import { openDiary, unseenDiaryCount } from './panels/Diary';
+import { openProfile, setAffectionLevel, unseenProfileCount } from './panels/Profile';
+import { openCredits, openSettings } from './panels/Settings';
+import { openUpgrades } from './panels/Upgrades';
 
-/** STUB: UI・エフェクト担当が HUD / モーダル / キャラ表示を実装する */
+/**
+ * UI・エフェクト本体。
+ * 依存は contracts（GameAPI / StageAPI / AudioAPI）と bus / store / data のみ。
+ */
 export class UI {
+  private fx!: Effects;
+  private hud!: Hud;
+  private modals!: ModalHost;
+  private toasts!: Toasts;
+  private notices!: Notices;
+  private roulette!: Roulette;
+  private charaWrap!: HTMLElement;
+  private chara!: CharaPortrait;
+  private bubble!: HTMLElement;
+  private bubbleText!: HTMLElement;
+  private nav!: HTMLElement;
+  private badges = new Map<string, HTMLElement>();
+  private title: Title | null = null;
+  private started = false;
+  private afterStart: Array<() => void> = [];
+  private hudPending = false;
+  private sayTimer: number | undefined;
+  private typeTimer: number | undefined;
+  private exprTimer: number | undefined;
+  private lastAffLevel: number | null = null;
+  private ctx!: UiCtx;
+  /** 長押し中のポインタ */
+  private holds = new Map<number, { x: number; y: number; timer: number; started: boolean }>();
+
   constructor(private root: HTMLElement, private game: GameAPI, private stage: StageAPI, private audio: AudioAPI) {}
 
   mount(): void {
-    const hud = document.createElement('div');
-    hud.className = 'hud-stub';
-    this.root.appendChild(hud);
-    const render = () => (hud.textContent = `ゆめコイン: ${store.data.coins}`);
-    bus.on('state:changed', render);
-    render();
-    this.root.addEventListener('pointerdown', (e) => {
+    const root = this.root;
+    root.classList.add('ui-root');
+    root.innerHTML = '';
+
+    this.fx = new Effects(root);
+    this.modals = new ModalHost(root, this.audio);
+    this.toasts = new Toasts();
+    this.notices = new Notices();
+
+    this.ctx = {
+      game: this.game,
+      stage: this.stage,
+      audio: this.audio,
+      modals: this.modals,
+      fx: this.fx,
+      toast: (t, i) => this.toasts.show(t, i),
+      vibrate: (ms) => this.vibrate(ms),
+      openPanel: (id, arg) => this.openPanel(id, arg),
+      centerOf: (e) => {
+        const r = e.getBoundingClientRect();
+        return this.fx.toLocal(r.left + r.width / 2, r.top + r.height / 2);
+      },
+      refreshPrefs: () => this.refreshPrefs(),
+    };
+
+    // HUD
+    this.hud = new Hud(this.game, () => this.onFeverButton());
+    // キャラ
+    this.buildChara();
+    // 下部ナビ
+    this.buildNav();
+    // ルーレット
+    this.roulette = new Roulette(this.audio, () => this.vibrate(30));
+
+    root.append(this.hud.el, this.charaWrap, this.nav, this.notices.el, this.roulette.el, this.toasts.el);
+    // fx canvas はモーダルより上に重ねる
+    root.append(this.modals.layer, this.fx.canvas);
+
+    this.bindTap();
+    this.bindEvents();
+    this.refreshPrefs();
+    this.fx.coinValue = this.game.getDerived().coinValue;
+    this.scheduleHud();
+    window.setInterval(() => this.hud.update(), 1000);
+
+    // タイトル
+    this.title = new Title(() => this.startFromTitle(), () => openCredits(this.ctx));
+    root.append(this.title.el);
+
+    // 開発時のみ：?uifixture でダミーデータを注入
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(location.search);
+      if (q.has('uifixture')) {
+        void import('./__fixtures__/devFixtures').then((m) => m.installUiFixtures(this.game, () => this.scheduleHud()));
+      }
+      (window as any).__ui = { ui: this, bus, store };
+    }
+  }
+
+  /* ---------------- 起動・タイトル ---------------- */
+  private startFromTitle(): void {
+    if (this.started) return;
+    this.started = true;
+    void this.audio.unlock().finally(() => {
+      this.audio.playBgm('main');
+    });
+    this.audio.playSe('button');
+    this.title?.close();
+    this.title = null;
+    window.setTimeout(() => {
+      const q = this.afterStart.splice(0);
+      for (const f of q) f();
+    }, 450);
+  }
+
+  /** タイトルが閉じてから実行 */
+  private whenStarted(f: () => void): void {
+    if (this.started) f();
+    else this.afterStart.push(f);
+  }
+
+  /* ---------------- キャラ ---------------- */
+  private buildChara(): void {
+    this.charaWrap = el('div', 'chara');
+    this.chara = new CharaPortrait('chara-portrait');
+    const btn = button('chara-btn', '', 'ミルティにはなしかける');
+    const breathe = el('div', 'chara-breathe');
+    breathe.append(this.chara.el);
+    btn.append(breathe);
+    btn.addEventListener('click', () => {
       void this.audio.unlock();
-      const x = this.stage.screenToDropX(e.clientX, e.clientY);
-      if (x !== null) this.game.requestDrop(x);
+      this.charaWrap.classList.remove('poke');
+      void this.charaWrap.offsetWidth;
+      this.charaWrap.classList.add('poke');
+      const p = this.ctx.centerOf(btn);
+      this.fx.burst(p.x, p.y - 20, { count: 6, shape: ['heart', 'sparkle'], speed: 90, life: 0.7, size: 6 });
+      this.game.talkToChara();
+    });
+    this.bubble = el('div', 'bubble');
+    this.bubble.setAttribute('aria-live', 'polite');
+    this.bubbleText = el('div', 'bubble-text');
+    this.bubble.append(this.bubbleText);
+    this.bubble.addEventListener('click', () => this.hideBubble());
+    this.charaWrap.append(this.bubble, btn);
+  }
+
+  private say(text: string, expression?: string): void {
+    if (expression) {
+      this.chara.setExpression(expression);
+      clearTimeout(this.exprTimer);
+    }
+    this.charaWrap.classList.remove('talk');
+    void this.charaWrap.offsetWidth;
+    this.charaWrap.classList.add('talk');
+    clearTimeout(this.typeTimer);
+    clearTimeout(this.sayTimer);
+    this.bubble.classList.add('show');
+    this.bubbleText.textContent = '';
+    const chars = [...text];
+    let i = 0;
+    const type = () => {
+      i = Math.min(chars.length, i + 1);
+      this.bubbleText.textContent = chars.slice(0, i).join('');
+      if (i < chars.length) this.typeTimer = window.setTimeout(type, 38);
+    };
+    type();
+    const hold = Math.max(2800, chars.length * 38 + 2200);
+    this.sayTimer = window.setTimeout(() => this.hideBubble(), hold);
+    this.exprTimer = window.setTimeout(() => this.chara.setExpression(this.game.getDerived().inFever ? 'fever' : 'normal'), hold + 300);
+  }
+
+  private hideBubble(): void {
+    clearTimeout(this.typeTimer);
+    this.bubble.classList.remove('show');
+  }
+
+  /* ---------------- 下部ナビ ---------------- */
+  private buildNav(): void {
+    this.nav = el('nav', 'nav');
+    this.nav.setAttribute('aria-label', 'メニュー');
+    const items: Array<[PanelId, string, string]> = [
+      ['upgrades', 'つよくする', ICONS.wand],
+      ['collection', 'コレクション', ICONS.box],
+      ['diary', 'にっき', ICONS.book],
+      ['profile', 'ミルティ', ICONS.heart],
+      ['settings', 'せってい', ICONS.gear],
+    ];
+    for (const [id, label, icon] of items) {
+      const b = button(`nav-btn nav-${id}`, '', label);
+      const ic = el('span', 'nav-ico');
+      ic.innerHTML = icon;
+      const badge = el('span', 'nav-badge');
+      badge.hidden = true;
+      this.badges.set(id, badge);
+      b.append(ic, el('span', 'nav-label', label), badge);
+      b.addEventListener('click', () => {
+        void this.audio.unlock();
+        this.openPanel(id);
+      });
+      this.nav.append(b);
+    }
+  }
+
+  private openPanel(id: PanelId, arg?: string): void {
+    switch (id) {
+      case 'upgrades':
+        return openUpgrades(this.ctx, (arg as 'coins' | 'shards' | 'rebirth') ?? 'coins');
+      case 'collection':
+        return openCollection(this.ctx, arg);
+      case 'diary':
+        return openDiary(this.ctx, arg);
+      case 'profile':
+        return openProfile(this.ctx);
+      case 'settings':
+        return openSettings(this.ctx);
+      case 'credits':
+        return openCredits(this.ctx);
+    }
+  }
+
+  private refreshPrefs(): void {
+    this.charaWrap.classList.toggle('hidden', !uiPrefs().showChara);
+    const d = unseenDiaryCount();
+    const p = unseenProfileCount();
+    this.setBadge('diary', d);
+    this.setBadge('profile', p);
+  }
+
+  private setBadge(id: string, n: number): void {
+    const b = this.badges.get(id);
+    if (!b) return;
+    b.hidden = n <= 0;
+    b.textContent = n > 9 ? '9+' : String(n);
+  }
+
+  /* ---------------- タップ投入 ---------------- */
+  private isFreeArea(t: EventTarget | null): boolean {
+    return t === this.root || t === this.fx.canvas || (t instanceof HTMLElement && t.classList.contains('tap-through'));
+  }
+
+  private bindTap(): void {
+    const root = this.root;
+    const dropAt = (cx: number, cy: number, withFx: boolean) => {
+      const x = this.stage.screenToDropX(cx, cy);
+      if (x === null) return false;
+      this.game.requestDrop(x);
+      if (withFx) {
+        const p = this.fx.toLocal(cx, cy);
+        this.fx.tapStar(p.x, p.y);
+      }
+      return true;
+    };
+    root.addEventListener('pointerdown', (e) => {
+      if (!this.isFreeArea(e.target)) return;
+      void this.audio.unlock();
+      e.preventDefault();
+      const ok = dropAt(e.clientX, e.clientY, true);
+      if (!ok) return;
+      try {
+        root.setPointerCapture(e.pointerId);
+      } catch {
+        /* noop */
+      }
+      const h = { x: e.clientX, y: e.clientY, timer: 0, started: false };
+      const repeat = () => {
+        h.started = true;
+        dropAt(h.x, h.y, Math.random() < 0.5);
+        h.timer = window.setTimeout(repeat, 85);
+      };
+      h.timer = window.setTimeout(repeat, 320);
+      this.holds.set(e.pointerId, h);
+    });
+    root.addEventListener('pointermove', (e) => {
+      const h = this.holds.get(e.pointerId);
+      if (h) {
+        h.x = e.clientX;
+        h.y = e.clientY;
+      }
+    });
+    const end = (e: PointerEvent) => {
+      const h = this.holds.get(e.pointerId);
+      if (!h) return;
+      clearTimeout(h.timer);
+      this.holds.delete(e.pointerId);
+    };
+    root.addEventListener('pointerup', end);
+    root.addEventListener('pointercancel', end);
+    root.addEventListener('lostpointercapture', end);
+    // モーダルを開いたら長押し解除
+    window.addEventListener('blur', () => {
+      for (const h of this.holds.values()) clearTimeout(h.timer);
+      this.holds.clear();
+    });
+  }
+
+  /* ---------------- フィーバー ---------------- */
+  private onFeverButton(): void {
+    void this.audio.unlock();
+    const ok = this.game.triggerFever();
+    if (!ok) this.audio.playSe('error');
+    this.scheduleHud();
+  }
+
+  /* ---------------- イベント ---------------- */
+  private scheduleHud(): void {
+    if (this.hudPending) return;
+    this.hudPending = true;
+    requestAnimationFrame(() => {
+      this.hudPending = false;
+      this.fx.coinValue = this.game.getDerived().coinValue;
+      this.hud.update();
+    });
+  }
+
+  private vibrate(ms: number | number[]): void {
+    if (!store.settings.vibration) return;
+    try {
+      navigator.vibrate?.(ms);
+    } catch {
+      /* noop */
+    }
+  }
+
+  private local(x: number, y: number): { x: number; y: number } {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || (x === 0 && y === 0)) {
+      return { x: this.fx.width / 2, y: this.fx.height * 0.78 };
+    }
+    return this.fx.toLocal(x, y);
+  }
+
+  private bindEvents(): void {
+    bus.on('state:changed', () => this.scheduleHud());
+    bus.on('settings:changed', () => this.refreshPrefs());
+    bus.on('fever:gauge', ({ value }) => {
+      this.hud.setGauge(value);
+    });
+
+    bus.on('reward:coins', ({ amount, screenX, screenY, kind }) => {
+      this.hud.logReward(amount);
+      if (this.modals.count > 0) return;
+      const p = this.local(screenX, screenY);
+      this.fx.popCoins(p.x, p.y, amount, kind);
+    });
+
+    bus.on('reward:shards', ({ amount }) => {
+      const p = this.ctx.centerOf(this.hud.shardPill);
+      this.fx.popLabel(p.x, p.y + 30, `+${formatNumber(amount)}`, { fill: '#ffffff', stroke: '#8f7cff', size: 22 });
+      this.fx.burst(p.x, p.y, { count: 16, colors: ['#c9b6ff', '#b8dcff', '#ffffff', '#e8f7ff'], shape: ['sparkle', 'star'], speed: 140 });
+      this.scheduleHud();
+    });
+
+    bus.on('collection:new', ({ itemId }) => {
+      const def = COLLECTIBLES.find((c) => c.id === itemId);
+      const icon = def ? iconNode(def.icon) : el('span', '', '🎁');
+      const card = () =>
+        noticeCard({
+          badge: 'NEW!',
+          title: def?.name ?? 'あたらしいアイテム',
+          sub: def ? '★'.repeat(def.rarity) : 'コレクションに追加されたよ',
+          icon,
+          cls: 'notice-new',
+          onTap: () => this.openPanel('collection', itemId),
+        });
+      this.notices.push(card);
+      this.vibrate(25);
+    });
+
+    const diaryNotice = (title: string, sub: string, panel: PanelId, arg?: string) => {
+      this.notices.push(() =>
+        noticeCard({ badge: 'ひみつ', title, sub, icon: panel === 'diary' ? ICONS.book : ICONS.heart, cls: 'notice-diary', onTap: () => this.openPanel(panel, arg) }),
+      );
+      this.refreshPrefs();
+      this.vibrate(25);
+    };
+    bus.on('diary:unlocked', ({ entryId }) => diaryNotice('日記の断片を見つけた', 'にっきで読めるよ', 'diary', entryId));
+    bus.on('profile:unlocked', () => diaryNotice('ミルティのことが少しわかった', 'プロフィールが増えたよ', 'profile'));
+
+    bus.on('roulette:start', ({ resultIndex }) => this.roulette.start(resultIndex));
+    bus.on('roulette:result', ({ label }) => this.roulette.setResult(label));
+
+    bus.on('fever:start', ({ durationMs }) => {
+      feverCutin(this.root);
+      this.root.classList.add('in-fever');
+      this.fx.rain(durationMs);
+      const w = this.fx.width;
+      const h = this.fx.height;
+      for (let i = 0; i < 4; i++) this.fx.burst(w * (0.2 + i * 0.2), h * 0.45, { count: 18, speed: 260, life: 1.1 });
+      this.chara.setExpression('fever');
+      this.vibrate([40, 40, 60]);
+      this.scheduleHud();
+    });
+    bus.on('fever:end', () => {
+      this.root.classList.remove('in-fever');
+      this.fx.stopRain();
+      this.chara.setExpression('normal');
+      this.toasts.show('スターシャワーおしまい！', '🌠');
+      this.scheduleHud();
+    });
+
+    bus.on('toast', ({ text, icon }) => this.toasts.show(text, icon));
+
+    bus.on('chara:say', ({ text, expression }) => {
+      if (!text) return;
+      this.say(text, expression);
+    });
+
+    bus.on('affection:changed', ({ level }) => {
+      setAffectionLevel(level);
+      if (this.charaWrap.classList.contains('hidden')) {
+        this.fx.hearts(this.fx.width * 0.8, this.fx.height * 0.25, 5);
+      } else {
+        const p = this.ctx.centerOf(this.charaWrap);
+        this.fx.hearts(p.x, p.y - 10, 7);
+      }
+      if (this.lastAffLevel !== null && level > this.lastAffLevel) {
+        const p = this.ctx.centerOf(this.charaWrap);
+        this.fx.popLabel(p.x - 30, p.y - 40, `なかよし Lv.${level}`, { stroke: '#ff6fa5', size: 18, life: 1.8 });
+        this.vibrate(30);
+      }
+      this.lastAffLevel = level;
+    });
+
+    bus.on('rebirth', ({ count }) => {
+      this.modals.closeAll();
+      rebirthCutin(this.root, count);
+      this.fx.burst(this.fx.width / 2, this.fx.height * 0.42, { count: 60, speed: 320, life: 1.6, colors: ['#fff3a8', '#c9b6ff', '#ffffff', '#b8dcff'] });
+      this.vibrate([60, 60, 120]);
+      this.scheduleHud();
+    });
+
+    bus.on('offline:reward', ({ amount, seconds }) => {
+      this.whenStarted(() => this.showOffline(amount, seconds));
+    });
+  }
+
+  private showOffline(amount: number, seconds: number): void {
+    const box = el('div', 'offline');
+    const portrait = new CharaPortrait('offline-chara');
+    portrait.setExpression('smile');
+    const amt = el('div', 'offline-amount');
+    const ic = el('span', 'hud-ico');
+    ic.innerHTML = ICONS.coin;
+    amt.append(ic, el('b', '', `+${formatNumber(amount)}`));
+    box.append(
+      portrait.el,
+      el('p', 'offline-lead', `${formatDuration(seconds)} のあいだ、ミルティがおるすばんしていたよ。`),
+      el('div', 'offline-cap', 'あつまったゆめコイン'),
+      amt,
+    );
+    const ok = button('btn btn-primary btn-big', 'ありがとう！', 'うけとる');
+    const m = this.modals.open({ title: 'おかえりなさい！', kind: 'dialog', content: box, actions: [ok], noClose: true, cls: 'dialog-offline' });
+    ok.addEventListener('click', () => {
+      this.audio.playSe('collectBig');
+      const p = this.ctx.centerOf(this.hud.coinPill);
+      this.fx.burst(this.fx.width / 2, this.fx.height / 2, { count: 40, speed: 280, life: 1.2 });
+      this.fx.burst(p.x, p.y, { count: 16, speed: 120, colors: ['#fff3a8', '#ffe27a', '#ffffff'] });
+      m.close(true);
+      this.scheduleHud();
     });
   }
 }
