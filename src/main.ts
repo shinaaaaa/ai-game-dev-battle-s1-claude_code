@@ -4,6 +4,7 @@ import { Stage } from './stage/Stage';
 import { AudioManager } from './audio/AudioManager';
 import { Game } from './game/Game';
 import { UI } from './ui/UI';
+import { mountDebugPanel } from './debug/DebugPanel';
 
 async function boot() {
   store.load();
@@ -18,6 +19,7 @@ async function boot() {
   const ui = new UI(uiEl, game, stage, audio);
   ui.mount();
   game.start();
+  mountDebugPanel(uiEl, game, stage);
 
   app.classList.add('ready');
   // デバッグ用にグローバル公開（本番でも害はない。QAが Playwright から操作する）
