@@ -130,6 +130,11 @@ export class Game implements GameAPI {
     if (!restored) this.stage.fillInitialBoard();
     this.applyStageParams();
 
+    // フィーバー中にリロード／タブが破棄された場合は残り時間から再開する
+    // （発動時にゲージは 0 になっているので、再開しないとフィーバーが丸ごと失われる）
+    const feverRemain = d.stats.feverRemainMs ?? 0;
+    if (Number.isFinite(feverRemain) && feverRemain > 0) this.resumeFever(feverRemain);
+
     this.unsubs.push(
       bus.on('coin:collected', (p) => this.onCoinCollected(p.kind, p.screenX, p.screenY)),
       bus.on('coin:lost', (p) => this.onCoinLost(p.kind)),
@@ -537,6 +542,16 @@ export class Game implements GameAPI {
     this.markDirty(true);
   }
 
+  /** セーブから復元したフィーバーを残り時間で再開（回数・ゲージは変更しない） */
+  private resumeFever(remainMs: number): void {
+    this.inFever = true;
+    this.feverEndAt = this.clock + Math.min(remainMs, this.stats.feverDurationMs + 60_000);
+    this.feverAcc = 0;
+    this.stage.setFever(true);
+    this.audio.playBgm('fever');
+    bus.emit('fever:start', { durationMs: this.feverEndAt - this.clock });
+  }
+
   private endFever(): void {
     if (!this.inFever) return;
     this.inFever = false;
@@ -876,6 +891,7 @@ export class Game implements GameAPI {
   // ───────────────────────── セーブ ─────────────────────────
 
   save(): void {
+    store.data.stats.feverRemainMs = this.inFever ? Math.max(0, Math.round(this.feverEndAt - this.clock)) : 0;
     try {
       store.data.board = this.stage.getSnapshot();
     } catch (e) {

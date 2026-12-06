@@ -432,8 +432,18 @@ export class UI {
     bus.on('roulette:result', ({ label }) => this.roulette.setResult(label));
 
     bus.on('fever:start', ({ durationMs }) => {
-      feverCutin(this.root);
       this.root.classList.add('in-fever');
+      this.chara.setExpression('fever');
+      this.scheduleHud();
+      if (!this.started) {
+        // リロード後のフィーバー再開：タイトルの上に演出を出さず、開始後に残り時間ぶんの雨だけ降らせる
+        this.whenStarted(() => {
+          const d = this.game.getDerived();
+          if (d.inFever) this.fx.rain(d.feverRemainMs);
+        });
+        return;
+      }
+      feverCutin(this.root);
       this.fx.rain(durationMs);
       const w = this.fx.width;
       const h = this.fx.height;

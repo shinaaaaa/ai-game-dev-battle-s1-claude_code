@@ -307,4 +307,28 @@ describe('Game', () => {
     expect(store.data.coins).toBe(BALANCE.startCoins);
     expect(game.getDerived().inFever).toBe(false);
   });
+  it('fever survives save → reload (resumes with remaining time)', () => {
+    game.start();
+    game.debug.forceFever();
+    game.tick(3000);
+    game.save();
+    const remain = store.data.stats.feverRemainMs ?? 0;
+    expect(remain).toBeGreaterThan(5000);
+    game.dispose();
+    // リロード相当：同じセーブで新しい Game を起動
+    const stage2 = mockStage();
+    const audio2 = mockAudio();
+    const fs = record('fever:start');
+    game = new Game(stage2, audio2, { autoLoop: false, rng: seeded(3), data: { collectibles, diary, profile, voiceLines } });
+    game.start();
+    expect(game.getDerived().inFever).toBe(true);
+    expect(stage2.fever).toBe(true);
+    expect(fs[0].durationMs).toBe(remain);
+    const count = store.data.feverCount;
+    game.tick(remain + 100);
+    expect(game.getDerived().inFever).toBe(false);
+    expect(store.data.feverCount).toBe(count);
+    game.save();
+    expect(store.data.stats.feverRemainMs).toBe(0);
+  });
 });
