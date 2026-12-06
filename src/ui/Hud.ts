@@ -107,6 +107,14 @@ export class Hud {
     this.update();
   }
 
+  /** カウントアップをせずに現在の所持数を表示する（起動直後：セーブ移行で所持数が大きく変わった場合など） */
+  snapCoins(): void {
+    if (this.countRaf) cancelAnimationFrame(this.countRaf);
+    this.countRaf = 0;
+    this.shownCoins = this.targetCoins = store.data.coins;
+    this.coinNum.textContent = formatNumber(this.shownCoins);
+  }
+
   setGauge(v: number): void {
     this.gauge = Math.max(0, Math.min(1, v));
     this.update();
