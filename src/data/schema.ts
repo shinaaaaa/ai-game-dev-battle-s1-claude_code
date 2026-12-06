@@ -16,7 +16,39 @@ export type UnlockCondition =
   | { type: 'rebirths'; value: number }
   | { type: 'upgradeLevel'; upgradeId: string; value: number }
   | { type: 'stat'; key: string; value: number }
+  /** ミッション（おねがいごと）を達成済み（done）か。ID は src/game/missions.ts */
+  | { type: 'mission'; missionId: string }
+  /** 衣装を獲得済みか（SaveData.outfits に含まれる） */
+  | { type: 'outfit'; outfitId: string }
   | { type: 'all'; conditions: UnlockCondition[] };
+
+/**
+ * ナラティブ側の解放条件で使う `stat` キー（SaveData.stats の累計値）。
+ * docs/BALANCE.md §5（ロジック担当）の定義に合わせる。
+ * - dropped: 累計投入回数（手動＋オート）
+ * - chuckerIn: ほしのゲート入賞の累計
+ * - slotSpins / slotWins: スロット回転数 / 当たり回数
+ * - jackpotStarts / jackpotWins: ムーンジャックポット抽選に入った回数 / 当選回数
+ * - sugarEarned: 累計スターシュガー獲得（全転生通算）
+ * - exchanged: おかし工房で両替したゆめコインの累計枚数
+ * - omake: ミルティのおまけを受け取った回数
+ * - itemsCollected: たからもの入手の延べ数
+ * - missionsClaimed: ミッション報酬を受け取った数
+ */
+export type NarrativeStatKey =
+  | 'dropped' | 'chuckerIn' | 'slotSpins' | 'slotWins' | 'jackpotStarts' | 'jackpotWins'
+  | 'sugarEarned' | 'exchanged' | 'omake' | 'itemsCollected' | 'missionsClaimed';
+
+/** 衣装 ID（ゲーム内で獲得できる着せ替え） */
+export type OutfitId = 'default' | 'pajama' | 'magical' | 'gothic' | 'yukata';
+
+/** コレクションのセット（ボーナスの実効果はロジック側で接続） */
+export interface CollectionSet {
+  id: string;
+  name: string;
+  itemIds: string[];
+  bonusText: string;
+}
 
 export interface CollectibleDef {
   id: string;
@@ -55,7 +87,9 @@ export interface ProfileEntry {
 
 export type VoiceTrigger =
   | 'title' | 'start' | 'return' | 'tap' | 'collectBig' | 'feverStart' | 'feverEnd'
-  | 'jackpot' | 'roulette' | 'upgrade' | 'newItem' | 'diary' | 'idle' | 'empty' | 'rebirth' | 'affectionUp';
+  | 'jackpot' | 'roulette' | 'upgrade' | 'newItem' | 'diary' | 'idle' | 'empty' | 'rebirth' | 'affectionUp'
+  // 第2イテレーション
+  | 'chucker' | 'slotReach' | 'slotWin' | 'slotLose' | 'mission' | 'outfit' | 'sugarExchange';
 
 export interface VoiceLine {
   id: string;            // 音声ファイル名にも使う（public/assets/voice/<id>.ogg）
