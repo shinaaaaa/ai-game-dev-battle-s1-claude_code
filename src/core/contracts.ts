@@ -30,7 +30,7 @@ export interface StageAPI {
   setQuality(q: QualityLevel): void;
   /** 盤面のコイン数（パフォーマンス制御・オート投入制御用） */
   getCoinCount(): number;
-  /** 画面座標(px)を投入口 xNorm (-1..1) に変換。投入口外なら null */
+  /** 画面座標(clientX/Y, px)を投入口 xNorm (-1..1) に変換。投入口外なら null */
   screenToDropX(clientX: number, clientY: number): number | null;
   getSnapshot(): BoardSnapshot;
   restoreSnapshot(s: BoardSnapshot): void;
@@ -38,6 +38,10 @@ export interface StageAPI {
   fillInitialBoard(): void;
   /** 一時停止（タブ非表示時など） */
   setPaused(paused: boolean): void;
+  /** 背景の考察用小物のヒット判定。当たったオブジェクトのキー（BACKDROP_NOTES.object）を返す */
+  pickBackdrop(clientX: number, clientY: number): string | null;
+  /** コイン着地などの衝突時フック（Audio の clink SE に接続する） */
+  onImpact?: (intensity: number) => void;
 }
 
 export type SeId =

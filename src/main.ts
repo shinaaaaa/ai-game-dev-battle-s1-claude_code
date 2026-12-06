@@ -15,6 +15,7 @@ async function boot() {
   const stage = new Stage();
   await stage.init(stageEl);
   const audio = new AudioManager();
+  stage.onImpact = (v) => audio.playSe('clink', { volume: 0.25 + 0.75 * v, rate: 0.9 + Math.random() * 0.3 });
   const game = new Game(stage, audio);
   const ui = new UI(uiEl, game, stage, audio);
   ui.mount();

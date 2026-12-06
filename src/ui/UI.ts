@@ -289,7 +289,7 @@ export class UI {
       void this.audio.unlock();
       e.preventDefault();
       // 背景小物のタップ（Stage が対応していれば）。小物ならコインは投入しない
-      const key = (this.stage as any).pickBackdrop?.(e.clientX, e.clientY) as string | null | undefined;
+      const key = this.stage.pickBackdrop(e.clientX, e.clientY);
       if (key) {
         this.showBackdropNote(key, e.clientX, e.clientY);
         return;
