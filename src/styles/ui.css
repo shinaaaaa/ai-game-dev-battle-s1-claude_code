@@ -997,3 +997,31 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-root *, .ui-root *::before, .ui-root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+.prof-aff-name { font-size: 1.05em; color: #ff6fa5; }
+.prof-aff-num { width: 100%; font-size: 0.85em; color: var(--c-ink-soft); }
+
+/* 背景小物のメモ */
+.memo {
+  position: absolute; z-index: 45; width: 62%;
+  padding: 1.1em 1em 0.8em;
+  background: repeating-linear-gradient(#fffdf4 0 1.7em, #f6e7d8 1.7em calc(1.7em + 1px)) 0 0.8em / 100% auto, #fffdf4;
+  border-radius: 0.4em;
+  box-shadow: 0 6px 16px rgba(120, 80, 150, 0.3), 0 1px 0 #efdcc8;
+  transform: rotate(-2.5deg) scale(0.8); opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s;
+  pointer-events: auto; cursor: pointer;
+}
+.memo.in { transform: rotate(-2.5deg); opacity: 1; }
+.memo-tape { position: absolute; left: 50%; top: -0.6em; width: 4.5em; height: 1.3em; margin-left: -2.25em; background: rgba(201, 182, 255, 0.7); transform: rotate(3deg); border-radius: 2px; }
+.memo-text { margin: 0; font-size: 0.86em; line-height: 1.7em; font-weight: 600; color: #6a5585; }
+
+/* ---- layout tuning ---- */
+.toast-stack { top: auto; bottom: calc(var(--safe-b) + 24%); }
+.notice-stack { top: 35%; width: 56%; gap: 6px; }
+.notice { padding: 0.4em 0.7em 0.4em 0.4em; gap: 0.5em; }
+.notice-ico { width: 2.3em; height: 2.3em; font-size: 1.35em; border-radius: 0.8em; }
+.notice-title { font-size: 0.85em; }
+.title-moon { top: 3%; right: 5%; width: 19%; }
+.title-logo { margin-top: calc(var(--safe-t) + 17%); }
+.title-chara { bottom: 21%; width: 54%; }
+.title-start { bottom: calc(var(--safe-b) + 15.5%); }

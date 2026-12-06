@@ -1,12 +1,13 @@
 import { store } from '../../core/store';
-import { COLLECTIBLES } from '../../data';
+import { COIN_INFO, COLLECTIBLES } from '../../data';
+import type { CoinKind } from '../../core/types';
 import type { CollectibleDef } from '../../data/schema';
 import type { UiCtx } from '../context';
 import { el, button, iconNode } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
 
-type Cat = 'all' | CollectibleDef['category'];
+type Cat = 'all' | CollectibleDef['category'] | 'coins';
 const CATS: Array<[Cat, string]> = [
   ['all', 'すべて'],
   ['sweets', 'スイーツ'],
@@ -14,7 +15,10 @@ const CATS: Array<[Cat, string]> = [
   ['memento', '思い出'],
   ['unicorn', 'ユニコーン'],
   ['moon', 'つき'],
+  ['coins', 'コイン'],
 ];
+const COIN_ICON: Record<CoinKind, string> = { dream: '🪙', star: '⭐', moon: '🌙', heart: '💗', unicorn: '🦄', rainbow: '🌈' };
+const COIN_COLOR: Record<CoinKind, string> = { dream: '#fff3a8', star: '#ffe680', moon: '#d9ccff', heart: '#ffb7d5', unicorn: '#e3d6ff', rainbow: '#b5f0e0' };
 
 export const CATEGORY_LABEL: Record<CollectibleDef['category'], string> = {
   sweets: 'スイーツ',
@@ -49,7 +53,7 @@ export function openCollection(ctx: UiCtx, focusId?: string): void {
   const presentCats = new Set(COLLECTIBLES.map((c) => c.category));
   const chipBtns: Array<[Cat, HTMLButtonElement]> = [];
   for (const [id, label] of CATS) {
-    if (id !== 'all' && !presentCats.has(id)) continue;
+    if (id !== 'all' && id !== 'coins' && !presentCats.has(id)) continue;
     const b = button('chip', label, `${label}で絞り込み`);
     b.addEventListener('click', () => {
       cat = id;
@@ -88,6 +92,27 @@ export function openCollection(ctx: UiCtx, focusId?: string): void {
       b.setAttribute('aria-pressed', String(id === cat));
     }
     grid.innerHTML = '';
+    if (cat === 'coins') {
+      for (const k of Object.keys(COIN_INFO) as CoinKind[]) {
+        const info = COIN_INFO[k];
+        const card = button('col-card got', '', info.name);
+        const ic = el('div', 'col-ico');
+        ic.style.setProperty('--item', COIN_COLOR[k]);
+        ic.append(iconNode(COIN_ICON[k]));
+        card.append(ic, el('div', 'col-name', info.name));
+        card.addEventListener('click', () => {
+          const box = el('div', 'col-detail');
+          const big = el('div', 'col-detail-ico');
+          big.style.setProperty('--item', COIN_COLOR[k]);
+          big.append(iconNode(COIN_ICON[k]));
+          for (let i = 0; i < 5; i++) big.append(el('i', 'twinkle'));
+          box.append(big, el('div', 'col-detail-name', info.name), el('div', 'col-detail-count', info.description), el('p', 'col-detail-flavor', info.flavor));
+          ctx.modals.open({ title: info.name, kind: 'dialog', content: box, cls: 'dialog-item' });
+        });
+        grid.append(card);
+      }
+      return;
+    }
     const items = COLLECTIBLES.filter((c) => cat === 'all' || c.category === cat);
     if (!items.length) {
       grid.append(el('div', 'empty', 'まだなにも見つかっていないみたい…'));

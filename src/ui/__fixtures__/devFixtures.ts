@@ -53,6 +53,17 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
     store.data.profileUnlocked = ['fx_p0', 'fx_p1', 'fx_p2'];
   }
 
+  // 実データがある場合：一部を入手済み・解放済みにする
+  if (!Object.keys(store.data.collection).length) {
+    COLLECTIBLES.forEach((c, i) => {
+      if (i % 3 !== 2) store.data.collection[c.id] = { count: (i * 7) % 13 + 1, firstAt: Date.now() - i * 86400000 };
+    });
+  }
+  if (!store.data.diaryUnlocked.length) store.data.diaryUnlocked = DIARY.slice(0, 5).map((d) => d.id);
+  if (!store.data.profileUnlocked.length) store.data.profileUnlocked = PROFILE.slice(0, 6).map((p) => p.id);
+  if (!store.data.affection) store.data.affection = 35;
+  if (!store.data.moonShards) store.data.moonShards = 12;
+
   // 疑似アップグレード
   const defs = [
     { id: 'value', name: 'ゆめの重さ', description: 'コイン1まいの価値があがる', icon: '🪙', currency: 'coins' as const, base: 50, max: 50 },

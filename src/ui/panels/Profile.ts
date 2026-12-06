@@ -1,5 +1,5 @@
 import { store } from '../../core/store';
-import { PROFILE } from '../../data';
+import { AFFECTION_LEVELS, PROFILE } from '../../data';
 import { CharaPortrait } from '../Chara';
 import type { UiCtx } from '../context';
 import { el, uiPrefs, saveUiPrefs } from '../dom';
@@ -11,10 +11,20 @@ export function unseenProfileCount(): number {
   return (store.data.profileUnlocked ?? []).filter((id) => !seen.has(id) && PROFILE.some((p) => p.id === id)).length;
 }
 
-/** なかよし度 → 表示用レベル（game側の level が来るまでの目安） */
-let lastAffectionLevel: number | null = null;
-export function setAffectionLevel(lv: number): void {
-  lastAffectionLevel = lv;
+/** なかよし度の段階：現在値以下で最大のしきい値の段階（AFFECTION_LEVELS は threshold 昇順） */
+export function affectionStage(value: number): { index: number; name: string; next: number | null } {
+  let index = -1;
+  let best = -Infinity;
+  let next: number | null = null;
+  AFFECTION_LEVELS.forEach((l, i) => {
+    if (l.threshold <= value && l.threshold >= best) {
+      best = l.threshold;
+      index = i;
+    } else if (l.threshold > value && (next === null || l.threshold < next)) {
+      next = l.threshold;
+    }
+  });
+  return { index: Math.max(0, index), name: index >= 0 ? AFFECTION_LEVELS[index].name : '', next };
 }
 
 export function openProfile(ctx: UiCtx): void {
@@ -27,14 +37,19 @@ export function openProfile(ctx: UiCtx): void {
   head.append(el('div', 'prof-kana', 'ミルティ・ルミエール'), el('div', 'prof-en', 'Milty Lumière'), el('div', 'prof-role', '見習い魔法菓子職人'));
   const aff = el('div', 'prof-aff');
   const affVal = store.data.affection ?? 0;
+  const st = affectionStage(affVal);
   const hearts = el('div', 'prof-hearts');
-  const lv = lastAffectionLevel ?? Math.min(10, Math.floor(Math.sqrt(affVal / 10)));
-  for (let i = 0; i < 5; i++) {
-    const h = el('span', `ph ${i < Math.ceil(lv / 2) ? 'on' : ''}`);
+  const maxHearts = Math.max(1, AFFECTION_LEVELS.length - 1);
+  for (let i = 0; i < maxHearts; i++) {
+    const h = el('span', `ph ${i < st.index ? 'on' : ''}`);
     h.innerHTML = ICONS.heart;
     hearts.append(h);
   }
-  aff.append(el('span', 'prof-aff-label', 'なかよし度'), hearts, el('b', 'prof-aff-num', formatNumber(affVal)));
+  hearts.setAttribute('aria-label', `なかよし段階 ${st.index + 1} / ${AFFECTION_LEVELS.length}`);
+  aff.append(el('span', 'prof-aff-label', 'なかよし度'), el('b', 'prof-aff-name', st.name || '？？？'), hearts);
+  aff.append(
+    el('span', 'prof-aff-num', st.next !== null ? `${formatNumber(affVal)} / つぎまで あと ${formatNumber(st.next - affVal)}` : `${formatNumber(affVal)}`),
+  );
   card.append(portrait.el, head, aff);
 
   const table = el('dl', 'prof-table');

@@ -2,7 +2,7 @@ import '../styles/ui.css';
 import type { AudioAPI, GameAPI, StageAPI } from '../core/contracts';
 import { bus } from '../core/events';
 import { store } from '../core/store';
-import { COLLECTIBLES } from '../data';
+import { BACKDROP_NOTES, COLLECTIBLES } from '../data';
 import { CharaPortrait } from './Chara';
 import type { PanelId, UiCtx } from './context';
 import { el, button, iconNode, uiPrefs } from './dom';
@@ -14,7 +14,7 @@ import { ModalHost } from './Modals';
 import { feverCutin, noticeCard, Notices, rebirthCutin, Roulette, Title, Toasts } from './Overlays';
 import { openCollection } from './panels/Collection';
 import { openDiary, unseenDiaryCount } from './panels/Diary';
-import { openProfile, setAffectionLevel, unseenProfileCount } from './panels/Profile';
+import { affectionStage, openProfile, unseenProfileCount } from './panels/Profile';
 import { openCredits, openSettings } from './panels/Settings';
 import { openUpgrades } from './panels/Upgrades';
 
@@ -91,6 +91,7 @@ export class UI {
     this.bindTap();
     this.bindEvents();
     this.refreshPrefs();
+    this.lastAffLevel = affectionStage(store.data.affection ?? 0).index;
     this.fx.coinValue = this.game.getDerived().coinValue;
     this.scheduleHud();
     window.setInterval(() => this.hud.update(), 1000);
@@ -266,6 +267,12 @@ export class UI {
       if (!this.isFreeArea(e.target)) return;
       void this.audio.unlock();
       e.preventDefault();
+      // 背景小物のタップ（Stage が対応していれば）。小物ならコインは投入しない
+      const key = (this.stage as any).pickBackdrop?.(e.clientX, e.clientY) as string | null | undefined;
+      if (key) {
+        this.showBackdropNote(key, e.clientX, e.clientY);
+        return;
+      }
       const ok = dropAt(e.clientX, e.clientY, true);
       if (!ok) return;
       try {
@@ -416,20 +423,21 @@ export class UI {
       this.say(text, expression);
     });
 
-    bus.on('affection:changed', ({ level }) => {
-      setAffectionLevel(level);
+    bus.on('affection:changed', ({ value }) => {
+      const stage = affectionStage(value);
       if (this.charaWrap.classList.contains('hidden')) {
         this.fx.hearts(this.fx.width * 0.8, this.fx.height * 0.25, 5);
       } else {
         const p = this.ctx.centerOf(this.charaWrap);
         this.fx.hearts(p.x, p.y - 10, 7);
       }
-      if (this.lastAffLevel !== null && level > this.lastAffLevel) {
+      if (this.lastAffLevel !== null && stage.index > this.lastAffLevel) {
         const p = this.ctx.centerOf(this.charaWrap);
-        this.fx.popLabel(p.x - 30, p.y - 40, `なかよし Lv.${level}`, { stroke: '#ff6fa5', size: 18, life: 1.8 });
+        this.fx.popLabel(Math.min(p.x - 30, this.fx.width - 120), p.y - 40, `なかよし度UP！`, { stroke: '#ff6fa5', size: 18, life: 2 });
+        this.toasts.show(`ミルティと「${stage.name}」になった！`, '💗');
         this.vibrate(30);
       }
-      this.lastAffLevel = level;
+      this.lastAffLevel = stage.index;
     });
 
     bus.on('rebirth', ({ count }) => {
@@ -443,6 +451,42 @@ export class UI {
     bus.on('offline:reward', ({ amount, seconds }) => {
       this.whenStarted(() => this.showOffline(amount, seconds));
     });
+  }
+
+  /** 背景小物のメモ（同じ object で minRebirths <= 現在の転生回数 の最大のもの） */
+  private memoEl: HTMLElement | null = null;
+  private memoTimer: number | undefined;
+  private showBackdropNote(object: string, cx: number, cy: number): void {
+    const r = store.data.rebirths ?? 0;
+    let note: (typeof BACKDROP_NOTES)[number] | null = null;
+    for (const n of BACKDROP_NOTES) {
+      if (n.object === object && n.minRebirths <= r && (!note || n.minRebirths >= note.minRebirths)) note = n;
+    }
+    if (!note) return;
+    this.audio.playSe('button');
+    this.memoEl?.remove();
+    clearTimeout(this.memoTimer);
+    const memo = el('div', 'memo');
+    memo.setAttribute('role', 'status');
+    memo.append(el('i', 'memo-tape'), el('p', 'memo-text', note.text));
+    const p = this.fx.toLocal(cx, cy);
+    const w = this.fx.width;
+    const h = this.fx.height;
+    memo.style.left = `${Math.max(8, Math.min(w * 0.36, p.x - w * 0.3))}px`;
+    const below = p.y < h * 0.5;
+    if (below) memo.style.top = `${Math.min(h * 0.7, p.y + 16)}px`;
+    else memo.style.bottom = `${Math.min(h * 0.7, h - p.y + 16)}px`;
+    memo.addEventListener('click', () => close());
+    this.root.append(memo);
+    this.memoEl = memo;
+    requestAnimationFrame(() => memo.classList.add('in'));
+    const close = () => {
+      memo.classList.remove('in');
+      window.setTimeout(() => memo.remove(), 250);
+      if (this.memoEl === memo) this.memoEl = null;
+    };
+    this.memoTimer = window.setTimeout(close, Math.max(4000, note.text.length * 110));
+    this.fx.burst(p.x, p.y, { count: 6, shape: 'sparkle', speed: 80, life: 0.6, size: 5 });
   }
 
   private showOffline(amount: number, seconds: number): void {
