@@ -42,6 +42,7 @@ const CANDY = [
   ['#c8f8e8', '#5fd3b3'], // mint
   ['#d4eeff', '#7cc0ff'], // sky
   ['#fff6b8', '#ffc94d'], // lemon
+  ['#ffffff', '#ffe3f1'], // white
 ];
 function candyGradients(prefix) {
   return CANDY.map(([a, b], i) => `<linearGradient id="${prefix}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('') +
@@ -102,7 +103,7 @@ function logo() {
   const sub = 'ミルティと月のおかしやさん';
   const s = puffyText(sub, G800, {
     x0: 500 - (13 * 41) / 2, y: 432, size: 40, gap: 41, prefix: 'c', idp: 's',
-    outline: 10, white: 6, colorOf: (i) => (i < 5 ? 1 : i < 7 ? 4 : 0),
+    outline: 7, white: 2, colorOf: () => 5,
   });
   const tilde = (cx, cy) => `<path d="M${cx - 16},${cy + 4}Q${cx - 8},${cy - 10} ${cx},${cy}Q${cx + 8},${cy + 10} ${cx + 16},${cy - 4}" fill="none" stroke="${LINE}" stroke-width="11" stroke-linecap="round"/><path d="M${cx - 16},${cy + 4}Q${cx - 8},${cy - 10} ${cx},${cy}Q${cx + 8},${cy + 10} ${cx + 16},${cy - 4}" fill="none" stroke="#ffb8d9" stroke-width="5" stroke-linecap="round"/>`;
   const ribbon = `
@@ -201,7 +202,7 @@ function starShower() {
   for (let i = 0; i < 16; i++) {
     const x = 60 + rnd() * 1080;
     const y = 40 + rnd() * 560;
-    const s = 10 + rnd() * 16;
+    const s = 16 + rnd() * 22;
     const len = 90 + rnd() * 140;
     const c = cols[i % cols.length];
     streaks += `<path d="M${r1(x)},${r1(y)}L${r1(x + len * 0.8)},${r1(y - len * 0.6)}" stroke="url(#tail)" stroke-width="${r1(s * 0.9)}" stroke-linecap="round"/>` + puffyStar(r1(x), r1(y), r1(s), c, 2.5);

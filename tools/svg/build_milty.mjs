@@ -619,3 +619,44 @@ for (const name of Object.keys(EXPR)) {
   writeFileSync(resolve(OUT, `milty_${name}.svg`), svg);
   console.log(`milty_${name}.svg  ${(svg.length / 1024).toFixed(1)}KB`);
 }
+
+// ---------- 顔アップの丸アイコン（UI 用） ----------
+function headLayers(name) {
+  const ex = EXPR[name];
+  return `<g transform="translate(300 300) scale(.93) translate(-300 -300)">${hairTails(false)}${HAIR_BACK}</g>
+${NECK}${BODICE}${COLLAR}
+<g transform="translate(300 300) scale(.93) translate(-300 -300)">
+${FACE}<g>${ex.face()}</g>${BANGS}<g opacity=".9">${brows(ex.brow)}</g>${HEADBAND}${HAIR_ORNAMENTS}
+</g>`;
+}
+function headIcon({ size, bgA, bgB, title }) {
+  const c = size / 2;
+  const R = size * 0.46;
+  const k = size / 280;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+<title>${title}</title>${DEFS}
+<defs>
+ <radialGradient id="iconBg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="${bgA}"/><stop offset="1" stop-color="${bgB}"/></radialGradient>
+ <clipPath id="iconClip"><circle cx="${c}" cy="${c}" r="${R}"/></clipPath>
+</defs>
+<circle cx="${c}" cy="${r1(c + size * 0.02)}" r="${R}" fill="${C.line}" opacity=".25"/>
+<circle cx="${c}" cy="${c}" r="${R}" fill="url(#iconBg)"/>
+<g clip-path="url(#iconClip)">
+ ${sparkle(c - R * 0.7, c - R * 0.45, size * 0.04)}${sparkle(c + R * 0.72, c + R * 0.1, size * 0.03)}
+ <g transform="translate(${c} ${r1(c + size * 0.1)}) scale(${r1(k * 100) / 100}) translate(-300 -205)">${headLayers('smile')}</g>
+</g>
+<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${C.line}" stroke-width="${r1(size * 0.03)}"/>
+<circle cx="${c}" cy="${c}" r="${r1(R - size * 0.035)}" fill="none" stroke="#fff" stroke-width="${r1(size * 0.02)}" stroke-dasharray="${r1(size * 0.01)} ${r1(size * 0.05)}" stroke-linecap="round" opacity=".95"/>
+</svg>
+`;
+}
+const IMG_OUT = resolve(ROOT, 'public/assets/img');
+mkdirSync(IMG_OUT, { recursive: true });
+for (const [file, opts] of [
+  ['milty_icon.svg', { size: 256, bgA: '#fff4fb', bgB: '#d9c6ff', title: 'ミルティ' }],
+  ['icon_milty.svg', { size: 128, bgA: '#ffe6f3', bgB: '#ffb3d6', title: 'ミルティ' }],
+]) {
+  const svg = uniquifyIds(headIcon(opts), file.replace('.svg', '')).replace(/\n\s+/g, '\n');
+  writeFileSync(resolve(IMG_OUT, file), svg);
+  console.log(`${file}  ${(svg.length / 1024).toFixed(1)}KB`);
+}
