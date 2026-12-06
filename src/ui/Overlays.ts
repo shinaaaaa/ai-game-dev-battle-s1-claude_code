@@ -9,14 +9,27 @@ export class Toasts {
     this.el = el('div', 'toast-stack');
     this.el.setAttribute('aria-live', 'polite');
   }
+  private last: { el: HTMLElement; text: string; timer: number } | null = null;
+
   show(text: string, icon?: string): void {
+    // 同じ文言が続けて来たら（長押し中の「まだコインがうごいてるよ」など）積み増さずに表示時間だけ延ばす
+    const prev = this.last;
+    if (prev && prev.text === text && prev.el.isConnected && !prev.el.classList.contains('out')) {
+      clearTimeout(prev.timer);
+      prev.timer = this.hideLater(prev.el);
+      return;
+    }
     const t = el('div', 'toast');
     if (icon) t.append(el('span', 'toast-ico', icon));
     t.append(el('span', 'toast-text', text));
     this.el.append(t);
     while (this.el.children.length > 3) this.el.firstElementChild!.remove();
     requestAnimationFrame(() => t.classList.add('in'));
-    window.setTimeout(() => {
+    this.last = { el: t, text, timer: this.hideLater(t) };
+  }
+
+  private hideLater(t: HTMLElement): number {
+    return window.setTimeout(() => {
       t.classList.remove('in');
       t.classList.add('out');
       window.setTimeout(() => t.remove(), 300);
