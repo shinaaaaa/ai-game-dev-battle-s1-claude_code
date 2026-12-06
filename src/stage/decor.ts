@@ -33,6 +33,11 @@ export const CANOPY = {
 };
 
 /** 屋根のローカル座標 → ワールド座標 */
+/** マージ用に非インデックス化（ExtrudeGeometry など元から非インデックスのものは three が警告を出すのでそのまま） */
+function flat(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  return g.index ? g.toNonIndexed() : g;
+}
+
 export function canopyMatrix(): THREE.Matrix4 {
   return new THREE.Matrix4().makeRotationX(CANOPY.tilt).setPosition(CANOPY.x, CANOPY.y, CANOPY.z);
 }
@@ -98,7 +103,7 @@ function buildCanopy(): THREE.Mesh {
   const val = new THREE.CylinderGeometry(r, r, valance, 40, 1, true);
   val.translate(0, valance / 2, 0);
   remapV(val, 0, 0.3);
-  const g = mergeGeometries([roof.toNonIndexed(), val.toNonIndexed()], false)!;
+  const g = mergeGeometries([flat(roof), flat(val)], false)!;
   g.scale(1, 1, squash);
   g.computeVertexNormals();
   const tex = canopyTexture();
@@ -216,23 +221,23 @@ function lollipop(x: number, y: number, z: number, r: number, a: string, b: stri
   }
   disc.setAttribute('color', new THREE.BufferAttribute(col, 3));
   disc.translate(x, y, z);
-  out.push(disc.toNonIndexed());
+  out.push(flat(disc));
   // 中心の白いうずまき
   const sw = new THREE.TorusGeometry(r * 0.5, r * 0.09, 6, 24);
   sw.translate(x, y, z + r * 0.15);
-  out.push(paint(sw.toNonIndexed(), '#ffffff'));
+  out.push(paint(flat(sw), '#ffffff'));
   const sw2 = new THREE.TorusGeometry(r * 0.78, r * 0.07, 6, 28);
   sw2.translate(x, y, z + r * 0.14);
-  out.push(paint(sw2.toNonIndexed(), '#ffffff'));
+  out.push(paint(flat(sw2), '#ffffff'));
   // 棒
   const stick = new THREE.CylinderGeometry(0.035, 0.035, 0.6, 8);
   stick.translate(x, y - r - 0.28, z);
-  out.push(paint(stick.toNonIndexed(), '#fff8f0'));
+  out.push(paint(flat(stick), '#fff8f0'));
   // リボン
   const rib = new THREE.SphereGeometry(0.07, 8, 6);
   rib.scale(1.8, 1, 1);
   rib.translate(x, y - r - 0.02, z + 0.03);
-  out.push(paint(rib.toNonIndexed(), '#a8f0dc'));
+  out.push(paint(flat(rib), '#a8f0dc'));
   return out;
 }
 
@@ -241,12 +246,12 @@ function donut(x: number, y: number, z: number, s: number, icing: string): THREE
   const dough = new THREE.TorusGeometry(0.3 * s, 0.15 * s, 10, 24);
   dough.rotateX(-Math.PI / 2);
   dough.translate(x, y + 0.13 * s, z);
-  out.push(paint(dough.toNonIndexed(), '#f4cf9a', 0.2));
+  out.push(paint(flat(dough), '#f4cf9a', 0.2));
   const ice = new THREE.TorusGeometry(0.3 * s, 0.155 * s, 10, 24, Math.PI * 2);
   ice.scale(1, 1, 0.75);
   ice.rotateX(-Math.PI / 2);
   ice.translate(x, y + 0.17 * s, z);
-  out.push(paint(ice.toNonIndexed(), icing, 0.35));
+  out.push(paint(flat(ice), icing, 0.35));
   // スプリンクル
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2 + 0.3;
@@ -254,7 +259,7 @@ function donut(x: number, y: number, z: number, s: number, icing: string): THREE
     const b = new THREE.BoxGeometry(0.08 * s, 0.025 * s, 0.025 * s);
     b.rotateY(a * 2.3);
     b.translate(x + Math.cos(a) * rr, y + 0.29 * s, z + Math.sin(a) * rr);
-    out.push(paint(b.toNonIndexed(), NEON[i % 5]));
+    out.push(paint(flat(b), NEON[i % 5]));
   }
   return out;
 }
@@ -265,11 +270,11 @@ function macaron(x: number, y: number, z: number, s: number, color: string): THR
     const shell = new THREE.SphereGeometry(0.32 * s, 18, 10);
     shell.scale(1, 0.42, 1);
     shell.translate(x, y + 0.15 * s + dy * 0.09 * s, z);
-    out.push(paint(shell.toNonIndexed(), color, 0.3));
+    out.push(paint(flat(shell), color, 0.3));
   }
   const fill = new THREE.CylinderGeometry(0.29 * s, 0.29 * s, 0.07 * s, 18);
   fill.translate(x, y + 0.15 * s, z);
-  out.push(paint(fill.toNonIndexed(), '#fff7ee'));
+  out.push(paint(flat(fill), '#fff7ee'));
   return out;
 }
 
@@ -281,7 +286,7 @@ function cloud(x: number, y: number, z: number, s: number, color: string): THREE
   for (const [px, py, pz, pr] of puffs) {
     const g = new THREE.IcosahedronGeometry(pr * s, 2);
     g.translate(x + px * s, y + py * s, z + pz * s);
-    out.push(paint(g.toNonIndexed(), color, 0.45));
+    out.push(paint(flat(g), color, 0.45));
   }
   return out;
 }
@@ -513,11 +518,11 @@ export class Decor {
     const pole = new THREE.CylinderGeometry(0.035, 0.035, 0.3, 8);
     pole.translate(0, CANOPY.valance + CANOPY.roofH + 0.1, 0);
     pole.applyMatrix4(canopyMatrix());
-    parts.push(paint(pole.toNonIndexed(), '#ffe3a3'));
+    parts.push(paint(flat(pole), '#ffe3a3'));
     const star = starGeo(0.24, 0.11, 0.06);
     star.translate(0, CANOPY.valance + CANOPY.roofH + 0.42, 0);
     star.applyMatrix4(canopyMatrix());
-    parts.push(paint(star.toNonIndexed(), '#fff3a8', 0.3));
+    parts.push(paint(flat(star), '#fff3a8', 0.3));
     // カウンターの角のおかし
     const cTop = -0.2;
     const cz = FRONT_Z + 0.95;

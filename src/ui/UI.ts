@@ -204,6 +204,8 @@ export class UI {
       }
     });
     this.audio.playSe('button');
+    // HUD はセーブ移行（game.start）より前に作られるので、旧セーブの巨大な所持数からカウントダウンして見えないように合わせる
+    this.hud.snapCoins();
     this.title?.close();
     this.title = null;
     window.setTimeout(() => {
