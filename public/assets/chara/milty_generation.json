@@ -1,0 +1,78 @@
+{
+  "model": "cagliostrolab/animagine-xl-4.0",
+  "license": "CreativeML Open RAIL++-M",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "seed": 20261206,
+  "base_seed": 20261207,
+  "steps": 28,
+  "guidance": 5.0,
+  "scheduler": "EulerAncestralDiscreteScheduler",
+  "size": [
+    832,
+    1216
+  ],
+  "output": [
+    768,
+    1152
+  ],
+  "background_removal": "rembg isnet-anime",
+  "prompt_skeleton": "1girl, solo, original, safe, <expression>, petite girl, young, long wavy twintails, lavender hair, gradient hair, mint green hair tips, see-through bangs, yellow star hair clips, small white unicorn horn headband, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, white ribbon tied on left wrist, <outfit>cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+  "negative": "lowres, bad anatomy, bad hands, extra fingers, missing fingers, fewer digits, extra digits, extra arms, deformed, cropped, out of frame, head out of frame, text, error, signature, watermark, username, logo, artist name, blurry, jpeg artifacts, worst quality, low quality, low score, bad score, average score, nsfw, suggestive, cleavage, mature female, large breasts, multiple girls, multiple views, reference sheet, sketch, monochrome, greyscale, dark, black clothes, black hair, animal ears, cat ears, wings, from side, from behind, complex background, scenery",
+  "outfits": {
+    "default": "baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, ",
+    "pajama": "pastel lavender pajamas, star print pajamas, yellow star pattern, long sleeves, button-up pajama shirt, pajama pants, fluffy collar, holding a star-shaped pillow, ",
+    "magical": "magical girl, pastel pink and mint frilly dress, layered tulle skirt, big ribbon on chest, star brooch, white gloves, puffy sleeves, holding a magic wand with a star, sparkles, ",
+    "gothic": "pastel goth, lavender gothic lolita dress, lace trim, many frills, pink ribbon choker, moon and star motifs, layered skirt, pastel purple corset, white lace thighhighs, ",
+    "yukata": "yukata, japanese clothes, pastel lavender yukata with star and crescent moon pattern, pink obi, big bow obi, wide sleeves, holding a paper fan, "
+  },
+  "expressions": {
+    "normal": "gentle smile, closed mouth",
+    "smile": "smile, open mouth, happy",
+    "joy": "laughing, open mouth, closed eyes, ^_^, happy, blush",
+    "surprise": "surprised, wide-eyed, open mouth, :o, raised eyebrows",
+    "wink": "one eye closed, wink, smile, open mouth",
+    "sleepy": "sleepy, half-closed eyes, drowsy, yawning",
+    "sad": "sad, frown, teary eyes, worried eyebrows",
+    "shy": "embarrassed, shy, heavy blush, looking away, wavy mouth",
+    "fever": "excited, grin, star-shaped pupils, glowing eyes, rainbow hair tips, sparkle"
+  },
+  "expr_strength": {
+    "smile": 0.4,
+    "joy": 0.48,
+    "surprise": 0.46,
+    "wink": 0.48,
+    "sleepy": 0.45,
+    "sad": 0.45,
+    "shy": 0.45,
+    "fever": 0.5
+  },
+  "outfit_strength": 0.72,
+  "outfit_expr_strength": {
+    "smile": 0.4,
+    "joy": 0.46
+  },
+  "files": [
+    "milty_fever.webp",
+    "milty_gothic_joy.webp",
+    "milty_gothic_normal.webp",
+    "milty_gothic_smile.webp",
+    "milty_joy.webp",
+    "milty_magical_joy.webp",
+    "milty_magical_normal.webp",
+    "milty_magical_smile.webp",
+    "milty_normal.webp",
+    "milty_pajama_joy.webp",
+    "milty_pajama_normal.webp",
+    "milty_pajama_smile.webp",
+    "milty_sad.webp",
+    "milty_shy.webp",
+    "milty_sleepy.webp",
+    "milty_smile.webp",
+    "milty_surprise.webp",
+    "milty_wink.webp",
+    "milty_yukata_joy.webp",
+    "milty_yukata_normal.webp",
+    "milty_yukata_smile.webp"
+  ],
+  "note": "完全新規のオリジナルキャラクター。既存キャラクター名・作品名・作家名はプロンプトに含めていない。"
+}

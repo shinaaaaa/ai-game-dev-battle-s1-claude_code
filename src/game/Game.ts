@@ -75,6 +75,8 @@ export class Game implements GameAPI {
   // フィーバー
   private inFever = false;
   private feverEndAt = 0;
+  /** 今回のフィーバーで延長された合計(ms)。無限継続を防ぐため上限を設ける */
+  private feverExtendedMs = 0;
   private feverAcc = 0;
 
   // 投入系
@@ -516,7 +518,7 @@ export class Game implements GameAPI {
         this.addSlotStock(screenX, screenY);
         break;
       case 'moon':
-        if (this.inFever) this.feverEndAt += 2000;
+        if (this.inFever) this.extendFever(1000);
         else this.addGauge(BALANCE.gaugePerMoon * g);
         this.se('star', { rate: 0.8 });
         break;
@@ -678,8 +680,8 @@ export class Game implements GameAPI {
       }
       case 'fever':
         if (this.inFever) {
-          this.feverEndAt += 5000;
-          return 'スターシャワー +5秒！';
+          const added = this.extendFever(5000);
+          return added > 0 ? `スターシャワー +${Math.round(added / 1000)}秒！` : 'スターシャワー ちゅう！';
         }
         this.startFever();
         return 'スターシャワー はじまるよ！';
@@ -794,6 +796,7 @@ export class Game implements GameAPI {
     const d = store.data;
     this.inFever = true;
     this.feverEndAt = this.clock + this.stats.feverDurationMs;
+    this.feverExtendedMs = 0;
     this.feverAcc = 0;
     d.feverCount += 1;
     this.gaugeDirty = true;
@@ -807,10 +810,23 @@ export class Game implements GameAPI {
     this.markDirty(true);
   }
 
+  /**
+   * フィーバー延長。1回のフィーバーで延長できるのは基本時間の50%まで
+   * （つきコインやスロット役で延長され続けて終わらなくなるのを防ぐ）。実際に延長した ms を返す。
+   */
+  private extendFever(ms: number): number {
+    const cap = this.stats.feverDurationMs * 0.5;
+    const add = Math.max(0, Math.min(ms, cap - this.feverExtendedMs));
+    this.feverExtendedMs += add;
+    this.feverEndAt += add;
+    return add;
+  }
+
   /** セーブから復元したフィーバーを残り時間で再開（回数・ゲージは変更しない） */
   private resumeFever(remainMs: number): void {
     this.inFever = true;
-    this.feverEndAt = this.clock + Math.min(remainMs, this.stats.feverDurationMs + 60_000);
+    this.feverEndAt = this.clock + Math.min(remainMs, this.stats.feverDurationMs * 1.5);
+    this.feverExtendedMs = this.stats.feverDurationMs * 0.5;
     this.feverAcc = 0;
     this.stage.setFever(true);
     this.applyStageParams();

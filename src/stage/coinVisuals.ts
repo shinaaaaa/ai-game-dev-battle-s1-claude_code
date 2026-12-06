@@ -12,6 +12,7 @@ import {
   sparklePath,
   starPath,
 } from './draw';
+import { holoPatch } from './materials';
 
 /**
  * コインの見た目。1種類につき 1 ジオメトリ + 1 マテリアル（InstancedMesh 1 ドローコール）。
@@ -37,29 +38,35 @@ interface Palette {
 }
 
 const PALETTES: Record<CoinKind, Palette> = {
+  // ゆめコイン：シャンパンゴールド〜ローズゴールド
   dream: {
-    inner: '#fff0b0', outer: '#ffaacb', rim: '#ffcf8f', rimDark: '#e0909f',
-    mark: '#ffe08f', markLight: '#fffbe9', markDark: '#e79ab4',
+    inner: '#fff5dc', outer: '#efbe98', rim: '#f6d2ae', rimDark: '#b97b66',
+    mark: '#ffe9c4', markLight: '#fffaf0', markDark: '#b06f66',
   },
+  // ほし：レモンゴールド
   star: {
-    inner: '#fffbd1', outer: '#ffe66b', rim: '#fff09a', rimDark: '#e6c14a',
-    mark: '#fff6a6', markLight: '#ffffff', markDark: '#e2b93a',
+    inner: '#fffbd6', outer: '#ffdf4a', rim: '#ffe985', rimDark: '#c29a1c',
+    mark: '#fff6a6', markLight: '#ffffff', markDark: '#b88f12',
   },
+  // つき：ラベンダーシルバー
   moon: {
-    inner: '#f1e9ff', outer: '#bfa8ff', rim: '#d5c6ff', rimDark: '#9c86e6',
-    mark: '#fff6c7', markLight: '#ffffff', markDark: '#9078d8',
+    inner: '#f6f3ff', outer: '#ad9ff0', rim: '#dcd5ff', rimDark: '#7c6cc4',
+    mark: '#fff6c7', markLight: '#ffffff', markDark: '#6e5fb8',
   },
+  // ハート：ストロベリーピンク
   heart: {
-    inner: '#ffe6f0', outer: '#ff9fc6', rim: '#ffbad6', rimDark: '#e27aa6',
-    mark: '#ff7fb4', markLight: '#ffe1ee', markDark: '#d4608f',
+    inner: '#ffe1ee', outer: '#ff6fa6', rim: '#ff9cc4', rimDark: '#c23f79',
+    mark: '#ff7fb4', markLight: '#ffe1ee', markDark: '#b8326c',
   },
+  // ユニコーン：白パールの虹色
   unicorn: {
-    inner: '#ffffff', outer: '#eef0ff', rim: '#ffffff', rimDark: '#cfd3f2',
-    mark: '#fff0fa', markLight: '#ffffff', markDark: '#c6b8ee',
+    inner: '#ffffff', outer: '#eef0ff', rim: '#ffffff', rimDark: '#b9bde6',
+    mark: '#fff0fa', markLight: '#ffffff', markDark: '#a99ad8',
   },
+  // にじ：ホログラム
   rainbow: {
-    inner: '#ffffff', outer: '#ffffff', rim: '#ffffff', rimDark: '#d8c8ff',
-    mark: '#ffffff', markLight: '#ffffff', markDark: '#b9a2ff',
+    inner: '#ffffff', outer: '#ffffff', rim: '#ffffff', rimDark: '#c8b8f0',
+    mark: '#ffffff', markLight: '#ffffff', markDark: '#9f88e6',
   },
 };
 
@@ -171,12 +178,12 @@ function drawMark(ctx: CanvasRenderingContext2D, p: Palette, kind: CoinKind): vo
   switch (kind) {
     case 'dream': {
       const g = ctx.createLinearGradient(c, c - 60, c, c + 60);
-      g.addColorStop(0, '#ffe98a');
-      g.addColorStop(1, '#ff96bf');
+      g.addColorStop(0, '#fff6df');
+      g.addColorStop(1, '#efae95');
       emboss(ctx, () => softStarPath(ctx, c, c + 4, 70, 32), g, p.markLight, p.markDark, 4);
       // 小さな星を左右に
-      emboss(ctx, () => softStarPath(ctx, c + 62, c - 48, 15, 7), '#fff6d0', '#fff', p.markDark, 2);
-      emboss(ctx, () => softStarPath(ctx, c - 60, c + 52, 11, 5), '#ffd1e3', '#fff', p.markDark, 2);
+      emboss(ctx, () => softStarPath(ctx, c + 62, c - 48, 15, 7), '#fff3d6', '#fff', p.markDark, 2);
+      emboss(ctx, () => softStarPath(ctx, c - 60, c + 52, 11, 5), '#ffd6c8', '#fff', p.markDark, 2);
       break;
     }
     case 'star': {
@@ -272,6 +279,71 @@ function buildTexture(kind: CoinKind): THREE.CanvasTexture {
   return t;
 }
 
+/** 刻印の陰影用ハイトマップ（白＝高い）。面の外周リング・粒・刻印、フチの溝 */
+function buildBump(kind: CoinKind): THREE.CanvasTexture {
+  const [cv, ctx] = makeCanvas(TEX_W, TEX_H);
+  const c = FACE / 2;
+  ctx.fillStyle = '#5a5a5a';
+  ctx.fillRect(0, 0, TEX_W, TEX_H);
+  ctx.filter = 'blur(2px)';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.arc(c, c, c - 9, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#d8d8d8';
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(c + Math.cos(a) * (c - 27), c + Math.sin(a) * (c - 27), 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#ffffff';
+  markPath(ctx, kind);
+  ctx.fill();
+  ctx.filter = 'none';
+  // フチの溝（ギザギザ）
+  const n = 48;
+  for (let i = 0; i < n; i++) {
+    const x = (i / n) * TEX_W;
+    ctx.fillStyle = '#202020';
+    ctx.fillRect(x, FACE + 6, TEX_W / n / 2.2, RIM_H - 12);
+  }
+  const t = canvasTexture(cv, false);
+  t.generateMipmaps = true;
+  return t;
+}
+
+/** 刻印のメインの形（ハイトマップ用） */
+function markPath(ctx: CanvasRenderingContext2D, kind: CoinKind): void {
+  const c = FACE / 2;
+  switch (kind) {
+    case 'dream':
+      softStarPath(ctx, c, c + 4, 70, 32);
+      break;
+    case 'star':
+      starPath(ctx, c, c + 6, 80, 34);
+      break;
+    case 'moon':
+      crescentPath(ctx, c - 8, c, 72, 0.45, -0.35);
+      break;
+    case 'heart':
+      heartPath(ctx, c, c + 4, 78);
+      break;
+    case 'unicorn':
+      ctx.save();
+      ctx.translate(c, c);
+      ctx.rotate(0.35);
+      ctx.translate(-c, -c);
+      hornPath(ctx, c, c + 6, 82);
+      ctx.restore();
+      break;
+    case 'rainbow':
+      softStarPath(ctx, c, c + 4, 64, 30);
+      break;
+  }
+}
+
 /** 円柱ジオメトリの UV をアトラス配置に合わせて付け替える */
 export function buildCoinGeometry(r: number, h: number, segments = 28): THREE.BufferGeometry {
   const g = new THREE.CylinderGeometry(r, r, h, segments, 1, false);
@@ -303,31 +375,84 @@ export interface CoinVisual {
   material: THREE.MeshStandardMaterial;
 }
 
+interface CoinLook {
+  metalness: number;
+  roughness: number;
+  holo: number;
+  emissive?: string;
+  emissiveIntensity?: number;
+  glint: string;
+  /** キラッの頻度（大きいほどよく光る） */
+  glintRate: number;
+}
+
+const LOOK: Record<CoinKind, CoinLook> = {
+  dream: { metalness: 0.8, roughness: 0.2, holo: 0.07, emissive: '#fff1de', emissiveIntensity: 0.07, glint: '#fff4e0', glintRate: 0.35 },
+  star: { metalness: 0.7, roughness: 0.26, holo: 0.06, emissive: '#fff2a0', emissiveIntensity: 0.22, glint: '#fffbd0', glintRate: 0.9 },
+  moon: { metalness: 0.85, roughness: 0.2, holo: 0.1, emissive: '#d9ccff', emissiveIntensity: 0.12, glint: '#ffffff', glintRate: 0.9 },
+  heart: { metalness: 0.6, roughness: 0.28, holo: 0.06, emissive: '#ff9cc8', emissiveIntensity: 0.14, glint: '#ffe6f2', glintRate: 0.9 },
+  unicorn: { metalness: 0.35, roughness: 0.18, holo: 0.42, emissive: '#ffffff', emissiveIntensity: 0.14, glint: '#ffffff', glintRate: 1.2 },
+  rainbow: { metalness: 0.45, roughness: 0.2, holo: 0.55, emissive: '#ffffff', emissiveIntensity: 0.55, glint: '#ffffff', glintRate: 1.5 },
+};
+
+/** キラッ（面の左上に十字の光がときどき走る）。インスタンスごとに位相をずらす */
+const GLINT_VERTEX_DECL = 'varying float vGlintSeed;';
+const GLINT_VERTEX = `
+  #ifdef USE_INSTANCING
+    vGlintSeed = float(gl_InstanceID);
+  #else
+    vGlintSeed = 0.0;
+  #endif
+`;
+const GLINT_DECL = `
+varying float vGlintSeed;
+uniform vec3 uGlintColor;
+uniform float uGlintRate;
+`;
+const GLINT_FRAGMENT = `
+  #ifdef USE_MAP
+  {
+    float seed = vGlintSeed;
+    float ph = uTime * (0.25 + fract(seed * 0.618) * 0.25) * (uGlintRate + uFever * 1.5) + seed * 2.399;
+    float flash = pow(max(0.0, sin(ph)), 80.0);
+    if (flash > 0.001 && vMapUv.y > ${RIM_V.toFixed(4)}) {
+      vec2 fuv = vec2(vMapUv.x, (vMapUv.y - ${RIM_V.toFixed(4)}) / ${(1 - RIM_V).toFixed(4)});
+      vec2 q = fuv - vec2(0.33, 0.68);
+      float crs = exp(-abs(q.x) * 70.0) * exp(-abs(q.y) * 7.0) + exp(-abs(q.y) * 70.0) * exp(-abs(q.x) * 7.0);
+      float core = exp(-dot(q, q) * 700.0);
+      totalEmissiveRadiance += uGlintColor * (crs * 1.4 + core * 1.6 + 0.12) * flash;
+    }
+  }
+  #endif
+`;
+
 export function buildCoinVisuals(): Record<CoinKind, CoinVisual> {
   const out = {} as Record<CoinKind, CoinVisual>;
   (Object.keys(COIN_SPEC) as CoinKind[]).forEach((kind) => {
     const spec = COIN_SPEC[kind];
+    const look = LOOK[kind];
     const map = buildTexture(kind);
     const mat = new THREE.MeshStandardMaterial({
       map,
-      metalness: kind === 'unicorn' ? 0.25 : 0.55,
-      roughness: kind === 'unicorn' ? 0.18 : 0.26,
-      envMapIntensity: 0.9,
+      bumpMap: buildBump(kind),
+      bumpScale: 2.2,
+      metalness: look.metalness,
+      roughness: look.roughness,
+      envMapIntensity: 1.15,
     });
-    if (kind === 'rainbow') {
-      mat.emissive = new THREE.Color('#ffffff');
+    if (look.emissive) {
+      mat.emissive = new THREE.Color(look.emissive);
       mat.emissiveMap = map;
-      mat.emissiveIntensity = 0.55;
-      mat.metalness = 0.35;
-    } else if (kind === 'star') {
-      mat.emissive = new THREE.Color('#fff2a0');
-      mat.emissiveMap = map;
-      mat.emissiveIntensity = 0.18;
-    } else if (kind === 'unicorn') {
-      mat.emissive = new THREE.Color('#ffffff');
-      mat.emissiveMap = map;
-      mat.emissiveIntensity = 0.12;
+      mat.emissiveIntensity = look.emissiveIntensity ?? 0.1;
     }
+    holoPatch(mat, {
+      holo: look.holo,
+      extraVertexDecl: GLINT_VERTEX_DECL,
+      extraVertex: GLINT_VERTEX,
+      extraDecl: GLINT_DECL,
+      extraFragment: GLINT_FRAGMENT,
+      extraUniforms: { uGlintColor: { value: new THREE.Color(look.glint) }, uGlintRate: { value: look.glintRate } },
+    });
     out[kind] = { geometry: buildCoinGeometry(spec.r, spec.h, kind === 'unicorn' ? 36 : 28), material: mat };
   });
   return out;
