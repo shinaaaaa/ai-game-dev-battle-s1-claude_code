@@ -35,6 +35,8 @@ export interface SongDef {
   bpm: number;
   /** 0..0.3 ほど。8 分の裏を遅らせる */
   swing?: number;
+  /** 曲ごとの音量補正（曲間の聴感音量をそろえる） */
+  gain?: number;
   sections: Record<string, SectionDef>;
   order: string[];
 }
@@ -55,6 +57,7 @@ export interface CompiledSong {
   id: BgmId;
   bpm: number;
   swing: number;
+  gain: number;
   totalSteps: number;
   /** steps[i] = そのステップで鳴るイベント */
   steps: NoteEvent[][];
@@ -242,7 +245,7 @@ export function compileSong(def: SongDef): CompiledSong {
       }
     }
   }
-  return { id: def.id, bpm: def.bpm, swing: def.swing ?? 0, totalSteps, steps, sparkle };
+  return { id: def.id, bpm: def.bpm, swing: def.swing ?? 0, gain: def.gain ?? 1, totalSteps, steps, sparkle };
 }
 
 // ================================================================ 楽曲
@@ -325,6 +328,7 @@ export const SONGS: Record<BgmId, SongDef> = {
   title: {
     id: 'title',
     bpm: 80,
+    gain: 1.7,
     sections: {
       A: { chords: TITLE_CHORDS, melody: TITLE_MELODY, lead: 'musicbox', arp: 'broken', pad: true, bass: 'none', drums: 'none', sparkle: 0.25 },
       A2: { chords: TITLE_CHORDS, melody: TITLE_MELODY, lead: 'glock', leadVel: 0.65, arp: 'eighth', pad: true, bass: 'half', drums: 'none', sparkle: 0.4 },

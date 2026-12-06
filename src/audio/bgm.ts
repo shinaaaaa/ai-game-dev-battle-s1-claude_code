@@ -43,7 +43,7 @@ export class BgmSequencer {
     for (const g of [this.out.gain, this.wet.gain]) {
       g.cancelScheduledValues(t);
       g.setValueAtTime(0.0001, t);
-      g.linearRampToValueAtTime(volume, t + Math.max(0.01, fadeSec));
+      g.linearRampToValueAtTime(volume * this.song.gain, t + Math.max(0.01, fadeSec));
     }
     this.nextTime = t + 0.08;
     this.step = 0;
@@ -139,7 +139,7 @@ export class BgmSequencer {
       }
       case 'kick':
         // やさしいキック：低すぎないサインのピッチドロップ
-        tone(ctx, out, t, 150, 0.14, 0.32 * e.vel, { glideTo: 48, glideTime: 0.11, attack: 0.002 });
+        tone(ctx, out, t, 150, 0.14, 0.24 * e.vel, { glideTo: 48, glideTime: 0.11, attack: 0.002 });
         break;
       case 'snap':
         // フィンガースナップ風（バンドパスノイズ＋ほんの少しの胴鳴り）
