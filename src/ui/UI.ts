@@ -133,7 +133,7 @@ export class UI {
     if (this.started) return;
     this.started = true;
     void this.audio.unlock().finally(() => {
-      this.audio.playBgm('main');
+      this.audio.playBgm(this.game.getDerived().inFever ? 'fever' : 'main');
       // タイトルコール（ボイス＋吹き出し）
       try {
         this.game.say('title');
