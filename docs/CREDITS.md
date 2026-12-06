@@ -8,5 +8,9 @@
 - Rapier（Apache License 2.0）
 - Vite（MIT License）
 
+## フォント
+- M PLUS Rounded 1c — Copyright 2016 The Rounded M+ Project Authors. SIL Open Font License 1.1
+  （タイトルロゴ・カットイン文字をパス化して使用。ライセンス全文：`tools/svg/glyphs/OFL.txt`）
+
 ## 音声合成
 （アセット担当が追記）
