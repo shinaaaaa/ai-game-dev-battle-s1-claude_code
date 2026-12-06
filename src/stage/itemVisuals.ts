@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import type { CollectibleDef } from '../data/schema';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { candyMaterial, holoPatch } from './materials';
 
 /**
  * コレクションアイテムのローポリ3Dモデル。
  * shape ごとにプリミティブを組み合わせ、原点を中心に揃えて返す。
  * 物理コライダーは頂点群の凸包を使う（Stage 側）。
+ * 組み立てたパーツは最後に頂点カラー付きの1メッシュへまとめる（1アイテム＝1ドローコール）。
+ * 見た目はクリアコートのつや＋上が明るいパステルのグラデーション。
  */
 export type ItemShape = CollectibleDef['shape'] | 'gift';
 
@@ -287,31 +291,97 @@ export interface ItemModel {
   radius: number;
 }
 
+let glowMat: THREE.MeshPhysicalMaterial | null = null;
+let metalMat: THREE.MeshStandardMaterial | null = null;
+
+/** 光る系（星・宝石・月）：クリアコート＋ホロの虹色＋自己発光 */
+function itemGlowMaterial(): THREE.MeshPhysicalMaterial {
+  if (!glowMat) {
+    glowMat = holoPatch(
+      new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1 }),
+      { holo: 0.22, extraFragment: 'totalEmissiveRadiance += vColor.rgb * 0.3;' },
+    );
+  }
+  return glowMat;
+}
+
+/** 金属系（鍵）：パステルメタリック */
+function itemMetalMaterial(): THREE.MeshStandardMaterial {
+  if (!metalMat) {
+    metalMat = holoPatch(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.8, roughness: 0.25, envMapIntensity: 1.2 }), {
+      holo: 0.08,
+      extraFragment: 'totalEmissiveRadiance += vColor.rgb * 0.06;',
+    });
+  }
+  return metalMat;
+}
+
+/** パーツ群を頂点カラー付きの1メッシュにまとめる */
+function mergeParts(inner: THREE.Group): THREE.Mesh {
+  inner.updateMatrixWorld(true);
+  const geos: THREE.BufferGeometry[] = [];
+  let glow = false;
+  let metal = false;
+  const white = new THREE.Color(1, 1, 1);
+  const tmp = new THREE.Color();
+  inner.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const mt = m.material as THREE.MeshStandardMaterial;
+    if (mt.emissiveIntensity > 0 && mt.emissive && mt.emissive.getHex() !== 0) glow = true;
+    if (mt.metalness > 0.5) metal = true;
+    let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+    if (mt.flatShading) g.computeVertexNormals();
+    const pos = g.getAttribute('position');
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+    const col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const k = maxY > minY ? (pos.getY(i) - minY) / (maxY - minY) : 0.5;
+      // 下は少し濃く、上はミルキーに明るく
+      tmp.copy(mt.color).multiplyScalar(0.9 + 0.1 * k).lerp(white, 0.22 * k * k);
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.applyMatrix4(m.matrixWorld);
+    geos.push(g);
+    m.geometry.dispose();
+  });
+  const merged = mergeGeometries(geos, false) ?? new THREE.BoxGeometry(0.4, 0.4, 0.4);
+  geos.forEach((g) => g.dispose());
+  const mesh = new THREE.Mesh(merged, metal ? itemMetalMaterial() : glow ? itemGlowMaterial() : candyMaterial());
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 export function buildItemModel(def: Pick<CollectibleDef, 'shape' | 'color'> | undefined): ItemModel {
   const shape: ItemShape = def?.shape ?? 'gift';
   const color = def?.color && /^#[0-9a-f]{6}$/i.test(def.color) ? def.color : '#ffb7d5';
-  const inner = buildShape(shape, color);
+  const parts = buildShape(shape, color);
+  const inner = mergeParts(parts);
   // 原点を中心に揃える
-  inner.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(inner);
+  inner.geometry.computeBoundingBox();
+  const box = inner.geometry.boundingBox!.clone();
   const center = box.getCenter(new THREE.Vector3());
-  inner.position.sub(center);
+  inner.geometry.translate(-center.x, -center.y, -center.z);
+  box.translate(center.clone().negate());
   const object = new THREE.Group();
   object.add(inner);
   object.updateMatrixWorld(true);
   // 凸包用頂点の収集（間引き）
   const pts: number[] = [];
-  const v = new THREE.Vector3();
-  object.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    const pos = m.geometry.getAttribute('position') as THREE.BufferAttribute;
-    const step = Math.max(1, Math.floor(pos.count / 120));
-    for (let i = 0; i < pos.count; i += step) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
-      pts.push(v.x, v.y, v.z);
-    }
-  });
+  const pos = inner.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const step = Math.max(1, Math.floor(pos.count / 600));
+  for (let i = 0; i < pos.count; i += step) pts.push(pos.getX(i), pos.getY(i), pos.getZ(i));
   const size = box.getSize(new THREE.Vector3());
   return { object, hull: new Float32Array(pts), radius: Math.max(size.x, size.z) / 2 };
 }
