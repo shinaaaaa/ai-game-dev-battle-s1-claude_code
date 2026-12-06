@@ -112,6 +112,11 @@ export class UI {
     }
   }
 
+  /** 盤面の読み込み中はタイトルの「タップしてはじめる」を無効化する（main.ts から呼ぶ） */
+  setLoading(on: boolean): void {
+    this.title?.setLoading(on);
+  }
+
   /** なかよし段階（game.getAffection() 優先、無ければデータから算出） */
   private affection(value: number): { index: number; name: string } {
     try {

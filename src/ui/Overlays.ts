@@ -214,6 +214,8 @@ export function rebirthCutin(parent: HTMLElement, count: number): void {
 /* ---------------- タイトル ---------------- */
 export class Title {
   readonly el: HTMLElement;
+  private startEl!: HTMLElement;
+  private loading = false;
   constructor(onStart: () => void, onCredits: () => void) {
     this.el = el('div', 'title-screen');
     this.el.setAttribute('role', 'dialog');
@@ -241,6 +243,7 @@ export class Title {
     const chara = new CharaPortrait('title-chara');
     chara.setExpression('smile');
     const start = el('div', 'title-start', 'タップしてはじめる');
+    this.startEl = start;
     const foot = el('div', 'title-foot');
     const ai = el('p', 'title-ai', AI_NOTICE);
     const link = button('title-link', 'クレジット・免責事項', 'クレジットと免責事項をひらく');
@@ -253,8 +256,17 @@ export class Title {
     this.el.append(sky, moon, clouds, chara.el, logo, start, foot);
     this.el.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('.title-link')) return;
+      // 盤面（three.js / Rapier）の読み込みが終わるまでは開始しない
+      if (this.loading) return;
       onStart();
     });
+  }
+  /** 盤面の読み込み中表示 */
+  setLoading(on: boolean): void {
+    this.loading = on;
+    this.el.classList.toggle('loading', on);
+    this.el.setAttribute('aria-busy', String(on));
+    this.startEl.textContent = on ? 'よみこみちゅう…' : 'タップしてはじめる';
   }
   close(): void {
     this.el.classList.add('closing');

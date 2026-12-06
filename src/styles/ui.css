@@ -1019,6 +1019,8 @@
 .title-logo { margin-top: calc(var(--safe-t) + 17%); }
 .title-chara { bottom: 21%; width: 54%; }
 .title-start { bottom: calc(var(--safe-b) + 15.5%); }
+.title-screen.loading { cursor: progress; }
+.title-screen.loading .title-start { animation: none; opacity: 0.75; filter: saturate(0.6); }
 
 /* roulette segments (ROULETTE_SEGMENTS) */
 .rw-seg {
