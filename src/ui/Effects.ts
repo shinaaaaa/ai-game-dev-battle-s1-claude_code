@@ -285,7 +285,7 @@ export class Effects {
       }
     }
 
-    if (this.coinRainUntil > now) {
+    if (this.coinRainUntil > now && !this.suppressRain()) {
       this.coinRainAcc += dt * (this.low ? 18 : 60);
       while (this.coinRainAcc >= 1 && this.parts.length < this.maxParts()) {
         this.coinRainAcc -= 1;

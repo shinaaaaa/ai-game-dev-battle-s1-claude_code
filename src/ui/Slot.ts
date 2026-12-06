@@ -285,5 +285,5 @@ export function chuckerIn(parent: HTMLElement, x: number, y: number): void {
   c.style.top = `${y}px`;
   c.append(el('i', 'chk-star'), el('b', 'chk-text', 'IN!'));
   parent.append(c);
-  window.setTimeout(() => c.remove(), 950);
+  window.setTimeout(() => c.remove(), 1150);
 }
