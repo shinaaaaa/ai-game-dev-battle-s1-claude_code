@@ -7,3 +7,4 @@ playwright-report
 /tmp
 .venv
 __pycache__
+.claude/worktrees/
