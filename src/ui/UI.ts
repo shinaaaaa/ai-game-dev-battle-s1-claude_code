@@ -284,6 +284,10 @@ export class UI {
       }
       return true;
     };
+    // 長押し（連続投入・ミルティ長押し）でコンテキストメニュー／画像保存メニューが出ないように
+    root.addEventListener('contextmenu', (e) => {
+      if (!(e.target instanceof HTMLElement && e.target.closest('.modal-body'))) e.preventDefault();
+    });
     root.addEventListener('pointerdown', (e) => {
       if (!this.isFreeArea(e.target)) return;
       void this.audio.unlock();
