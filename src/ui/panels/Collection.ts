@@ -6,8 +6,9 @@ import type { UiCtx } from '../context';
 import { el, button, iconNode } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
+import { collectionSets } from '../views';
 
-type Cat = 'all' | CollectibleDef['category'] | 'coins';
+type Cat = 'all' | CollectibleDef['category'] | 'coins' | 'sets';
 const CATS: Array<[Cat, string]> = [
   ['all', 'すべて'],
   ['sweets', 'スイーツ'],
@@ -16,6 +17,7 @@ const CATS: Array<[Cat, string]> = [
   ['unicorn', 'ユニコーン'],
   ['moon', 'つき'],
   ['coins', 'コイン'],
+  ['sets', 'セット'],
 ];
 const COIN_ICON: Record<CoinKind, string> = { dream: '🪙', star: '⭐', moon: '🌙', heart: '💗', unicorn: '🦄', rainbow: '🌈' };
 const COIN_COLOR: Record<CoinKind, string> = { dream: '#fff3a8', star: '#ffe680', moon: '#d9ccff', heart: '#ffb7d5', unicorn: '#e3d6ff', rainbow: '#b5f0e0' };
@@ -41,6 +43,7 @@ export function openCollection(ctx: UiCtx, focusId?: string): void {
   const got = COLLECTIBLES.filter((c) => owned()[c.id]).length;
   const pct = total ? Math.floor((got / total) * 100) : 0;
 
+  const sets = collectionSets();
   const summary = el('div', 'col-summary');
   const ring = el('div', 'col-ring');
   ring.style.setProperty('--p', String(pct));
@@ -53,7 +56,8 @@ export function openCollection(ctx: UiCtx, focusId?: string): void {
   const presentCats = new Set(COLLECTIBLES.map((c) => c.category));
   const chipBtns: Array<[Cat, HTMLButtonElement]> = [];
   for (const [id, label] of CATS) {
-    if (id !== 'all' && id !== 'coins' && !presentCats.has(id)) continue;
+    if (id === 'sets' && !sets.length) continue;
+    if (id !== 'all' && id !== 'coins' && id !== 'sets' && !presentCats.has(id)) continue;
     const b = button('chip', label, `${label}で絞り込み`);
     b.addEventListener('click', () => {
       cat = id;
@@ -92,6 +96,34 @@ export function openCollection(ctx: UiCtx, focusId?: string): void {
       b.setAttribute('aria-pressed', String(id === cat));
     }
     grid.innerHTML = '';
+    grid.classList.toggle('col-grid-sets', cat === 'sets');
+    if (cat === 'sets') {
+      const own = owned();
+      for (const st of sets) {
+        const have = st.items.filter((id) => own[id]).length;
+        const complete = have >= st.items.length;
+        const card = el('div', `col-set ${complete ? 'complete' : ''}`);
+        const top = el('div', 'col-set-top');
+        top.append(el('b', 'col-set-name', st.name), el('span', 'col-set-num', `${have} / ${st.items.length}`));
+        const bar = el('div', 'mis-bar');
+        const fill = el('i', 'mis-fill');
+        fill.style.setProperty('--p', String(st.items.length ? have / st.items.length : 0));
+        bar.append(fill);
+        const icons = el('div', 'col-set-icons');
+        for (const id of st.items) {
+          const def = COLLECTIBLES.find((c) => c.id === id);
+          const got = !!own[id];
+          const ic = el('span', `col-set-ico ${got ? 'got' : ''}`);
+          if (got && def) ic.append(iconNode(def.icon));
+          else ic.textContent = '？';
+          icons.append(ic);
+        }
+        card.append(top, bar, icons);
+        if (st.bonusText) card.append(el('div', 'col-set-reward', `${complete ? '🎀 たっせい！ ' : 'そろえると：'}${st.bonusText}`));
+        grid.append(card);
+      }
+      return;
+    }
     if (cat === 'coins') {
       for (const k of Object.keys(COIN_INFO) as CoinKind[]) {
         const info = COIN_INFO[k];

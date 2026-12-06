@@ -1,39 +1,80 @@
 import { el, assetUrl } from './dom';
 
+import { store } from '../core/store';
+
 /**
- * ミルティ立ち絵の解決・表示。
- * assets/chara/milty_<expr>.png → .svg → milty_normal.(png|svg) → CSS/SVGプレースホルダー
+ * ミルティ立ち絵の解決・表示（衣装対応）。
+ * 探す順：milty_<outfit>_<expr>.webp → .png → milty_<expr>.webp → .png → .svg
+ *         → 見つからなければ同じ順で expr=normal → それも無ければ CSS/SVG プレースホルダー。
+ * public/assets/chara/manifest.json（ファイル名の配列、または { files: [...] }）があれば
+ * それだけを見て決める（404 を出さない）。無い間は Image で存在確認し、結果をキャッシュする。
  */
 
 const resolved = new Map<string, string | null>();
 const pending = new Map<string, Promise<string | null>>();
+const probed = new Map<string, Promise<boolean>>();
 
-function probe(url: string): Promise<boolean> {
-  return new Promise((res) => {
-    const img = new Image();
-    img.onload = () => res(img.naturalWidth > 0);
-    img.onerror = () => res(false);
-    img.src = url;
-  });
+let manifestP: Promise<Set<string> | null> | null = null;
+function manifest(): Promise<Set<string> | null> {
+  if (!manifestP) {
+    manifestP = fetch(assetUrl('assets/chara/manifest.json'), { cache: 'no-cache' })
+      .then(async (r) => {
+        if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return null;
+        const j = await r.json();
+        const files: unknown = Array.isArray(j) ? j : j?.files;
+        if (!Array.isArray(files)) return null;
+        return new Set(files.map((f) => String(f).replace(/^.*\//, '')));
+      })
+      .catch(() => null);
+  }
+  return manifestP;
 }
 
-async function resolveOne(expr: string): Promise<string | null> {
-  for (const ext of ['png', 'svg']) {
-    const url = assetUrl(`assets/chara/milty_${expr}.${ext}`);
+function probe(url: string): Promise<boolean> {
+  let p = probed.get(url);
+  if (!p) {
+    p = new Promise((res) => {
+      const img = new Image();
+      img.onload = () => res(img.naturalWidth > 0);
+      img.onerror = () => res(false);
+      img.src = url;
+    });
+    probed.set(url, p);
+  }
+  return p;
+}
+
+function candidates(outfit: string, expr: string): string[] {
+  const out: string[] = [];
+  if (outfit && outfit !== 'default') out.push(`milty_${outfit}_${expr}.webp`, `milty_${outfit}_${expr}.png`);
+  out.push(`milty_${expr}.webp`, `milty_${expr}.png`, `milty_${expr}.svg`);
+  return out;
+}
+
+async function resolveOne(outfit: string, expr: string): Promise<string | null> {
+  const names = candidates(outfit, expr);
+  const m = await manifest();
+  if (m) {
+    const hit = names.find((n) => m.has(n));
+    return hit ? assetUrl(`assets/chara/${hit}`) : null;
+  }
+  for (const n of names) {
+    const url = assetUrl(`assets/chara/${n}`);
     if (await probe(url)) return url;
   }
   return null;
 }
 
-/** 表情の画像URL（無ければ normal、それも無ければ null） */
-export function resolveCharaUrl(expr: string): Promise<string | null> {
-  const key = expr || 'normal';
+/** 表情（と衣装）の画像URL。無ければ normal、それも無ければ null */
+export function resolveCharaUrl(expr: string, outfit: string = store.data.outfit || 'default'): Promise<string | null> {
+  const e = expr || 'normal';
+  const key = `${outfit}/${e}`;
   if (resolved.has(key)) return Promise.resolve(resolved.get(key)!);
   let p = pending.get(key);
   if (!p) {
     p = (async () => {
-      let url = await resolveOne(key);
-      if (!url && key !== 'normal') url = await resolveCharaUrl('normal');
+      let url = await resolveOne(outfit, e);
+      if (!url && e !== 'normal') url = await resolveCharaUrl('normal', outfit);
       resolved.set(key, url);
       return url;
     })();
@@ -87,8 +128,12 @@ export class CharaPortrait {
   private img: HTMLImageElement;
   private ph: HTMLElement;
   private token = 0;
+  private expr = 'normal';
+  /** null = セーブの着用衣装に追従 */
+  private outfit: string | null = null;
 
-  constructor(cls = 'chara-portrait') {
+  constructor(cls = 'chara-portrait', outfit: string | null = null) {
+    this.outfit = outfit;
     this.el = el('div', cls);
     this.img = el('img', 'chara-img') as HTMLImageElement;
     this.img.alt = 'ミルティ';
@@ -99,10 +144,32 @@ export class CharaPortrait {
     this.setExpression('normal');
   }
 
+  /** 衣装を指定（null でセーブの着用衣装に追従）。着せ替えプレビュー用 */
+  setOutfit(outfit: string | null): void {
+    this.outfit = outfit;
+    this.setExpression(this.expr);
+  }
+
+  /** 着用衣装が変わったときに呼ぶ（追従モードのものだけ描き直す） */
+  refresh(): void {
+    this.setExpression(this.expr);
+  }
+
   setExpression(expr: string): void {
+    this.expr = expr || 'normal';
     const tok = ++this.token;
-    void resolveCharaUrl(expr).then((url) => {
+    const outfit = this.outfit ?? (store.data.outfit || 'default');
+    this.el.dataset.outfit = outfit;
+    void resolveCharaUrl(this.expr, outfit).then((url) => {
       if (tok !== this.token) return;
+      // 衣装の画像がまだ無い間は、いつもの立ち絵を色相だけ変えて仮表示する
+      const tint = outfit !== 'default' && !(url ?? '').includes(`milty_${outfit}_`);
+      this.el.classList.toggle('outfit-tint', tint);
+      if (tint) {
+        let h = 0;
+        for (const ch of outfit) h = (h * 31 + ch.charCodeAt(0)) % 360;
+        this.el.style.setProperty('--tint', `${40 + (h % 280)}deg`);
+      }
       if (url) {
         this.img.src = url;
         this.img.hidden = false;

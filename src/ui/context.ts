@@ -2,7 +2,7 @@ import type { AudioAPI, GameAPI, StageAPI } from '../core/contracts';
 import type { Effects } from './Effects';
 import type { ModalHost } from './Modals';
 
-export type PanelId = 'upgrades' | 'collection' | 'diary' | 'profile' | 'settings' | 'credits';
+export type PanelId = 'upgrades' | 'missions' | 'collection' | 'diary' | 'profile' | 'settings' | 'credits';
 
 /** パネル実装に渡す共有コンテキスト */
 export interface UiCtx {

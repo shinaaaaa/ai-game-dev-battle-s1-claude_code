@@ -5,7 +5,7 @@
 import type { GameAPI, UpgradeView } from '../../core/contracts';
 import { bus } from '../../core/events';
 import { store } from '../../core/store';
-import { COLLECTIBLES, DIARY, PROFILE } from '../../data';
+import { COLLECTIBLES, DIARY, MISSION_TEXTS, PROFILE } from '../../data';
 
 export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   if (!COLLECTIBLES.length) {
@@ -63,6 +63,8 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   if (!store.data.profileUnlocked.length) store.data.profileUnlocked = PROFILE.slice(0, 6).map((p) => p.id);
   if (!store.data.affection) store.data.affection = 35;
   if (!store.data.moonShards) store.data.moonShards = 12;
+
+  installIter2Fixtures(game);
 
   // 本物の Game が動いているなら、ロジックは差し替えない（データ解放と所持数だけ）
   if (game.getUpgrades().length > 0) {
@@ -141,4 +143,17 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   store.data.feverGauge = 0.65;
   (window as any).__ui = { ...(window as any).__ui, bus, store };
   refresh();
+}
+
+/** 第2イテレーション：シュガーなどを見た目確認用に少し持たせる（API は本物を使う） */
+function installIter2Fixtures(_game: GameAPI): void {
+  const d = store.data;
+  if (!d.sugar) d.sugar = 240;
+  if (!d.outfits.includes('pajama')) d.outfits.push('pajama');
+  // ベット選択を見られるように（Game.start() の recompute で反映）
+  d.upgrades.bet = Math.max(d.upgrades.bet ?? 0, 3);
+  // おねがいごと：いくつか達成済み・受け取り済みに
+  const ms = Object.keys(MISSION_TEXTS);
+  ms.slice(0, 3).forEach((id) => (d.missions[id] = d.missions[id] ?? { done: true, claimed: false }));
+  ms.slice(3, 5).forEach((id) => (d.missions[id] = d.missions[id] ?? { done: true, claimed: true }));
 }

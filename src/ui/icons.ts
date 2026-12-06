@@ -10,6 +10,26 @@ export const ICONS = {
      <circle cx="24" cy="24" r="14" fill="none" stroke="#fff6c0" stroke-width="2" stroke-dasharray="3 3"/>
      <path d="M24 13l3 7 7.5.6-5.7 4.9 1.8 7.3L24 29l-6.6 3.8 1.8-7.3-5.7-4.9L21 20z" fill="#fff" stroke="#ffb0cf" stroke-width="1.5" stroke-linejoin="round"/>`,
   ),
+  /** スターシュガー（こんぺいとう） */
+  sugar: svg(
+    `<defs><radialGradient id="gsu" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffd3ec"/><stop offset="1" stop-color="#b9a4ff"/></radialGradient></defs>
+     <path d="M24 3.5c2.6 0 3.4 6.6 5.6 7.6 2.3 1 7.6-3 9.4-1.2 1.8 1.8-2.2 7.1-1.2 9.4 1 2.2 7.6 3 7.6 5.6s-6.6 3.4-7.6 5.6c-1 2.3 3 7.6 1.2 9.4-1.8 1.8-7.1-2.2-9.4-1.2-2.2 1-3 7.6-5.6 7.6s-3.4-6.6-5.6-7.6c-2.3-1-7.6 3-9.4 1.2-1.8-1.8 2.2-7.1 1.2-9.4-1-2.2-7.6-3-7.6-5.6s6.6-3.4 7.6-5.6c1-2.3-3-7.6-1.2-9.4 1.8-1.8 7.1 2.2 9.4 1.2 2.2-1 3-7.6 5.6-7.6z" fill="url(#gsu)" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+     <ellipse cx="18" cy="17" rx="4.5" ry="3" fill="#fff" opacity=".85" transform="rotate(-35 18 17)"/>
+     <circle cx="30" cy="31" r="1.6" fill="#fff" opacity=".8"/>`,
+  ),
+  /** おねがいごと（ミッション）：流れ星と短冊 */
+  wish: svg(
+    `<path d="M15 10h18v28l-9-5-9 5z" fill="#b8dcff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M19 17h10M19 22h10M19 27h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+     <path d="M37 3l2.2 5 5.3.5-4 3.5 1.2 5.2L37 14.5l-4.7 2.7 1.2-5.2-4-3.5 5.3-.5z" fill="#fff3a8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M6 30c3-2 5-6 6-10" stroke="#ffb7d5" stroke-width="2.4" stroke-linecap="round" fill="none"/>`,
+  ),
+  /** きせかえ：ハンガーとリボン */
+  dress: svg(
+    `<path d="M17 9l7 6 7-6 6 5-4 6h-2l3 22H13l3-22h-2l-4-6z" fill="#ffc6e0" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M16 30h16" stroke="#fff" stroke-width="2.4" stroke-dasharray="2 3"/>
+     <path d="M24 17c-3-4-8-3-6 0 1 1 4 1 6 0zm0 0c3-4 8-3 6 0-1 1-4 1-6 0z" fill="#c9b6ff" stroke="#fff" stroke-width="1.6"/>`,
+  ),
   shard: svg(
     `<defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#c9b6ff"/><stop offset="1" stop-color="#9fd8ff"/></linearGradient></defs>
      <path d="M30 5a19 19 0 1 0 13 30A16 16 0 1 1 30 5z" fill="url(#gs)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
