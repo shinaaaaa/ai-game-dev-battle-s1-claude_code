@@ -1,4 +1,4 @@
-import { BALANCE, computeStats } from '../../src/game/balance';
+import { BALANCE, computeStats, rebirthRequirement, rebirthShards } from '../../src/game/balance';
 import { evaluateCondition } from '../../src/game/unlock';
 import { UPGRADES, upgradeCost } from '../../src/game/upgrades';
 
@@ -12,6 +12,7 @@ export interface SimOptions {
   collectRatio?: number;
   rebirths?: number;
   permLevels?: Record<string, number>;
+  stopAtRebirth?: boolean;
 }
 
 export interface SimResult {
@@ -20,6 +21,7 @@ export interface SimResult {
   coinValueAt: Record<number, number>;
   earnedAt: Record<number, number>;
   fevers: number;
+  runEarned?: number;
 }
 
 export function simulate(o: SimOptions): SimResult {
@@ -85,7 +87,11 @@ export function simulate(o: SimOptions): SimResult {
       d.upgrades[best.id] = (d.upgrades[best.id] ?? 0) + 1;
       res.purchasesAt.push(t);
     }
-    if (res.timeToRebirth === null && earned >= BALANCE.rebirthRequirement) res.timeToRebirth = t;
+    if (res.timeToRebirth === null && earned >= rebirthRequirement(d.rebirths)) {
+      res.timeToRebirth = t;
+      res.runEarned = earned;
+      if (o.stopAtRebirth) break;
+    }
     if (t % 60 === 0) {
       res.coinValueAt[t] = s.coinValue;
       res.earnedAt[t] = earned;
@@ -93,4 +99,31 @@ export function simulate(o: SimOptions): SimResult {
   }
   res.fevers = fevers;
   return res;
+}
+
+/** 転生を繰り返すシミュレーション。各ラン終了時に月のかけらで永続強化を貪欲購入 */
+export function simulateRebirths(count: number, tapsPerSec: number, maxRunSeconds = 4 * 3600): number[] {
+  const perm: Record<string, number> = {};
+  let shards = 0;
+  const times: number[] = [];
+  for (let r = 0; r < count; r++) {
+    const res = simulate({ seconds: maxRunSeconds, tapsPerSec, rebirths: r, permLevels: perm, stopAtRebirth: true });
+    if (res.timeToRebirth === null) break;
+    times.push(res.timeToRebirth);
+    shards += rebirthShards(res.runEarned!, r, computeStats({ upgrades: perm, rebirths: r, affection: 0 }).shardMult);
+    for (let guard = 0; guard < 500; guard++) {
+      let best: { id: string; cost: number } | null = null;
+      for (const u of UPGRADES) {
+        if (u.currency !== 'shards') continue;
+        const lv = perm[u.id] ?? 0;
+        if (lv >= u.maxLevel) continue;
+        const c = upgradeCost(u, lv);
+        if (!best || c < best.cost) best = { id: u.id, cost: c };
+      }
+      if (!best || best.cost > shards) break;
+      shards -= best.cost;
+      perm[best.id] = (perm[best.id] ?? 0) + 1;
+    }
+  }
+  return times;
 }

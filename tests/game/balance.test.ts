@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, coinReward, computeStats, offlineReward, rebirthRequirement, rebirthShards, rollCoinKind } from '../../src/game/balance';
 import { UPGRADES, UPGRADE_MAP, niceRound, upgradeCost } from '../../src/game/upgrades';
-import { simulate } from './sim';
+import { simulate, simulateRebirths } from './sim';
 
 describe('upgrade cost curve', () => {
   it('costs strictly increase with level and are "nice" numbers', () => {
@@ -98,5 +98,13 @@ describe('balance targets (rough simulation)', () => {
     expect(active.timeToRebirth).not.toBeNull();
     expect(active.timeToRebirth!).toBeGreaterThan(15 * 60);
     expect(active.timeToRebirth!).toBeLessThanOrEqual(60 * 60);
+  });
+  it('7 moon phases (rebirths) are reachable in a few hours of active play', () => {
+    const times = simulateRebirths(7, 2.5);
+    expect(times.length).toBe(7);
+    const total = times.reduce((a, b) => a + b, 0);
+    expect(total).toBeLessThanOrEqual(5 * 3600);
+    // 2回目以降は永続強化のおかげで初回より早い
+    expect(times[1]).toBeLessThan(times[0]);
   });
 });

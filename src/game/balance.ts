@@ -32,7 +32,7 @@ export const BALANCE = {
   /** 転生 */
   rebirthRequirement: 1e8,
   /** 転生ごとに必要額が何倍になるか（物語上 7 回以上の満ち欠けを想定） */
-  rebirthRequirementGrowth: 3,
+  rebirthRequirementGrowth: 2.5,
   rebirthBaseShards: 3,
   rebirthPassivePerCount: 0.1,
   /** オフライン */
