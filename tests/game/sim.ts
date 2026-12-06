@@ -68,7 +68,7 @@ export function simulate(o: SimOptions): SimResult {
     // 貪欲に一番安いものを買う
     for (let guard = 0; guard < 200; guard++) {
       const ctx = {
-        totalEarned: earned, affectionLevel: 0, collectionCount: 0, feverCount: fevers, rebirths: d.rebirths,
+        totalEarned: earned, affection: 0, collectionCount: 0, feverCount: fevers, rebirths: d.rebirths,
         hasItem: () => false, upgradeLevel: (id: string) => d.upgrades[id] ?? 0, stat: () => 0,
       };
       let best: { id: string; cost: number } | null = null;

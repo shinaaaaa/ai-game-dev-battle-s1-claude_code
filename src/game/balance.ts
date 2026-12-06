@@ -31,6 +31,8 @@ export const BALANCE = {
   freeQueuePerSec: 14,
   /** 転生 */
   rebirthRequirement: 1e8,
+  /** 転生ごとに必要額が何倍になるか（物語上 7 回以上の満ち欠けを想定） */
+  rebirthRequirementGrowth: 3,
   rebirthBaseShards: 3,
   rebirthPassivePerCount: 0.1,
   /** オフライン */
@@ -42,7 +44,7 @@ export const BALANCE = {
   /** アイテム出現判定のベース（たからものコンパス Lv0 の値は upgrades 側） */
   affectionPerHeart: 1,
   /** なかよし度による全獲得ボーナス（1レベルあたり） */
-  affectionValueBonus: 0.02,
+  affectionValueBonus: 0.03,
 } as const;
 
 export interface Stats {
@@ -127,10 +129,18 @@ export function pickSpecialKind(rng: Rng = Math.random): Exclude<CoinKind, 'drea
   return 'star';
 }
 
+/** n 回目（0始まり＝これまでの転生回数）の転生に必要な、このラン中の獲得額 */
+export function rebirthRequirement(rebirths: number): number {
+  return BALANCE.rebirthRequirement * Math.pow(BALANCE.rebirthRequirementGrowth, Math.max(0, rebirths));
+}
+
 /** 転生で得られる月のかけら（ラン中の獲得額から計算。にじコイン分は別途加算） */
-export function rebirthShards(runEarned: number, shardMult = 1): number {
-  if (runEarned < BALANCE.rebirthRequirement) return 0;
-  return Math.floor(BALANCE.rebirthBaseShards * Math.sqrt(runEarned / BALANCE.rebirthRequirement) * shardMult);
+export function rebirthShards(runEarned: number, rebirths = 0, shardMult = 1): number {
+  const req = rebirthRequirement(rebirths);
+  if (runEarned < req) return 0;
+  // 転生回数が増えるほど基本量も少し増える（後半の永続強化を買いやすく）
+  const base = BALANCE.rebirthBaseShards + rebirths;
+  return Math.floor(base * Math.sqrt(runEarned / req) * shardMult);
 }
 
 /** オフライン報酬 */

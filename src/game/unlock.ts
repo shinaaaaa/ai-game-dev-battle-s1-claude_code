@@ -1,19 +1,24 @@
 import type { SaveData } from '../core/types';
+import { AFFECTION_LEVELS } from '../data';
 import type { UnlockCondition } from '../data/schema';
 import { formatNumber } from './format';
 
 /**
  * 解放条件（UnlockCondition）の評価器と、なかよし度レベルの計算。
  *
- * ■ なかよし度の扱い
- *   SaveData.affection は「なかよしポイント」（ハートコイン等で増える実数）。
- *   UnlockCondition { type: 'affection', value } と VoiceLine.minAffection は
- *   **なかよし度レベル（0〜AFFECTION_MAX_LEVEL）** と比較する。
+ * ■ なかよし度の扱い（シナリオ担当と合意済み）
+ *   SaveData.affection は「なかよしポイント」（ハートコイン1枚 = 1）。
+ *   UnlockCondition { type: 'affection', value } と VoiceLine.minAffection は **ポイント** と比較する。
+ *   レベルは data/affection.ts の AFFECTION_LEVELS（しきい値）から算出（0 始まりの index）。
+ * ■ collectionCount は「1回以上入手した種類数」、item は「1回以上入手したか」。
  */
 
 /** レベル n に必要な累計なかよしポイント（index = レベル） */
-export const AFFECTION_THRESHOLDS: readonly number[] = [0, 3, 8, 15, 25, 40, 60, 85, 115, 150, 200];
+export const AFFECTION_THRESHOLDS: readonly number[] =
+  AFFECTION_LEVELS.length > 0 ? AFFECTION_LEVELS.map((l) => l.threshold) : [0];
 export const AFFECTION_MAX_LEVEL = AFFECTION_THRESHOLDS.length - 1;
+/** なかよし度の上限ポイント（デバッグMAX用） */
+export const AFFECTION_MAX_POINTS = AFFECTION_THRESHOLDS[AFFECTION_MAX_LEVEL];
 
 export function affectionLevel(points: number): number {
   let lv = 0;
@@ -23,18 +28,24 @@ export function affectionLevel(points: number): number {
   return lv;
 }
 
+export function affectionLevelName(level: number): string {
+  return AFFECTION_LEVELS[Math.max(0, Math.min(level, AFFECTION_LEVELS.length - 1))]?.name ?? '';
+}
+
 /** 次のレベルまでの進捗 0..1（MAXなら1） */
-export function affectionProgress(points: number): { level: number; progress: number; next: number | null } {
+export function affectionProgress(points: number): { level: number; name: string; progress: number; next: number | null } {
   const level = affectionLevel(points);
-  if (level >= AFFECTION_MAX_LEVEL) return { level, progress: 1, next: null };
+  const name = affectionLevelName(level);
+  if (level >= AFFECTION_MAX_LEVEL) return { level, name, progress: 1, next: null };
   const cur = AFFECTION_THRESHOLDS[level];
   const next = AFFECTION_THRESHOLDS[level + 1];
-  return { level, progress: Math.min(1, (points - cur) / (next - cur)), next };
+  return { level, name, progress: Math.min(1, (points - cur) / (next - cur)), next };
 }
 
 export interface UnlockContext {
   totalEarned: number;
-  affectionLevel: number;
+  /** なかよしポイント */
+  affection: number;
   collectionCount: number;
   feverCount: number;
   rebirths: number;
@@ -46,8 +57,8 @@ export interface UnlockContext {
 export function contextFromSave(d: SaveData): UnlockContext {
   return {
     totalEarned: d.totalEarned,
-    affectionLevel: affectionLevel(d.affection),
-    collectionCount: Object.keys(d.collection).length,
+    affection: d.affection,
+    collectionCount: Object.values(d.collection).filter((c) => (c?.count ?? 0) > 0).length,
     feverCount: d.feverCount,
     rebirths: d.rebirths,
     hasItem: (id) => (d.collection[id]?.count ?? 0) > 0,
@@ -64,7 +75,7 @@ export function evaluateCondition(c: UnlockCondition | undefined | null, ctx: Un
     case 'totalEarned':
       return ctx.totalEarned >= c.value;
     case 'affection':
-      return ctx.affectionLevel >= c.value;
+      return ctx.affection >= c.value;
     case 'collectionCount':
       return ctx.collectionCount >= c.value;
     case 'item':
@@ -93,7 +104,7 @@ export function describeCondition(c: UnlockCondition, itemName?: (id: string) =>
     case 'totalEarned':
       return `るいけい ${formatNumber(c.value)} ゆめコイン`;
     case 'affection':
-      return `なかよし度 Lv.${c.value}`;
+      return `なかよし度 ${c.value}`;
     case 'collectionCount':
       return `たからもの ${c.value}しゅるい`;
     case 'item':

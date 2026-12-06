@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE, coinReward, computeStats, offlineReward, rebirthShards, rollCoinKind } from '../../src/game/balance';
+import { BALANCE, coinReward, computeStats, offlineReward, rebirthRequirement, rebirthShards, rollCoinKind } from '../../src/game/balance';
 import { UPGRADES, UPGRADE_MAP, niceRound, upgradeCost } from '../../src/game/upgrades';
 import { simulate } from './sim';
 
@@ -74,6 +74,8 @@ describe('stats & rewards', () => {
     expect(rebirthShards(BALANCE.rebirthRequirement - 1)).toBe(0);
     expect(rebirthShards(BALANCE.rebirthRequirement)).toBe(BALANCE.rebirthBaseShards);
     expect(rebirthShards(BALANCE.rebirthRequirement * 100)).toBe(BALANCE.rebirthBaseShards * 10);
+    expect(rebirthRequirement(1)).toBeGreaterThan(rebirthRequirement(0));
+    expect(rebirthShards(rebirthRequirement(3), 3)).toBeGreaterThan(0);
   });
   it('offline reward is capped and never zero after a while', () => {
     const s = computeStats(base);

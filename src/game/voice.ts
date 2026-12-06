@@ -10,20 +10,20 @@ export const VOICE_COOLDOWN_MS = 7000;
 
 /**
  * VOICE_LINES から状況に合うセリフを重み付き抽選。
- * minAffection は「なかよし度レベル」と比較する。直前と同じ行はなるべく避ける。
+ * minAffection は「なかよしポイント」と比較する。直前と同じ行はなるべく避ける。
  */
 export function pickVoiceLine(
   lines: readonly VoiceLine[],
   trigger: VoiceTrigger,
-  affectionLevel: number,
+  affection: number,
   lastId: string | null = null,
   rng: () => number = Math.random,
 ): VoiceLine | null {
-  let cands = lines.filter((l) => l.trigger === trigger && (l.minAffection ?? 0) <= affectionLevel);
+  let cands = lines.filter((l) => l.trigger === trigger && (l.minAffection ?? 0) <= affection);
   if (cands.length > 1 && lastId) cands = cands.filter((l) => l.id !== lastId);
   if (cands.length === 0) return null;
-  // なかよし度が高いほど、条件の高いセリフが出やすい（minAffection 分だけ重みを少し上乗せ）
-  const weightOf = (l: VoiceLine) => (l.weight ?? 1) * (1 + 0.15 * (l.minAffection ?? 0));
+  // なかよし度が高いほど、条件の高いセリフ（＝新しく解放されたセリフ）が少し出やすい
+  const weightOf = (l: VoiceLine) => (l.weight ?? 1) * (1 + Math.sqrt(l.minAffection ?? 0) / 8);
   const total = cands.reduce((a, l) => a + weightOf(l), 0);
   let r = rng() * total;
   for (const l of cands) {
