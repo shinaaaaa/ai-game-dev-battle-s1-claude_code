@@ -1,11 +1,12 @@
 import type { DiaryEntry } from './schema';
+import { DIARY_EXTRA } from './diaryExtra';
 
 /**
- * ミルティの日記の断片（全14話）。
+ * ミルティの日記の断片（第1イテレーションの14話。本文は変更しない）。
  * 一話だけでは答えがわからず、アイテムのフレーバー・プロフィール・背景の変化と
  * つなげると真相が浮かび上がる構成。対応表は docs/CHARACTER_WORLD.md §6。
  */
-export const DIARY: DiaryEntry[] = [
+const DIARY_BASE: DiaryEntry[] = [
   {
     id: 'diary_01',
     dateLabel: 'まどろみ暦 ？？？年 しずくの月 ついたち',
@@ -152,3 +153,28 @@ export const DIARY: DiaryEntry[] = [
     hint: 'ほぼすべての思い出をあつめ、さいごの月のかけらを見つけ、いちばんの なかよしになったら',
   },
 ];
+
+/**
+ * 表示順（物語の時系列）。第2イテレーションの追加話（diary_15〜）を既存話のあいだに挟む。
+ * 対応表は docs/CHARACTER_WORLD.md §7。
+ */
+export const DIARY_ORDER: readonly string[] = [
+  // しずくの月（転生0：なにかおかしい）
+  'diary_01', 'diary_15', 'diary_02', 'diary_16', 'diary_03', 'diary_17', 'diary_18', 'diary_04',
+  // ほしふりの月（転生0：白い部屋の気配）
+  'diary_19', 'diary_05', 'diary_20', 'diary_06', 'diary_21', 'diary_07', 'diary_22',
+  // つきみちの月（転生1〜2：時間が動きだす）
+  'diary_08', 'diary_23', 'diary_09', 'diary_24', 'diary_25', 'diary_10', 'diary_26',
+  // わすれなの月（転生3〜6：真相へ）
+  'diary_27', 'diary_11', 'diary_28', 'diary_12', 'diary_29', 'diary_13', 'diary_30',
+  // あさ（結末とその後）
+  'diary_14', 'diary_31', 'diary_32',
+];
+
+const BY_ID = new Map<string, DiaryEntry>([...DIARY_BASE, ...DIARY_EXTRA].map((d) => [d.id, d]));
+
+export const DIARY: DiaryEntry[] = DIARY_ORDER.map((id) => {
+  const d = BY_ID.get(id);
+  if (!d) throw new Error(`diary not found: ${id}`);
+  return d;
+});
