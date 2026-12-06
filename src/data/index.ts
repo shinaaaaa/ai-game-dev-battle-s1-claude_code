@@ -1,7 +1,11 @@
-import type { CollectibleDef, DiaryEntry, ProfileEntry, VoiceLine } from './schema';
-
-/** STUB: キャラクター設定・シナリオ担当がデータを執筆する */
-export const COLLECTIBLES: CollectibleDef[] = [];
-export const DIARY: DiaryEntry[] = [];
-export const PROFILE: ProfileEntry[] = [];
-export const VOICE_LINES: VoiceLine[] = [];
+/**
+ * ナラティブ/コレクションデータの公開窓口。
+ * 本体は分割ファイルに置き、ここから再 export する。
+ */
+export { COLLECTIBLES } from './collectibles';
+export { DIARY } from './diary';
+export { PROFILE } from './profile';
+export { VOICE_LINES } from './voice';
+export { COIN_INFO } from './coins';
+export { AFFECTION_LEVELS } from './affection';
+export { BACKDROP_NOTES } from './backdrop';
