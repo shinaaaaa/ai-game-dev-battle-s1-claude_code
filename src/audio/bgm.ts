@@ -102,14 +102,16 @@ export class BgmSequencer {
         // オルゴール：やや低い FM 比で丸く、長く鳴り残る
         const f = mtof(e.midi);
         const ring = Math.max(0.9, e.dur * sd * 1.6);
-        bell(ctx, out, t, f, ring, 0.11 * e.vel, { ratio: 3.0, index: 1.1 });
+        // 本体は少しデチューンした 2 本で櫛の歯のうなりを出す。リバーブ側は 1 オクターブ上の倍音をわずかに
+        bell(ctx, out, t, f, ring, 0.1 * e.vel, { ratio: 3.0, index: 1.1, shimmer: this.lowPower ? 0 : 5 });
         bell(ctx, wet, t, f, ring * 0.8, 0.05 * e.vel, { ratio: 3.0, index: 0.6 });
+        if (!this.lowPower) bell(ctx, wet, t + 0.003, f * 2, ring * 0.45, 0.018 * e.vel, { ratio: 1.41, index: 0.4 });
         break;
       }
       case 'glock': {
         const f = mtof(e.midi);
         const ring = Math.max(0.6, e.dur * sd * 1.3);
-        bell(ctx, out, t, f, ring, 0.1 * e.vel, { ratio: 3.5, index: 1.8 });
+        bell(ctx, out, t, f, ring, 0.09 * e.vel, { ratio: 3.5, index: 1.8, shimmer: this.lowPower ? 0 : -4 });
         bell(ctx, wet, t, f, ring, 0.05 * e.vel, { ratio: 3.5, index: 0.8 });
         break;
       }
@@ -147,7 +149,7 @@ export class BgmSequencer {
     }
   }
 
-  /** やわらかいパッド：三角波＋デチューンしたノコギリ波を 1 つのローパスに通す */
+  /** やわらかいパッド：三角波＋左右に振ったデチューンのノコギリ波 2 本（コーラス感）を 1 つのローパスに通す */
   private pad(notes: number[], t: number, dur: number, vel: number): void {
     if (!notes.length) return;
     const ctx = this.ctx;
@@ -177,15 +179,25 @@ export class BgmSequencer {
       o1.start(t);
       o1.stop(end);
       if (!this.lowPower) {
-        const o2 = ctx.createOscillator();
-        o2.type = 'sawtooth';
-        o2.frequency.value = fr;
-        o2.detune.value = n % 2 ? 7 : -7;
-        const og = ctx.createGain();
-        og.gain.value = 0.35;
-        o2.connect(og).connect(f);
-        o2.start(t);
-        o2.stop(end);
+        for (const side of [-1, 1]) {
+          const o2 = ctx.createOscillator();
+          o2.type = 'sawtooth';
+          o2.frequency.value = fr;
+          o2.detune.value = side * (6 + (n % 3));
+          const og = ctx.createGain();
+          og.gain.value = 0.22;
+          let tail: AudioNode = og;
+          if (ctx.createStereoPanner) {
+            const p = ctx.createStereoPanner();
+            p.pan.value = side * 0.45;
+            og.connect(p);
+            tail = p;
+          }
+          o2.connect(og);
+          tail.connect(f);
+          o2.start(t);
+          o2.stop(end);
+        }
       }
     }
   }

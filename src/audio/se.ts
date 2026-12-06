@@ -1,5 +1,5 @@
 import type { SeId } from '../core/contracts';
-import { bell, mtof, noise, tone } from './synth';
+import { bell, metal, mtof, noise, tone } from './synth';
 
 /**
  * 効果音のプログラム合成。すべてファイル不要。
@@ -12,6 +12,8 @@ export interface SeCtx {
   out: AudioNode;
   /** リバーブ送り（無い場合は out と同じ） */
   wet: AudioNode;
+  /** 短い残響（小部屋。コインの金属音用）。無い場合は wet */
+  room?: AudioNode;
   /** 開始時刻 */
   t: number;
   /** 音量倍率 */
@@ -35,17 +37,23 @@ let lastCollectAt = 0;
 
 export const SE: Record<SeId, SeFn> = {
   /** コイン投入：ぽとん＋小さなきらり */
-  drop: ({ ctx, out, wet, t, vol, rate }) => {
+  drop: ({ ctx, out, wet, room, t, vol, rate }) => {
     tone(ctx, out, t, 980 * rate, 0.09, 0.22 * vol, { glideTo: 420 * rate, glideTime: 0.08 });
     bell(ctx, wet, t + 0.01, rnd(2600, 3000) * rate, 0.12, 0.05 * vol, { ratio: 2.76, index: 0.8 });
+    // 着地の小さな金属音
+    metal(ctx, room ?? wet, t + 0.012, rnd(2200, 2600) * rate, 0.08, 0.05 * vol, { click: 0.4, pan: rnd(-0.3, 0.3) });
     return 0.15;
   },
 
-  /** コイン同士の接触：超短いガラス質のチン（連打前提で極小構成） */
-  clink: ({ ctx, out, t, vol, rate }) => {
-    const f = rnd(2900, 4200) * rate;
-    bell(ctx, out, t, f, rnd(0.04, 0.08), 0.07 * vol, { ratio: 1.41, index: 0.9, pan: rnd(-0.4, 0.4) });
-    return 0.09;
+  /** コイン同士の接触：金属のカチン（非整数倍音＋打撃クリック＋短い残響。連打前提で軽量） */
+  clink: ({ ctx, out, wet, room, t, vol, rate }) => {
+    const f = rnd(1900, 2900) * rate;
+    const pan = rnd(-0.45, 0.45);
+    const d = rnd(0.1, 0.18);
+    metal(ctx, out, t, f, d, 0.075 * vol, { click: 0.5, pan, tilt: 0.75 });
+    // ごく少量だけ小部屋の残響に送る（乾きすぎず、にじまない）
+    metal(ctx, room ?? wet, t, f, d * 0.7, 0.02 * vol, { ratios: [1, 2.33, 3.91], pan });
+    return d + 0.04;
   },
 
   /** 回収：チャリン（連続回収でピッチが少しずつ上がる＝気持ちいい） */
@@ -57,8 +65,10 @@ export const SE: Record<SeId, SeFn> = {
     const n1 = penta(84, Math.min(collectStreak, 7));
     const f1 = mtof(n1) * rate;
     const pan = rnd(-0.3, 0.3);
-    bell(ctx, out, t, f1, 0.12, 0.12 * vol, { ratio: 3.5, index: 1.2, pan });
-    bell(ctx, wet, t + 0.045, f1 * 1.498, 0.18, 0.09 * vol, { ratio: 3.5, index: 1.0, pan });
+    bell(ctx, out, t, f1, 0.12, 0.085 * vol, { ratio: 3.5, index: 1.2, pan, shimmer: 6 });
+    bell(ctx, wet, t + 0.045, f1 * 1.498, 0.18, 0.08 * vol, { ratio: 3.5, index: 1.0, pan });
+    // チャリンの「チャ」＝コインの金属音
+    metal(ctx, out, t, f1 * 0.52, 0.16, 0.032 * vol, { click: 0.35, pan });
     return 0.25;
   },
 
