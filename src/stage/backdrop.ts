@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import { canvasTexture, heartPath, makeCanvas, roundRect, softStarPath, sparklePath } from './draw';
+import { canvasTexture, heartPath, makeCanvas, roundRect, softStarPath } from './draw';
 import { mulberry } from './machine';
+import { NEON } from './materials';
+import { createSkyMaterial } from './sky';
 
 /**
- * 背景：おかし屋さんの店内（夜空の窓・月・棚・小物）。
+ * 背景：夜のゆめかわ遊園地を望むおかし屋さんの窓辺（オーロラの夜空・月・棚・小物）。
  * カメラ前方の遠方に「画面に貼りつく」板として配置し、小物は画面比率座標で置く。
  * 小物は src/data/backdrop.ts の BACKDROP_NOTES の object キーに対応し、
  * 転生回数（0〜7）で見た目が変化する。pick() でタップ判定。
@@ -16,120 +18,137 @@ const ANCHOR_PX = 222;
 
 export type BackdropKey = 'window_moon' | 'photo_frame' | 'drip_clock' | 'calendar' | 'window_sill' | 'shop_door';
 
-/** 窓（キャンバス座標） */
-const WIN = { x: 150, y: -24, w: 276, h: 184 };
 
 function drawBackdrop(ctx: CanvasRenderingContext2D): void {
-  // 壁紙：ピンクのストライプ
-  for (let x = 0; x < BG_W; x += 36) {
-    ctx.fillStyle = (x / 36) % 2 ? '#ffe3f0' : '#ffd3e8';
-    ctx.fillRect(x, 0, 36, BG_H);
-  }
+  // 上部は透明（＝シェーダーの夜空とオーロラが見える）。ここには遠景・雲・棚・カーテンを描く。
+  ctx.clearRect(0, 0, BG_W, BG_H);
   const rnd = mulberry(3);
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  for (let i = 0; i < 70; i++) {
-    softStarPath(ctx, rnd() * BG_W, rnd() * BG_H, 4 + rnd() * 3, 2);
-    ctx.fill();
-  }
-  // アーチ窓（夜空）
-  const { x: wx, y: wy, w: ww, h: wh } = WIN;
-  const archPath = () => {
-    ctx.beginPath();
-    ctx.moveTo(wx, wy + wh);
-    ctx.lineTo(wx, wy + ww / 2);
-    ctx.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0);
-    ctx.lineTo(wx + ww, wy + wh);
-    ctx.closePath();
-  };
-  ctx.save();
-  archPath();
-  const sky = ctx.createLinearGradient(0, wy, 0, wy + wh);
-  sky.addColorStop(0, '#2c2768');
-  sky.addColorStop(0.55, '#7a5bbf');
-  sky.addColorStop(1, '#f6a9d0');
-  ctx.fillStyle = sky;
-  ctx.fill();
-  ctx.clip();
-  for (let i = 0; i < 60; i++) {
-    const x = wx + rnd() * ww;
-    const y = wy + rnd() * wh * 0.75;
-    ctx.fillStyle = `rgba(255,255,255,${0.4 + rnd() * 0.6})`;
-    ctx.beginPath();
-    ctx.arc(x, y, 0.6 + rnd() * 1.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#ffffff';
-  sparklePath(ctx, wx + 60, wy + 70, 9);
-  ctx.fill();
-  sparklePath(ctx, wx + 220, wy + 140, 7);
-  ctx.fill();
-  // おかしの街のシルエット
-  const roofs = [
-    [0, 40, 50], [42, 58, 36], [92, 30, 60], [140, 52, 44], [182, 36, 54], [230, 50, 46],
-  ];
-  roofs.forEach(([x, w, h], i) => {
-    const bx = wx + x;
-    const by = wy + wh - h;
-    ctx.fillStyle = ['#9b7fd6', '#b48ad8', '#8f78cf'][i % 3];
-    roundRect(ctx, bx, by, w, h + 4, 8);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(bx - 4, by + 4);
-    ctx.lineTo(bx + w / 2, by - 18);
-    ctx.lineTo(bx + w + 4, by + 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#fff3a8';
-    for (let k = 0; k < 2; k++) ctx.fillRect(bx + 8 + k * (w / 2 - 4), by + 12, 7, 9);
-  });
-  ctx.restore();
-  // 窓枠
-  ctx.lineWidth = 12;
-  ctx.strokeStyle = '#fff6e9';
-  archPath();
-  ctx.stroke();
-  ctx.lineWidth = 5;
+  const shelfY = ANCHOR_PX - 22;
+
+  // ── 遠景：夜の遊園地（観覧車・サーカステント・お城）のシルエット ──
+  const sil = '#241a58';
+  const sil2 = '#2e2168';
+  // 観覧車
+  const fx = 118;
+  const fy = shelfY - 70;
+  const fr = 62;
+  ctx.strokeStyle = sil2;
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(wx + ww / 2, wy + 4);
-  ctx.lineTo(wx + ww / 2, wy + wh);
-  ctx.moveTo(wx, wy + ww / 2 + 10);
-  ctx.lineTo(wx + ww, wy + ww / 2 + 10);
+  ctx.moveTo(fx, fy);
+  ctx.lineTo(fx - 34, shelfY);
+  ctx.moveTo(fx, fy);
+  ctx.lineTo(fx + 34, shelfY);
   ctx.stroke();
-  // 窓辺（出窓の棚板）
-  ctx.fillStyle = '#fff0dc';
-  roundRect(ctx, wx - 16, wy + wh - 2, ww + 32, 14, 6);
-  ctx.fill();
-  ctx.fillStyle = '#e8c9a8';
-  ctx.fillRect(wx - 10, wy + wh + 12, ww + 20, 4);
-  // カーテン
-  for (const s of [-1, 1]) {
-    const cx = s < 0 ? wx - 6 : wx + ww + 6;
-    const cg = ctx.createLinearGradient(cx - 40, 0, cx + 40, 0);
-    cg.addColorStop(0, '#c9b6ff');
-    cg.addColorStop(0.5, '#e4d9ff');
-    cg.addColorStop(1, '#c9b6ff');
-    ctx.fillStyle = cg;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(201,182,255,0.55)';
+  ctx.beginPath();
+  ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ctx.strokeStyle = 'rgba(201,182,255,0.28)';
     ctx.beginPath();
-    ctx.moveTo(cx - 30 * s, 0);
-    ctx.lineTo(cx + 22 * s, 0);
-    ctx.quadraticCurveTo(cx - 6 * s, 110, cx + 10 * s, 200);
-    ctx.lineTo(cx - 30 * s, 200);
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx + Math.cos(a) * fr, fy + Math.sin(a) * fr);
+    ctx.stroke();
+    const col = ['#ffb7d5', '#a8f0dc', '#fff3a8', '#b8dcff', '#c9b6ff'][i % 5];
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(fx + Math.cos(a) * fr, fy + Math.sin(a) * fr, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  // サーカステント（右）
+  const tent = (x: number, w: number, h: number) => {
+    ctx.fillStyle = sil;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, shelfY);
+    ctx.lineTo(x - w / 2, shelfY - h * 0.45);
+    ctx.quadraticCurveTo(x - w * 0.2, shelfY - h * 0.6, x, shelfY - h);
+    ctx.quadraticCurveTo(x + w * 0.2, shelfY - h * 0.6, x + w / 2, shelfY - h * 0.45);
+    ctx.lineTo(x + w / 2, shelfY);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#ffb7d5';
+    ctx.strokeStyle = 'rgba(255,183,213,0.5)';
+    ctx.lineWidth = 2;
+    for (let k = -2; k <= 2; k++) {
+      ctx.beginPath();
+      ctx.moveTo(x, shelfY - h);
+      ctx.quadraticCurveTo(x + k * w * 0.12, shelfY - h * 0.55, x + k * w * 0.22, shelfY - h * 0.42);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fff3a8';
+    ctx.shadowColor = '#fff3a8';
+    ctx.shadowBlur = 10;
+    softStarPath(ctx, x, shelfY - h - 7, 6, 2.6);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  };
+  tent(440, 96, 84);
+  tent(520, 70, 62);
+  // お城（中央奥）
+  ctx.fillStyle = sil2;
+  const castle = [
+    [262, 40, 58], [296, 26, 84], [324, 40, 62], [350, 22, 74],
+  ];
+  castle.forEach(([x, w, h]) => {
+    ctx.fillRect(x - w / 2, shelfY - h, w, h);
     ctx.beginPath();
-    ctx.arc(cx - 8 * s, 140, 8, 0, Math.PI * 2);
+    ctx.moveTo(x - w / 2 - 4, shelfY - h);
+    ctx.lineTo(x, shelfY - h - w * 0.9);
+    ctx.lineTo(x + w / 2 + 4, shelfY - h);
+    ctx.closePath();
+    ctx.fill();
+  });
+  // 窓のあかり
+  for (let i = 0; i < 26; i++) {
+    const x = 230 + rnd() * 340;
+    const y = shelfY - 8 - rnd() * 46;
+    ctx.fillStyle = ['#fff3a8', '#ffb7d5', '#b8dcff'][i % 3];
+    ctx.globalAlpha = 0.85;
+    roundRect(ctx, x, y, 5, 7, 2);
     ctx.fill();
   }
-  // 電飾ガーランド
-  ctx.strokeStyle = '#8a78a8';
+  ctx.globalAlpha = 1;
+
+  // ── わたあめ雲（パステル、ふちが光る） ──
+  const cloud = (x: number, y: number, s: number, col: string) => {
+    const puffs = [[-1.1, 0.25, 0.55], [-0.5, -0.1, 0.72], [0.2, -0.28, 0.85], [0.9, 0.05, 0.62], [1.4, 0.3, 0.42]];
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = col;
+    ctx.shadowColor = 'rgba(255,220,240,0.8)';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    for (const [px, py, pr] of puffs) {
+      ctx.moveTo(x + px * s + pr * s, y + py * s);
+      ctx.arc(x + px * s, y + py * s, pr * s, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(x - 0.1 * s, y - 0.5 * s, 0.5 * s, 0.18 * s, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  cloud(40, shelfY - 18, 30, '#f7c4e4');
+  cloud(210, shelfY - 6, 24, '#d9c8ff');
+  cloud(520, shelfY - 96, 22, '#c9e4ff');
+  cloud(386, shelfY - 4, 20, '#ffd1e6');
+
+  // ── 電飾ガーランド（上端） ──
+  ctx.strokeStyle = 'rgba(201,182,255,0.6)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, 14);
   ctx.quadraticCurveTo(BG_W / 4, 60, BG_W / 2, 20);
   ctx.quadraticCurveTo((BG_W * 3) / 4, 60, BG_W, 14);
   ctx.stroke();
-  const bulbCols = ['#fff3a8', '#ffb7d5', '#b8dcff', '#b5f0e0', '#d9c8ff'];
   for (let i = 1; i < 16; i++) {
     const t = i / 16;
     const half = t < 0.5;
@@ -138,48 +157,81 @@ function drawBackdrop(ctx: CanvasRenderingContext2D): void {
     const y0 = half ? 14 : 20;
     const y1 = half ? 20 : 14;
     const y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * 60 + u * u * y1;
-    ctx.fillStyle = bulbCols[i % 5];
-    ctx.shadowColor = bulbCols[i % 5];
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.ellipse(x, y + 8, 5, 7, 0, 0, Math.PI * 2);
+    const col = NEON[i % 5];
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 12;
+    softStarPath(ctx, x, y + 8, 7, 3.2);
     ctx.fill();
   }
   ctx.shadowBlur = 0;
-  // 左の棚（写真立てが乗る）
-  ctx.fillStyle = '#fff0dc';
-  roundRect(ctx, 0, 120, 140, 12, 5);
-  ctx.fill();
-  ctx.fillStyle = '#e8c9a8';
-  ctx.fillRect(4, 132, 132, 4);
-  // 棚のキャンディ瓶
-  const jx = 22;
-  const jy = 120;
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
-  roundRect(ctx, jx, jy - 40, 34, 40, 10);
-  ctx.fill();
-  for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = ['#ff9cc8', '#ffffff', '#fff3a8', '#b8dcff'][i % 4];
+
+  // ── カーテン（左右、上へ行くほど透明＝空とつながる） ──
+  for (const s of [-1, 1]) {
+    const x0 = s < 0 ? 0 : BG_W;
+    const cw = 34;
+    const cg = ctx.createLinearGradient(0, 0, 0, shelfY);
+    cg.addColorStop(0, 'rgba(58,44,122,0)');
+    cg.addColorStop(0.35, 'rgba(58,44,122,0.85)');
+    cg.addColorStop(1, 'rgba(70,52,140,1)');
+    ctx.fillStyle = cg;
     ctx.beginPath();
-    ctx.arc(jx + 8 + rnd() * 18, jy - 8 - rnd() * 20, 5, 0, Math.PI * 2);
+    ctx.moveTo(x0, 0);
+    ctx.lineTo(x0 - s * cw, 0);
+    ctx.quadraticCurveTo(x0 - s * (cw - 14), shelfY * 0.6, x0 - s * (cw + 8), shelfY);
+    ctx.lineTo(x0, shelfY);
+    ctx.closePath();
     ctx.fill();
+    // ふちのラメ
+    ctx.fillStyle = '#ffffff';
+    for (let k = 0; k < 9; k++) {
+      const yy = shelfY * (0.3 + 0.07 * k);
+      ctx.globalAlpha = 0.25 + 0.5 * rnd();
+      ctx.beginPath();
+      ctx.arc(x0 - s * (cw - 10 + 18 * (k / 9)), yy, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = '#ff9cc8';
-  roundRect(ctx, jx + 4, jy - 48, 26, 10, 4);
-  ctx.fill();
-  // 下の腰壁
-  ctx.fillStyle = '#d9ccff';
-  ctx.fillRect(0, BG_H * 0.55, BG_W, BG_H * 0.45);
-  ctx.fillStyle = '#fff6e9';
-  ctx.fillRect(0, BG_H * 0.55 - 6, BG_W, 10);
-  ctx.globalAlpha = 0.5;
-  ctx.fillStyle = '#ffffff';
-  for (let x = 20; x < BG_W; x += 72) {
-    heartPath(ctx, x + 16, BG_H * 0.62, 10);
+
+  // ── 棚（窓辺のカウンター）：夜色の板にミントのネオン ──
+  const sg = ctx.createLinearGradient(0, shelfY, 0, ANCHOR_PX + 6);
+  sg.addColorStop(0, '#4a3a92');
+  sg.addColorStop(1, '#2a2068');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, shelfY, BG_W, ANCHOR_PX + 6 - shelfY);
+  ctx.fillStyle = '#a8f0dc';
+  ctx.shadowColor = '#a8f0dc';
+  ctx.shadowBlur = 10;
+  ctx.fillRect(0, shelfY, BG_W, 2.5);
+  ctx.shadowBlur = 0;
+
+  // ── 下：お店の壁（夜色＋星の格子） ──
+  const wy = ANCHOR_PX + 6;
+  const wg = ctx.createLinearGradient(0, wy, 0, BG_H);
+  wg.addColorStop(0, '#221b5c');
+  wg.addColorStop(1, '#151140');
+  ctx.fillStyle = wg;
+  ctx.fillRect(0, wy, BG_W, BG_H - wy);
+  ctx.strokeStyle = 'rgba(201,182,255,0.12)';
+  ctx.lineWidth = 1.5;
+  for (let i = -BG_H; i < BG_W + BG_H; i += 44) {
+    ctx.beginPath();
+    ctx.moveTo(i, wy);
+    ctx.lineTo(i + (BG_H - wy), BG_H);
+    ctx.moveTo(i, BG_H);
+    ctx.lineTo(i + (BG_H - wy), wy);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 50; i++) {
+    ctx.fillStyle = NEON[i % 5];
+    ctx.globalAlpha = 0.35 + rnd() * 0.4;
+    softStarPath(ctx, rnd() * BG_W, wy + 10 + rnd() * (BG_H - wy), 3 + rnd() * 3, 1.4);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
+
 
 /* ---------------- 小物の描画（stage = 転生回数 0..7） ---------------- */
 
@@ -637,13 +689,26 @@ interface Prop {
   aspect: number;
   rot: number;
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number, stage: number) => void;
+  /** アトラス上の位置（px） */
+  ax: number;
+  ay: number;
 }
+
+/** 小物をまとめて描くアトラス（1ドローコール）。タップ判定は小物ごとの見えないメッシュで行う */
+const ATLAS = 512;
+const ATLAS_POS: Record<BackdropKey, [number, number]> = {
+  window_moon: [0, 0],
+  shop_door: [256, 0],
+  drip_clock: [352, 0],
+  photo_frame: [0, 256],
+  calendar: [112, 256],
+  window_sill: [208, 256],
+};
 
 export class Backdrop {
   readonly group = new THREE.Group();
   private plane: THREE.Mesh;
-  private planeMat: THREE.MeshBasicMaterial;
-  private moonGlow: THREE.Sprite;
+  private skyMat: THREE.ShaderMaterial;
   private drop: THREE.Mesh;
   private props: Prop[] = [];
   private stage = -1;
@@ -652,67 +717,75 @@ export class Backdrop {
   private texH = 1;
   /** 背景キャンバス上端のローカル y */
   private topY = 0;
-  private filler: THREE.Mesh;
-  private tint = new THREE.Color();
   private customPhoto: HTMLImageElement | HTMLCanvasElement | null = null;
   private raycaster = new THREE.Raycaster();
+  private atlas: HTMLCanvasElement;
+  private atlasTex: THREE.CanvasTexture;
+  private propMesh: THREE.Mesh;
+  private propPos: Float32Array;
 
   constructor() {
     const [bc, bctx] = makeCanvas(BG_W, BG_H);
     drawBackdrop(bctx);
-    this.planeMat = new THREE.MeshBasicMaterial({ map: canvasTexture(bc), depthWrite: false, fog: false });
-    this.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.planeMat);
-    this.plane.renderOrder = -10;
+    const tex = canvasTexture(bc);
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    this.skyMat = createSkyMaterial(tex);
+    this.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.skyMat);
+    // 不透明物の後に描く（盤面に隠れた画素は深度テストで省かれ、空のシェーダーを計算しない）
+    this.plane.renderOrder = 100;
+    this.plane.frustumCulled = false;
     this.group.add(this.plane);
-    // 縦長画面で背景を下へずらしたときの上側の壁紙（同じストライプ）
-    const [fc, fctx] = makeCanvas(72, 8);
-    fctx.fillStyle = '#ffd3e8';
-    fctx.fillRect(0, 0, 36, 8);
-    fctx.fillStyle = '#ffe3f0';
-    fctx.fillRect(36, 0, 36, 8);
-    const ft = canvasTexture(fc);
-    ft.wrapS = THREE.RepeatWrapping;
-    ft.repeat.set(BG_W / 72, 1);
-    this.filler = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ft, depthWrite: false, fog: false }));
-    this.filler.renderOrder = -10;
-    this.group.add(this.filler);
 
-    const glowC = makeCanvas(128, 128);
-    const gg = glowC[1].createRadialGradient(64, 64, 0, 64, 64, 64);
-    gg.addColorStop(0, 'rgba(255,246,200,0.75)');
-    gg.addColorStop(0.4, 'rgba(255,220,240,0.25)');
-    gg.addColorStop(1, 'rgba(255,220,240,0)');
-    glowC[1].fillStyle = gg;
-    glowC[1].fillRect(0, 0, 128, 128);
-    this.moonGlow = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: canvasTexture(glowC[0]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }),
-    );
-    this.moonGlow.renderOrder = -9;
-    this.group.add(this.moonGlow);
-
+    const [ac] = makeCanvas(ATLAS, ATLAS);
+    this.atlas = ac;
+    this.atlasTex = canvasTexture(ac);
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
     const add = (key: BackdropKey, sx: number, sy: number, size: number, aspect: number, px: number, draw: Prop['draw'], rot = 0) => {
       const [c] = makeCanvas(px, Math.round(px * aspect));
-      const tex = canvasTexture(c);
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }),
-      );
-      mesh.renderOrder = -8;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hitMat);
       mesh.name = key;
       this.group.add(mesh);
-      this.props.push({ key, mesh, canvas: c, tex, sx, sy, size, aspect, rot, draw });
+      const [ax, ay] = ATLAS_POS[key];
+      this.props.push({ key, mesh, canvas: c, tex: this.atlasTex, sx, sy, size, aspect, rot, draw, ax, ay });
     };
-    add('window_moon', 0.63, 0.068, 0.15, 1, 256, (ctx, w, _h, s) => drawMoon(ctx, w, s));
-    add('window_sill', 0.36, 0.128, 0.08, 1.25, 64, drawPot);
-    add('photo_frame', 0.175, 0.082, 0.1, 1.25, 112, (ctx, w, h, s) => drawPhotoFrame(ctx, w, h, s, this.customPhoto));
-    add('calendar', 0.068, 0.06, 0.12, 1.15, 96, drawCalendar);
-    add('drip_clock', 0.805, 0.1, 0.075, 2.8, 64, drawDripClock);
-    add('shop_door', 0.925, 0.155, 0.15, 2.2, 96, drawDoor);
+    add('window_moon', 0.7, 0.07, 0.15, 1, 256, (ctx, w, _h, s) => drawMoon(ctx, w, s));
+    add('window_sill', 0.27, 0.152, 0.075, 1.25, 64, drawPot);
+    add('photo_frame', 0.165, 0.15, 0.09, 1.25, 112, (ctx, w, h, s) => drawPhotoFrame(ctx, w, h, s, this.customPhoto));
+    add('calendar', 0.06, 0.1, 0.1, 1.15, 96, drawCalendar);
+    add('drip_clock', 0.83, 0.115, 0.07, 2.8, 64, drawDripClock);
+    add('shop_door', 0.935, 0.13, 0.12, 2.2, 96, drawDoor);
+
+    // 見た目用の板（6枚の四角を1つのジオメトリに）
+    const n = this.props.length;
+    this.propPos = new Float32Array(n * 4 * 3);
+    const uvs = new Float32Array(n * 4 * 2);
+    const idx: number[] = [];
+    this.props.forEach((p, i) => {
+      const u0 = p.ax / ATLAS;
+      const u1 = (p.ax + p.canvas.width) / ATLAS;
+      const v1 = 1 - p.ay / ATLAS;
+      const v0 = 1 - (p.ay + p.canvas.height) / ATLAS;
+      // 左上, 右上, 左下, 右下
+      uvs.set([u0, v1, u1, v1, u0, v0, u1, v0], i * 8);
+      const b = i * 4;
+      idx.push(b, b + 2, b + 1, b + 2, b + 3, b + 1);
+    });
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(this.propPos, 3).setUsage(THREE.DynamicDrawUsage));
+    pg.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    pg.setIndex(idx);
+    this.propMesh = new THREE.Mesh(
+      pg,
+      new THREE.MeshBasicMaterial({ map: this.atlasTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }),
+    );
+    this.propMesh.renderOrder = -8;
+    this.propMesh.frustumCulled = false;
+    this.group.add(this.propMesh);
 
     // しずく時計のしずく
     this.drop = new THREE.Mesh(
       new THREE.CircleGeometry(1, 12),
-      new THREE.MeshBasicMaterial({ color: '#a8dcff', transparent: true, depthWrite: false, fog: false }),
+      new THREE.MeshBasicMaterial({ color: '#a8f0ff', transparent: true, depthWrite: false, fog: false, toneMapped: false }),
     );
     this.drop.renderOrder = -7;
     this.group.add(this.drop);
@@ -725,7 +798,7 @@ export class Backdrop {
   /**
    * カメラ前方の遠方に画面全体を覆うよう配置。
    * anchor: 奥の壁の上端の画面位置(0..1)。縦長画面で壁が下がったときは、
-   * 背景の小物（棚・窓辺）が壁のすぐ上に見えるよう背景ごと下へずらす。
+   * 背景の小物（棚・窓辺）が壁のすぐ上に見えるよう背景ごと下へずらす（上に空いた分は夜空）。
    */
   place(camera: THREE.PerspectiveCamera, anchor = 0.2, distance = 40): void {
     const h = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -737,16 +810,20 @@ export class Backdrop {
     this.group.translateZ(-distance);
     // 背景テクスチャは縦横比を保って上端揃え
     this.texH = (this.planeW * BG_H) / BG_W;
-    this.plane.scale.set(this.planeW, this.texH, 1);
+    this.plane.scale.set(this.planeW, this.planeH, 1);
     const shift = Math.max(0, anchor * this.planeH - (ANCHOR_PX / BG_H) * this.texH);
     this.topY = this.planeH / 2 - shift;
-    this.plane.position.set(0, this.topY - this.texH / 2, 0);
-    this.filler.visible = shift > 0.001;
-    this.filler.scale.set(this.planeW, Math.max(0.001, shift), 1);
-    this.filler.position.set(0, this.planeH / 2 - shift / 2, 0);
+    const u = this.skyMat.uniforms;
+    u.uTexTop.value = shift / this.planeH;
+    u.uTexH.value = this.texH / this.planeH;
+    u.uAspect.value = this.planeW / this.planeH;
     for (const p of this.props) this.layoutProp(p);
     const moon = this.prop('window_moon');
-    this.moonGlow.position.set(moon.mesh.position.x, moon.mesh.position.y, 0.01);
+    (u.uMoon.value as THREE.Vector3).set(
+      moon.mesh.position.x / this.planeW + 0.5,
+      moon.mesh.position.y / this.planeH + 0.5,
+      (moon.size * this.planeW * 0.44) / this.planeH,
+    );
     this.group.updateMatrixWorld(true);
   }
 
@@ -756,6 +833,18 @@ export class Backdrop {
     p.mesh.position.set((p.sx + dx - 0.5) * this.planeW, this.topY - p.sy * this.texH, 0.02);
     p.mesh.scale.set(p.size * this.planeW, p.size * this.planeW * p.aspect, 1);
     p.mesh.rotation.z = p.rot + tilt;
+    // 見た目の四角を更新
+    const i = this.props.indexOf(p);
+    if (i < 0 || !this.propPos) return;
+    const hw = p.mesh.scale.x / 2;
+    const hh = p.mesh.scale.y / 2;
+    const c = Math.cos(p.mesh.rotation.z);
+    const sn = Math.sin(p.mesh.rotation.z);
+    const corners = [[-hw, hh], [hw, hh], [-hw, -hh], [hw, -hh]];
+    corners.forEach(([x, y], k) => {
+      this.propPos.set([p.mesh.position.x + x * c - y * sn, p.mesh.position.y + x * sn + y * c, 0.02], (i * 4 + k) * 3);
+    });
+    (this.propMesh.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
   }
 
   /** 転生回数で小物の状態を更新（変化したときだけ描き直す） */
@@ -769,6 +858,9 @@ export class Backdrop {
   private redraw(p: Prop): void {
     const ctx = p.canvas.getContext('2d')!;
     p.draw(ctx, p.canvas.width, p.canvas.height, this.stage);
+    const actx = this.atlas.getContext('2d')!;
+    actx.clearRect(p.ax, p.ay, p.canvas.width, p.canvas.height);
+    actx.drawImage(p.canvas, p.ax, p.ay);
     p.tex.needsUpdate = true;
     this.layoutProp(p);
   }
@@ -789,7 +881,7 @@ export class Backdrop {
   /** 画面上の NDC 座標で小物を判定。手前の occluders に遮られていたら null */
   pick(ndc: THREE.Vector2, camera: THREE.Camera, occluders: THREE.Object3D[]): BackdropKey | null {
     this.raycaster.setFromCamera(ndc, camera);
-    if (occluders.length && this.raycaster.intersectObjects(occluders, true).length > 0) return null;
+    if (occluders.length && this.raycaster.intersectObjects(occluders, true).some((h) => !h.object.userData.noOcclude)) return null;
     const hits = this.raycaster.intersectObjects(
       this.props.map((p) => p.mesh),
       false,
@@ -804,11 +896,7 @@ export class Backdrop {
     return best ? best.key : null;
   }
 
-  update(time: number, fever: number): void {
-    const moon = this.prop('window_moon');
-    const pulse = 1 + 0.04 * Math.sin(time * 1.3);
-    this.moonGlow.material.opacity = Math.min(1, 0.75 + 0.25 * Math.sin(time * 0.9) + fever * 0.3);
-    this.moonGlow.scale.setScalar(moon.size * this.planeW * 2.6 * pulse);
+  update(time: number, _fever: number): void {
     // しずく時計：一定間隔でしずくが落ちる（転生が進むと間がのびる）
     const clock = this.prop('drip_clock');
     const interval = this.stage >= 5 ? 1.8 : 1.0;
@@ -822,11 +910,9 @@ export class Backdrop {
     const fall = t < 0.6 ? 0 : (t - 0.6) / 0.4;
     this.drop.position.set(clock.mesh.position.x, y0 + (y1 - y0) * fall * fall, 0.03);
     this.drop.scale.setScalar(cw * (t < 0.6 ? 0.04 + 0.06 * (t / 0.6) : 0.1));
-    if (fever > 0.01) {
-      this.tint.setHSL((time * 0.15) % 1, 0.6, 0.85);
-      this.planeMat.color.setRGB(1, 1, 1).lerp(this.tint, fever * 0.6);
-    } else {
-      this.planeMat.color.setRGB(1, 1, 1);
-    }
+  }
+
+  setQuality(tier: number): void {
+    this.skyMat.uniforms.uQuality.value = tier;
   }
 }

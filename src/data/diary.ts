@@ -1,11 +1,12 @@
 import type { DiaryEntry } from './schema';
+import { DIARY_EXTRA } from './diaryExtra';
 
 /**
- * ミルティの日記の断片（全14話）。
+ * ミルティの日記の断片（第1イテレーションの14話。本文は変更しない）。
  * 一話だけでは答えがわからず、アイテムのフレーバー・プロフィール・背景の変化と
  * つなげると真相が浮かび上がる構成。対応表は docs/CHARACTER_WORLD.md §6。
  */
-export const DIARY: DiaryEntry[] = [
+const DIARY_BASE: DiaryEntry[] = [
   {
     id: 'diary_01',
     dateLabel: 'まどろみ暦 ？？？年 しずくの月 ついたち',
@@ -39,8 +40,8 @@ export const DIARY: DiaryEntry[] = [
     title: 'ミルティのなまえ',
     body:
       'ノエル爺に「ミルティ・ルミエールって、いい名前だね」って言われた。ルミエールは、とおい国のことばで「ひかり」なんだって。\nでもね、だれがつけてくれたのか、思い出せないの。自分でつけたのかな。\nミルクティーを飲むと、なんだか名前のことを思い出しそうになる。あまくて、あったかくて、だれかのひざの上みたいな味。',
-    unlock: { type: 'totalEarned', value: 1e5 },
-    hint: 'ゆめコインを たくさん あつめると…（累計 10万まい）',
+    unlock: { type: 'totalEarned', value: 2e4 },
+    hint: 'ゆめコインを たくさん あつめると…（累計 2万まい）',
   },
   {
     id: 'diary_05',
@@ -66,7 +67,7 @@ export const DIARY: DiaryEntry[] = [
     title: 'あけぼのの魔女のうわさ',
     body:
       'キラリン隊の子たちが「あけぼのの魔女が来ると、街がきえちゃう」ってこわがってた。\nノエル爺にきいたら、ふふって笑って「あれは魔女なんかじゃないよ。とてもやさしいひとさ」だって。\n月が欠けてるのも、満ちるのを忘れたんじゃなくて、待ってるんだって。なにを待ってるの？　って聞いたら、爺はミルティの頭をなでて、なにも言わなかった。',
-    unlock: { type: 'affection', value: 30 },
+    unlock: { type: 'affection', value: 60 },
     hint: 'もっと なかよくなったら、街のうわさを教えてくれるかも',
   },
   {
@@ -97,7 +98,7 @@ export const DIARY: DiaryEntry[] = [
       type: 'all',
       conditions: [
         { type: 'item', itemId: 'me_wristband' },
-        { type: 'affection', value: 60 },
+        { type: 'affection', value: 250 },
       ],
     },
     hint: '名前の書かれた落としものを拾い、ミルティと しんゆうに近づいたら',
@@ -130,7 +131,7 @@ export const DIARY: DiaryEntry[] = [
       type: 'all',
       conditions: [
         { type: 'rebirths', value: 5 },
-        { type: 'affection', value: 160 },
+        { type: 'affection', value: 5000 },
       ],
     },
     hint: '月がほとんど満ちて、ミルティとの絆がとても深くなったら',
@@ -144,11 +145,36 @@ export const DIARY: DiaryEntry[] = [
     unlock: {
       type: 'all',
       conditions: [
-        { type: 'collectionCount', value: 40 },
+        { type: 'collectionCount', value: 60 },
         { type: 'item', itemId: 'mo_last_piece' },
-        { type: 'affection', value: 250 },
+        { type: 'affection', value: 12000 },
       ],
     },
     hint: 'ほぼすべての思い出をあつめ、さいごの月のかけらを見つけ、いちばんの なかよしになったら',
   },
 ];
+
+/**
+ * 表示順（物語の時系列）。第2イテレーションの追加話（diary_15〜）を既存話のあいだに挟む。
+ * 対応表は docs/CHARACTER_WORLD.md §7。
+ */
+export const DIARY_ORDER: readonly string[] = [
+  // しずくの月（転生0：なにかおかしい）
+  'diary_01', 'diary_15', 'diary_02', 'diary_16', 'diary_03', 'diary_17', 'diary_18', 'diary_04',
+  // ほしふりの月（転生0：白い部屋の気配）
+  'diary_19', 'diary_05', 'diary_20', 'diary_06', 'diary_21', 'diary_07', 'diary_22',
+  // つきみちの月（転生1〜2：時間が動きだす）
+  'diary_08', 'diary_23', 'diary_09', 'diary_24', 'diary_25', 'diary_10',
+  // わすれなの月（転生3〜6：真相へ）
+  'diary_27', 'diary_11', 'diary_26', 'diary_28', 'diary_12', 'diary_29', 'diary_13', 'diary_30',
+  // あさ（結末とその後）
+  'diary_14', 'diary_31', 'diary_32',
+];
+
+const BY_ID = new Map<string, DiaryEntry>([...DIARY_BASE, ...DIARY_EXTRA].map((d) => [d.id, d]));
+
+export const DIARY: DiaryEntry[] = DIARY_ORDER.map((id) => {
+  const d = BY_ID.get(id);
+  if (!d) throw new Error(`diary not found: ${id}`);
+  return d;
+});

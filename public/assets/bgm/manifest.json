@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "generator": "ACE-Step v1 (ACE-Step/ACE-Step-v1-3.5B)",
+  "license": "Apache-2.0",
+  "files": {
+    "fever": [
+      "ogg",
+      "mp3"
+    ],
+    "main": [
+      "ogg",
+      "mp3"
+    ],
+    "title": [
+      "ogg",
+      "mp3"
+    ]
+  },
+  "loops": {
+    "title": {
+      "start": 4.256,
+      "end": 79.242667
+    },
+    "main": {
+      "start": 3.104,
+      "end": 81.813333
+    },
+    "fever": {
+      "start": 2.176,
+      "end": 55.861333
+    }
+  },
+  "bpm": {
+    "title": 84,
+    "main": 116,
+    "fever": 140
+  }
+}

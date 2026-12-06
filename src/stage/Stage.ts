@@ -176,7 +176,6 @@ export class Stage implements StageAPI {
   private q4 = new THREE.Quaternion();
   private s3 = new THREE.Vector3(1, 1, 1);
   private ndc = new THREE.Vector2();
-  private tmpColor = new THREE.Color();
   private wallTopScreen = VIEW_TOP;
   private rebirthSeen = -1;
 
@@ -194,7 +193,7 @@ export class Stage implements StageAPI {
     r.toneMappingExposure = 0.95;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
-    r.setClearColor('#ffd9ec');
+    r.setClearColor('#140f3a');
     r.domElement.style.display = 'block';
     r.domElement.style.width = '100%';
     r.domElement.style.height = '100%';
@@ -203,7 +202,7 @@ export class Stage implements StageAPI {
     this.renderer = r;
 
     this.scene.environment = buildEnvironment(r);
-    this.scene.background = new THREE.Color('#d9ccff');
+    this.scene.background = new THREE.Color('#140f3a');
 
     // --- ライト ---
     this.hemi = new THREE.HemisphereLight('#fff4ff', '#b9a2ff', 0.95);
@@ -841,25 +840,8 @@ export class Stage implements StageAPI {
   }
 
   private updateLights(): void {
-    const f = this.feverAmount;
-    this.hemi.intensity = 0.95 + f * 0.35;
-    this.sun.intensity = 1.8 - f * 0.4;
-    // フィーバー中は空色(半球光)と太陽光が虹色にゆっくり巡る（点光源は使わない＝ホットスポットなし・軽量）
-    this.hemi.color.set('#fff4ff');
-    this.sun.color.set('#fff6ee');
-    if (f > 0.01) {
-      this.tmpColor.setHSL((this.time * 0.2 + 0.5) % 1, 0.8, 0.82);
-      this.sun.color.lerp(this.tmpColor, f * 0.6);
-      this.tmpColor.setHSL((this.time * 0.2) % 1, 0.9, 0.8);
-      this.hemi.color.lerp(this.tmpColor, f * 0.7);
-      const bg = this.scene.background as THREE.Color;
-      bg.set('#d9ccff').lerp(this.tmpColor.setHSL((this.time * 0.1) % 1, 0.7, 0.85), f);
-      this.machine.tableMat.emissive.setHSL((this.time * 0.2) % 1, 0.8, 0.5);
-      this.machine.tableMat.emissiveIntensity = f * 0.18;
-    } else {
-      (this.scene.background as THREE.Color).set('#d9ccff');
-      this.machine.tableMat.emissiveIntensity = 0;
-    }
+    // 色・強さは盤面の見た目に合わせて Machine 側で決める（夜色の盤面＋フィーバーの虹色）
+    this.machine.applyLights(this.hemi, this.sun, this.time, this.feverAmount);
   }
 
   private updateRebirthVisuals(force: boolean): void {
@@ -1010,6 +992,8 @@ export class Stage implements StageAPI {
       });
     }
     this.feverStars.setDensity(t.particles);
+    this.machine.setQuality(this.tier);
+    this.backdrop.setQuality(this.tier);
   }
 
   /* ------------------------------------------------------------ */
