@@ -1,0 +1,26 @@
+{
+  "id": "20261206-220918-chara-maz9",
+  "type": "chara",
+  "branch": "assets/colab-jobs",
+  "base": "claude/stoic-brahmagupta-o6ivvn",
+  "priority": 1,
+  "note": "角1本・左手首だけ白リボン・表情差分を強めて基準から作り直し",
+  "created_at": "2026-12-06T13:09:18.725Z",
+  "created_by": "Claude",
+  "params": {
+    "expressions": [
+      "normal",
+      "smile",
+      "joy",
+      "surprise",
+      "wink",
+      "sleepy",
+      "sad",
+      "shy",
+      "fever"
+    ],
+    "new_base": true,
+    "n_base": 8,
+    "n_cand": 4
+  }
+}
