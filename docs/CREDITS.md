@@ -9,4 +9,18 @@
 - Vite（MIT License）
 
 ## 音声合成
-（アセット担当が追記）
+- **VOICEVOX:春日部つむぎ**（ミルティ・ルミエールの声として使用）
+  - 音声合成エンジン：VOICEVOX CORE（MIT License） https://github.com/VOICEVOX/voicevox_core
+  - 音声モデル：VOICEVOX 音声モデル（VOICEVOX 音声モデル 利用規約）
+  - 春日部つむぎ 利用規約：https://tsumugi-official.studio.site/rule
+  - 読み上げ辞書：Open JTalk 辞書（Modified BSD License）
+
+> ゲーム内のクレジット画面・README にも「VOICEVOX:春日部つむぎ」を表記すること（必須）。
+
+## 効果音・BGM
+- すべて Web Audio API によるプログラム合成（オリジナル作曲・外部音源不使用）。
+- `public/assets/bgm/` に AI 生成 BGM を差し替える場合は、生成サービス名・ライセンスをここに追記すること。
+
+## 画像生成（Colab パイプライン使用時）
+- 立ち絵・背景：Animagine XL 4.0（cagliostrolab, CreativeML Open RAIL++-M License）で完全新規生成
+- 背景除去：rembg（MIT License）/ IS-Net anime モデル
