@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "speaker": "春日部つむぎ",
+  "styleId": 8,
+  "credit": "VOICEVOX:春日部つむぎ",
+  "files": {
+    "sample_fever": [
+      "ogg",
+      "mp3"
+    ],
+    "sample_title": [
+      "ogg",
+      "mp3"
+    ],
+    "sample_welcome": [
+      "ogg",
+      "mp3"
+    ],
+    "v_affectionUp_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_affectionUp_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_affectionUp_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_affectionUp_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_collectBig_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_collectBig_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_collectBig_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_diary_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_diary_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_diary_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_empty_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_empty_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_empty_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_feverEnd_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_feverEnd_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_feverEnd_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_feverStart_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_feverStart_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_feverStart_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_idle_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_idle_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_idle_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_idle_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_jackpot_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_jackpot_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_jackpot_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_newItem_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_newItem_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_newItem_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_rebirth_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_rebirth_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_rebirth_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_rebirth_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_return_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_return_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_return_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_return_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_roulette_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_roulette_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_roulette_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_start_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_start_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_start_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_05": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_06": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_07": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_08": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_09": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_10": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_11": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_12": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_13": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_14": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_15": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_16": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_17": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_18": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_19": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_20": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_21": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_22": [
+      "ogg",
+      "mp3"
+    ],
+    "v_tap_23": [
+      "ogg",
+      "mp3"
+    ],
+    "v_title_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_title_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_title_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_upgrade_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_upgrade_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_upgrade_03": [
+      "ogg",
+      "mp3"
+    ]
+  }
+}
