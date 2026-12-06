@@ -1,0 +1,10 @@
+{
+  "worker_id": "7686ad25d618-8011a7",
+  "state": "idle",
+  "job": null,
+  "heartbeat_at": "2026-12-07T07:57:39+09:00",
+  "started_at": "2026-12-07T07:57:38+09:00",
+  "gpu": "NVIDIA L4",
+  "processed": 0,
+  "poll_sec": 45
+}
