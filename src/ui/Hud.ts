@@ -6,6 +6,9 @@ import { ICONS } from './icons';
 
 /** ゆめコインがこの枚数以下になったら、ゆっくり点滅して「ひりつき」を出す */
 export const LOW_COINS = 20;
+export function lowCoinsLine(bet: number): number {
+  return Math.max(LOW_COINS, bet * 10);
+}
 
 /**
  * 上部HUD：ゆめコイン（残機・カウントアップ）・スターシュガー・月のかけら・毎秒の目安・フィーバーゲージ・せってい
@@ -17,6 +20,8 @@ export class Hud {
   readonly shardPill: HTMLElement;
   readonly feverBtn: HTMLButtonElement;
   readonly gearBtn: HTMLButtonElement;
+  readonly betBtn: HTMLButtonElement;
+  private betNum: HTMLElement;
   private coinNum: HTMLElement;
   private sugarNum: HTMLElement;
   private shardNum: HTMLElement;
@@ -34,7 +39,7 @@ export class Hud {
   private rateLog: Array<[number, number]> = [];
   private startedAt = performance.now();
 
-  constructor(private game: GameAPI, onFever: () => void, onSettings: () => void) {
+  constructor(private game: GameAPI, onFever: () => void, onSettings: () => void, onBet: () => void) {
     this.el = el('div', 'hud');
     const row = el('div', 'hud-row');
 
@@ -88,7 +93,12 @@ export class Hud {
     this.feverWrap.append(bar, this.feverBtn);
 
     const sub = el('div', 'hud-sub');
-    sub.append(this.shardPill, this.rateEl);
+    // ベット（ほしのおさら）：ハイリスク・ハイリターン。解放されるまで出さない
+    this.betBtn = button('chip-mini hud-bet', '', 'ベットをえらぶ');
+    this.betNum = el('b', 'hud-bet-num', '×1');
+    this.betBtn.append(el('span', 'hud-bet-cap', 'ベット'), this.betNum);
+    this.betBtn.addEventListener('click', onBet);
+    sub.append(this.betBtn, this.shardPill, this.rateEl);
 
     this.el.append(row, sub, this.feverWrap);
     this.shownCoins = this.targetCoins = store.data.coins;
@@ -130,7 +140,8 @@ export class Hud {
       this.targetCoins = d.coins;
       this.animateCoins();
     }
-    this.coinPill.classList.toggle('low', d.coins <= LOW_COINS);
+    // ベットが大きいほど「のこりわずか」の基準も上がる（目安：投入10回ぶん）
+    this.coinPill.classList.toggle('low', d.coins <= lowCoinsLine(this.game.getEconomy().bet));
     this.coinPill.classList.toggle('empty', d.coins <= 0);
     const sugar = d.sugar ?? 0;
     if (sugar !== this.shownSugar) {
@@ -143,6 +154,10 @@ export class Hud {
       this.sugarNum.textContent = formatNumber(sugar);
     }
     this.shardPill.hidden = (d.moonShards ?? 0) <= 0 && (d.rebirths ?? 0) <= 0;
+    const eco = this.game.getEconomy();
+    this.betBtn.hidden = eco.betMaxLevel <= 0;
+    this.betNum.textContent = `×${formatNumber(eco.bet)}`;
+    this.betBtn.classList.toggle('high', eco.betLevel > 0);
     if (d.moonShards !== this.shownShards) {
       if (this.shownShards >= 0 && d.moonShards > this.shownShards) {
         this.shardPill.classList.remove('bump');

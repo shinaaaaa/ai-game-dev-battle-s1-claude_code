@@ -6,6 +6,7 @@ import { el, button, holdRepeat, iconNode } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
 import { buildExchange } from './Exchange';
+import { buildBet } from './Bet';
 
 type Tab = 'sugar' | 'shards' | 'rebirth';
 
@@ -43,8 +44,9 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab | 'coins' = 'sugar'): v
   }
   const wallet = el('div', 'upg-wallet');
   const kobo = buildExchange(ctx);
+  const bet = buildBet(ctx);
   const list = el('div', 'upg-list');
-  content.append(tabs, wallet, kobo.el, list);
+  content.append(tabs, wallet, kobo.el, bet.el, list);
 
   const cards = new Map<string, CardRefs>();
   let listKey = '';
@@ -63,7 +65,10 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab | 'coins' = 'sugar'): v
       wallet.append(su);
     } else wallet.append(s);
     kobo.el.hidden = tab !== 'sugar';
-    if (tab === 'sugar') kobo.update();
+    if (tab === 'sugar') {
+      kobo.update();
+      bet.update();
+    } else bet.el.hidden = true;
   };
 
   const buildCard = (u: UpgradeView): CardRefs => {

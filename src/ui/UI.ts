@@ -13,7 +13,7 @@ import { formatDuration, formatNumber } from './format';
 import { Hud } from './Hud';
 import { ICONS } from './icons';
 import { ModalHost } from './Modals';
-import { feverCutin, noticeCard, Notices, rebirthCutin, Roulette, Title, Toasts } from './Overlays';
+import { feverCutin, noticeCard, Notices, rebirthCutin, Title, Toasts } from './Overlays';
 import { openCollection } from './panels/Collection';
 import { openDiary, unseenDiaryCount } from './panels/Diary';
 import { affectionStage, openProfile, unseenProfileCount } from './panels/Profile';
@@ -22,7 +22,8 @@ import { openUpgrades } from './panels/Upgrades';
 import { openMissions } from './panels/Missions';
 import { chuckerIn, SlotMachine, slotWinBanner } from './Slot';
 import { JackpotShow } from './Jackpot';
-import { claimableCount, missionTitle, outfitName } from './compat';
+import { claimableCount, missionName, outfitName, slotRole } from './views';
+import { openBet } from './panels/Bet';
 import { assetUrl } from './dom';
 
 /**
@@ -35,7 +36,6 @@ export class UI {
   private modals!: ModalHost;
   private toasts!: Toasts;
   private notices!: Notices;
-  private roulette!: Roulette;
   private slot!: SlotMachine;
   private jackpot!: JackpotShow;
   private reachEdge!: HTMLElement;
@@ -56,7 +56,7 @@ export class UI {
   private pendingSay: { text: string; expression?: string } | null = null;
   private ctx!: UiCtx;
   /** 長押し中のポインタ */
-  private holds = new Map<number, { x: number; y: number; timer: number; started: boolean }>();
+  private holds = new Map<number, { x: number; y: number }>();
 
   constructor(private root: HTMLElement, private game: GameAPI, private stage: StageAPI, private audio: AudioAPI) {}
 
@@ -95,13 +95,16 @@ export class UI {
         void this.audio.unlock();
         this.openPanel('settings');
       },
+      () => {
+        void this.audio.unlock();
+        openBet(this.ctx);
+      },
     );
     // キャラ
     this.buildChara();
     // 下部ナビ
     this.buildNav();
     // ルーレット
-    this.roulette = new Roulette(() => this.vibrate(30));
     // ほしうらないスロット＋ジャックポット
     this.slot = new SlotMachine({
       onReach: (on) => {
@@ -110,14 +113,16 @@ export class UI {
       },
       onWin: (label, id) => {
         if (!this.started) return;
-        slotWinBanner(this.root, label, /jackpot|fever/i.test(id));
+        const role = slotRole(id);
+        slotWinBanner(this.root, label || role?.label || 'あたり！', role?.big ?? false);
         const p = this.ctx.centerOf(this.slot.el);
         this.fx.burst(p.x, p.y, { count: 30, speed: 260, shape: ['star', 'sparkle'], life: 1.1 });
         this.vibrate([30, 40, 60]);
       },
       onMiss: () => {},
       onStop: (i) => {
-        this.audio.playSe('rouletteStop', { volume: 0.45, rate: 1 + i * 0.08 });
+        // 最後（中リール）の停止音は結果と一緒に Game 側が鳴らす
+        if (i !== 1) this.audio.playSe('rouletteStop', { volume: 0.45, rate: 1 + i * 0.08 });
         this.vibrate(8);
       },
     });
@@ -132,10 +137,13 @@ export class UI {
         for (let i = 0; i < 5; i++) this.fx.burst(w * (0.1 + i * 0.2), h * 0.4, { count: 22, speed: 300, life: 1.3 });
         this.vibrate([60, 40, 60, 40, 120]);
       },
-      onLose: () => this.vibrate(40),
+      onLose: () => {
+        this.vibrate(40);
+        this.scheduleHud();
+      },
     });
 
-    root.append(this.reachEdge, this.hud.el, this.slot.el, this.charaWrap, this.nav, this.notices.el, this.roulette.el, this.toasts.el);
+    root.append(this.reachEdge, this.hud.el, this.slot.el, this.charaWrap, this.nav, this.notices.el, this.toasts.el);
     // fx canvas はモーダルより上に重ねる
     root.append(this.modals.layer, this.fx.canvas);
 
@@ -384,19 +392,11 @@ export class UI {
       } catch {
         /* noop */
       }
-      const h = { x: e.clientX, y: e.clientY, timer: 0, started: false };
-      const repeat = () => {
-        // 長押し中に別の指などでモーダルが開いたら、裏で投入し続けない
-        if (this.modals.count > 0) {
-          this.holds.delete(e.pointerId);
-          return;
-        }
-        h.started = true;
-        dropAt(h.x, h.y, Math.random() < 0.5);
-        h.timer = window.setTimeout(repeat, 85);
-      };
-      h.timer = window.setTimeout(repeat, 320);
-      this.holds.set(e.pointerId, h);
+      // 長押しの連続投入はマルチタッチでも1系統だけ（指の本数で速度が倍にならないように）。
+      // 押している指のうち、いちばん新しい指の位置に投入し続ける。
+      this.holds.delete(e.pointerId);
+      this.holds.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.holdTimer === undefined) this.holdTimer = window.setTimeout(this.holdRepeat, 320);
     });
     root.addEventListener('pointermove', (e) => {
       const h = this.holds.get(e.pointerId);
@@ -406,20 +406,44 @@ export class UI {
       }
     });
     const end = (e: PointerEvent) => {
-      const h = this.holds.get(e.pointerId);
-      if (!h) return;
-      clearTimeout(h.timer);
-      this.holds.delete(e.pointerId);
+      if (!this.holds.delete(e.pointerId)) return;
+      if (this.holds.size === 0) this.stopHold();
     };
     root.addEventListener('pointerup', end);
     root.addEventListener('pointercancel', end);
     root.addEventListener('lostpointercapture', end);
     // モーダルを開いたら長押し解除
     window.addEventListener('blur', () => {
-      for (const h of this.holds.values()) clearTimeout(h.timer);
       this.holds.clear();
+      this.stopHold();
     });
   }
+
+  private holdTimer: number | undefined;
+  private stopHold(): void {
+    if (this.holdTimer !== undefined) clearTimeout(this.holdTimer);
+    this.holdTimer = undefined;
+  }
+  /** 長押しの連続投入（全指で1系統） */
+  private holdRepeat = (): void => {
+    this.holdTimer = undefined;
+    // 長押し中に別の指などでモーダルが開いたら、裏で投入し続けない
+    if (this.modals.count > 0 || this.holds.size === 0) {
+      this.holds.clear();
+      return;
+    }
+    let last: { x: number; y: number } | undefined;
+    for (const h of this.holds.values()) last = h;
+    const x = this.stage.screenToDropX(last!.x, last!.y);
+    if (x !== null) {
+      this.game.requestDrop(x);
+      if (Math.random() < 0.5) {
+        const p = this.fx.toLocal(last!.x, last!.y);
+        this.fx.tapStar(p.x, p.y);
+      }
+    }
+    this.holdTimer = window.setTimeout(this.holdRepeat, 85);
+  };
 
   /* ---------------- フィーバー ---------------- */
   private onFeverButton(): void {
@@ -534,8 +558,10 @@ export class UI {
     });
     bus.on('reward:sugar', ({ amount, screenX, screenY }) => {
       this.scheduleHud();
-      if (!this.started || this.modals.count > 0 || amount <= 0) return;
-      const p = this.local(screenX, screenY);
+      if (!this.started || this.modals.count > 0 || this.jackpot.active || amount <= 0) return;
+      // screenX < 0 は「位置なし」→ HUD のスターシュガーの下に出す
+      const hp = this.ctx.centerOf(this.hud.sugarPill);
+      const p = screenX < 0 || screenY < 0 ? { x: hp.x, y: hp.y + 34 } : this.local(screenX, screenY);
       this.fx.popLabel(p.x, p.y - 8, `+${formatNumber(amount)}`, { fill: '#ffffff', stroke: '#b07bff', size: 20 });
       this.fx.burst(p.x, p.y, { count: 8, colors: ['#ffd3ec', '#c9b6ff', '#ffffff', '#b5f0e0'], shape: ['sparkle', 'star'], speed: 120, life: 0.7 });
       const t = this.ctx.centerOf(this.hud.sugarPill);
@@ -545,7 +571,7 @@ export class UI {
       this.notices.push(() =>
         noticeCard({
           badge: 'かなった！',
-          title: missionTitle(this.game, missionId),
+          title: missionName(this.game, missionId),
           sub: 'おねがいごとで ごほうびを うけとってね',
           icon: ICONS.wish,
           cls: 'notice-mission',
@@ -560,7 +586,7 @@ export class UI {
       this.notices.push(() =>
         noticeCard({
           badge: 'きせかえ',
-          title: `「${outfitName(outfitId)}」をてにいれた！`,
+          title: `「${outfitName(this.game, outfitId)}」をてにいれた！`,
           sub: 'ミルティ → きせかえ で きがえられるよ',
           icon: ICONS.dress,
           cls: 'notice-outfit',
@@ -576,8 +602,6 @@ export class UI {
       this.fx.burst(p.x, p.y, { count: 16, speed: 180, shape: ['sparkle', 'heart', 'star'], life: 0.9 });
     });
 
-    bus.on('roulette:start', ({ resultIndex }) => this.roulette.start(resultIndex));
-    bus.on('roulette:result', ({ label }) => this.roulette.setResult(label));
 
     bus.on('fever:start', ({ durationMs }) => {
       this.root.classList.add('in-fever');
@@ -608,7 +632,12 @@ export class UI {
       this.scheduleHud();
     });
 
-    bus.on('toast', ({ text, icon }) => this.toasts.show(text, icon));
+    bus.on('toast', ({ text, icon }) => {
+      // 通知カード／全画面演出で見せているものはトーストを重ねない
+      if (/^(おねがいごと達成|あたらしいいしょう)/.test(text)) return;
+      if (this.jackpot.active && /ジャックポット|ざんねん賞/.test(text)) return;
+      this.toasts.show(text, icon);
+    });
 
     bus.on('chara:say', ({ text, expression }) => {
       if (!text) return;
@@ -694,21 +723,21 @@ export class UI {
     portrait.setExpression('smile');
     const amt = el('div', 'offline-amount');
     const ic = el('span', 'hud-ico');
-    ic.innerHTML = ICONS.coin;
+    ic.innerHTML = ICONS.sugar;
     amt.append(ic, el('b', '', `+${formatNumber(amount)}`));
     box.append(
       portrait.el,
-      el('p', 'offline-lead', `${formatDuration(seconds)} のあいだ、ミルティがおるすばんしていたよ。`),
-      el('div', 'offline-cap', 'あつまったゆめコイン'),
+      el('p', 'offline-lead', `${formatDuration(seconds)} のあいだ、ミルティがおるすばんして おかしをつくっていたよ。`),
+      el('div', 'offline-cap', 'つくっておいたスターシュガー'),
       amt,
     );
     const ok = button('btn btn-primary btn-big', 'ありがとう！', 'うけとる');
     const m = this.modals.open({ title: 'おかえりなさい！', kind: 'dialog', content: box, actions: [ok], noClose: true, cls: 'dialog-offline' });
     ok.addEventListener('click', () => {
       this.audio.playSe('collectBig');
-      const p = this.ctx.centerOf(this.hud.coinPill);
+      const p = this.ctx.centerOf(this.hud.sugarPill);
       this.fx.burst(this.fx.width / 2, this.fx.height / 2, { count: 40, speed: 280, life: 1.2 });
-      this.fx.burst(p.x, p.y, { count: 16, speed: 120, colors: ['#fff3a8', '#ffe27a', '#ffffff'] });
+      this.fx.burst(p.x, p.y, { count: 16, speed: 120, colors: ['#ffd3ec', '#c9b6ff', '#ffffff'] });
       m.close(true);
       this.scheduleHud();
     });

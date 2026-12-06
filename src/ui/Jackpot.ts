@@ -6,6 +6,7 @@ import { formatNumber } from './format';
  * jackpot:start → 暗転 → 月が満ちていく（ドキドキ）
  * jackpot:result → 当たり：月がはじけて虹とコインが画面を埋める / はずれ：「また こんど…」と月が欠ける
  */
+/** 月が満ちきるまでの最短時間（ロジックの JACKPOT_SPIN_MS=5000 より短く） */
 const MIN_SUSPENSE_MS = 2600;
 
 export interface JackpotHooks {
@@ -108,8 +109,14 @@ export class JackpotShow {
     } else {
       c.classList.add('lose');
       result.append(el('div', 'jp-lose', 'また こんど…'), el('div', 'jp-lose-sub', 'おつきさまは まだ ねむいみたい'));
+      if (amount > 0) {
+        // 負けたときの amount は残念賞のスターシュガー
+        const c = el('div', 'jp-consol');
+        c.append(el('span', '', 'ざんねん賞 スターシュガー'), el('b', '', `+${formatNumber(amount)}`));
+        result.append(c);
+      }
       this.hooks.onLose();
-      this.timers.push(window.setTimeout(() => this.close(), 2800));
+      this.timers.push(window.setTimeout(() => this.close(), 3200));
     }
   }
 

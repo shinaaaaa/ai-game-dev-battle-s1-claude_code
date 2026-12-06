@@ -414,72 +414,7 @@
 .notice .twinkle:nth-of-type(3) { right: 4%; bottom: 30%; animation-delay: 1s; background: #fff3a8; }
 @keyframes twinkleStar { 0%, 100% { transform: scale(0.3) rotate(0); opacity: 0.2; } 50% { transform: scale(1.2) rotate(45deg); opacity: 1; } }
 
-/* ---------- ルーレット ---------- */
-.roulette {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: calc(62 * var(--u));
-  transform: translate(-50%, -50%) scale(0.4);
-  opacity: 0;
-  z-index: 60;
-  pointer-events: none;
-  display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u));
-  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.25s;
-}
-.roulette.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.roulette-title {
-  font-size: 1.3em; font-weight: 800; color: #fff; letter-spacing: 0.15em;
-  padding: 0.25em 1.2em; border-radius: 999px;
-  background: linear-gradient(90deg, #ff9fd0, #b79bff);
-  border: 3px solid #fff;
-  box-shadow: 0 4px 0 #c78ad9, 0 8px 20px rgba(150, 90, 200, 0.35);
-  text-shadow: 0 2px 0 rgba(150, 70, 160, 0.4);
-}
-.roulette-frame {
-  position: relative; width: 100%; aspect-ratio: 1;
-  border-radius: 50%;
-  padding: 7%;
-  background: radial-gradient(circle, #fff 60%, #ffe6f3);
-  border: 4px solid #fff;
-  box-shadow: 0 0 0 6px #ffd0e6, 0 0 0 9px #fff, 0 12px 30px rgba(150, 90, 200, 0.45), 0 0 40px rgba(255, 240, 160, 0.6);
-}
-.roulette-wheel {
-  position: relative; width: 100%; height: 100%; border-radius: 50%;
-  border: 3px solid #fff;
-  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.6), inset 0 0 20px rgba(160, 120, 220, 0.25);
-  transition: transform 2.7s cubic-bezier(0.15, 0.7, 0.1, 1);
-}
-.roulette-hub {
-  position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%);
-  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffe6f3); border: 3px solid #fff;
-  box-shadow: 0 3px 8px rgba(150, 90, 200, 0.35); padding: 12%;
-}
-.roulette-pointer {
-  position: absolute; left: 50%; top: -2%; width: 13%; aspect-ratio: 1 / 1.3; transform: translateX(-50%);
-  background: linear-gradient(#ff8cc0, #ff5f9e);
-  clip-path: polygon(50% 100%, 0 0, 100% 0);
-  filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
-}
-.roulette .bulb {
-  position: absolute; left: 50%; top: 50%; width: 3.2%; height: 3.2%; border-radius: 50%;
-  background: #fff3a8; box-shadow: 0 0 6px #fff3a8;
-  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * (50% * 0 + 15.2 * var(--u) * 2)));
-  animation: bulb 0.5s steps(2) infinite;
-}
-.roulette .bulb:nth-of-type(even) { animation-delay: 0.25s; }
 @keyframes bulb { 0% { opacity: 1; } 100% { opacity: 0.3; } }
-.roulette-result {
-  font-size: 1.15em; font-weight: 800; color: #6c55c9;
-  background: #fff; border: 3px solid #ffd0e6; border-radius: 1em;
-  padding: 0.4em 1.2em; text-align: center; max-width: 90vw;
-  box-shadow: 0 4px 0 #ffd0e6, 0 8px 20px rgba(150, 90, 200, 0.3);
-  opacity: 0; transform: scale(0.5);
-  transition: opacity 0.2s, transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
-  min-height: 2.2em;
-}
-.roulette-result.in { opacity: 1; transform: scale(1); }
-.roulette-result:empty { visibility: hidden; }
 
 /* ---------- カットイン ---------- */
 .cutin { position: absolute; inset: 0; z-index: 65; pointer-events: none; overflow: hidden; }
@@ -1022,15 +957,4 @@
 .title-screen.loading { cursor: progress; }
 .title-screen.loading .title-start { animation: none; opacity: 0.75; filter: saturate(0.6); }
 
-/* roulette segments (ROULETTE_SEGMENTS) */
-.rw-seg {
-  position: absolute; left: 50%; top: 50%;
-  display: flex; flex-direction: column; align-items: center;
-  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-17.5 * var(--u)));
-}
-.rw-seg .rw-ico { position: static; transform: none; font-size: calc(7 * var(--u)); line-height: 1; text-shadow: 0 0 2px #fff, 0 2px 0 rgba(199, 138, 217, 0.6); }
-.rw-label { display: none; }
-.roulette-hub path { fill: #ffd36b; }
-.roulette-hub { display: grid; place-items: center; padding: 0; }
-.hub-star { font-size: calc(7 * var(--u)); line-height: 1; color: #ffd36b; text-shadow: 0 2px 0 #f0a8cf, 0 0 6px #fff; }
 .btn-buy::after { top: 7%; height: 12%; left: 18%; width: 22%; opacity: 0.6; }

@@ -1,6 +1,6 @@
 import { el } from './dom';
 import { formatNumber } from './format';
-import { slotSymbols, slotTiming, type SlotSymbolView } from './compat';
+import { slotSymbols, slotTiming, type SlotSymbolView } from './views';
 
 /**
  * ほしうらないスロット（盤面上部の小型3リール液晶）。
@@ -27,6 +27,20 @@ export interface SlotHooks {
   onMiss(): void;
   /** 各リール停止（SE・振動用） */
   onStop(i: number): void;
+}
+
+/**
+ * 表示用の並べ替え。停止順は 左→右→中 なので、リーチ（2つ揃い）のときは
+ * 揃った2つを左右に、残りを中リールに置いて「最後の1つ」でドキドキさせる。
+ * （ロジックの reels は [左, 中, 右]。どの窓に出すかは見た目だけの話）
+ */
+export function displayReels(r: [number, number, number], reach: boolean): [number, number, number] {
+  if (!reach) return r;
+  const [a, b, c] = r;
+  if (a === c) return r;
+  if (a === b) return [a, c, b];
+  if (b === c) return [b, a, c];
+  return r;
 }
 
 export class SlotMachine {
@@ -162,12 +176,14 @@ export class SlotMachine {
     this.msg.className = 'slot-msg';
     for (let i = 0; i < 3; i++) this.spinReel(i);
     const { spinMs, reachMs } = slotTiming();
-    const target = s.reels.map((v) => this.norm(v)) as [number, number, number];
-    const reach = s.reach || target[0] === target[2];
+    const target = displayReels(s.reels.map((v) => this.norm(v)) as [number, number, number], s.reach);
+    s = { ...s, reels: target };
+    // 中リールの停止＝結果の確定（ロジック側の start → result の時間に合わせる）
+    const last = s.reach ? reachMs : spinMs;
     const order: Array<[number, number]> = [
-      [0, spinMs * 0.45],
-      [2, spinMs * 0.7],
-      [1, reach && s.reach ? reachMs : spinMs],
+      [0, Math.min(spinMs * 0.45, last - 900)],
+      [2, Math.min(spinMs * 0.7, last - 500)],
+      [1, last - 60],
     ];
     for (const [i, at] of order) {
       this.timers.push(

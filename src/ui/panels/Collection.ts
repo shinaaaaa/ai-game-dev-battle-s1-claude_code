@@ -6,7 +6,7 @@ import type { UiCtx } from '../context';
 import { el, button, iconNode } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
-import { collectionSets } from '../compat';
+import { collectionSets } from '../views';
 
 type Cat = 'all' | CollectibleDef['category'] | 'coins' | 'sets';
 const CATS: Array<[Cat, string]> = [
@@ -119,7 +119,7 @@ export function openCollection(ctx: UiCtx, focusId?: string): void {
           icons.append(ic);
         }
         card.append(top, bar, icons);
-        if (st.rewardText) card.append(el('div', 'col-set-reward', `${complete ? '🎀 たっせい！' : 'そろえると'}：${st.rewardText}`));
+        if (st.bonusText) card.append(el('div', 'col-set-reward', `${complete ? '🎀 たっせい！ ' : 'そろえると：'}${st.bonusText}`));
         grid.append(card);
       }
       return;

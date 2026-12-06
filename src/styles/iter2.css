@@ -243,7 +243,7 @@ body.q-low .slot-body::before { animation: none; }
 }
 .jp-moon { position: relative; width: calc(52 * var(--u)); aspect-ratio: 1; border-radius: 50%; overflow: hidden; animation: heartbeat 0.9s ease-in-out infinite 0.6s; }
 .jp-moon-disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffef0, #fff38f 55%, #ffcf6e); box-shadow: inset -8px -10px 30px rgba(255, 180, 90, 0.5); }
-.jp-moon-shadow { position: absolute; inset: -2%; border-radius: 50%; background: #120d2c; transform: translateX(0); animation: jpWax 2.6s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+.jp-moon-shadow { position: absolute; inset: -2%; border-radius: 50%; background: #120d2c; transform: translateX(0); animation: jpWax 4.6s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
 .jp-moon-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
 @keyframes jpWax { 0% { transform: translateX(0); } 100% { transform: translateX(108%); } }
 .jp::before {
@@ -251,7 +251,7 @@ body.q-low .slot-body::before { animation: none; }
   content: ''; position: absolute; left: 50%; top: 50%; width: calc(90 * var(--u)); aspect-ratio: 1;
   transform: translate(-50%, -62%); border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 243, 143, 0.35), rgba(199, 168, 255, 0.15) 60%, transparent);
-  opacity: 0; animation: glowIn 2.6s ease-in forwards;
+  opacity: 0; animation: glowIn 4.6s ease-in forwards;
 }
 @keyframes glowIn { to { opacity: 1; } }
 .jp-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
@@ -568,3 +568,34 @@ body.q-low .modal-box::after,
 body.q-low .mq-bulb,
 body.q-low .slot-bulb,
 body.q-low .title-sky .tw:nth-child(2n) { animation: none; }
+
+/* ---------- ベット（ほしのおさら） ---------- */
+.bet { position: relative; border-radius: 1.1em; padding: 0.55em 0.7em 0.6em; margin-bottom: 0.8em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1.5px solid rgba(255, 154, 213, 0.45); box-shadow: 0 3px 0 rgba(6, 3, 22, 0.55); }
+.bet.risky { border-color: rgba(255, 127, 152, 0.85); box-shadow: 0 0 14px rgba(255, 95, 168, 0.35), 0 3px 0 rgba(6, 3, 22, 0.55); }
+.bet-head { display: flex; align-items: center; gap: 0.4em; flex-wrap: wrap; }
+.bet-title { font-size: 0.92em; color: #ffd3ec; text-shadow: 0 0 6px rgba(255, 154, 213, 0.6); }
+.bet-tag { font-size: 0.62em; color: #2a1f66; background: linear-gradient(90deg, #fff38f, #ff9ad5); border-radius: 999px; padding: 0.05em 0.6em; }
+.bet-opts { display: flex; gap: 0.35em; margin: 0.45em 0 0.3em; }
+.bet-opt {
+  flex: 1 1 0; min-width: 0; min-height: 50px; border-radius: 0.9em; padding: 0.2em 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(199, 168, 255, 0.45); background: rgba(14, 10, 36, 0.6); color: var(--tx-soft);
+}
+.bet-x { font-size: 1.05em; font-weight: 900; font-variant-numeric: tabular-nums; }
+.bet-sub { font-size: 0.6em; min-height: 1em; }
+.bet-opt.active { color: #fff; border-color: #fff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.8); }
+.bet-opt.lv0.active { background: linear-gradient(#8ff5d8, #4fcfb0); box-shadow: 0 0 12px rgba(143, 245, 216, 0.8); color: #0f3d33; text-shadow: none; }
+.bet-opt.lv1.active { background: linear-gradient(#8fd3ff, #6f9cff); box-shadow: 0 0 12px rgba(143, 211, 255, 0.8); }
+.bet-opt.lv2.active { background: linear-gradient(#c7a8ff, #9a6cff); box-shadow: 0 0 12px rgba(199, 168, 255, 0.9); }
+.bet-opt.lv3.active, .bet-opt.lv4.active { background: linear-gradient(#ff9ad5, #ff5f8f); box-shadow: 0 0 14px rgba(255, 95, 143, 0.95); }
+.bet-note { font-size: 0.7em; color: var(--tx-soft); text-align: center; line-height: 1.5; }
+.dialog-bet .bet { margin: 0; }
+.hud-bet { pointer-events: auto; border: none; font: inherit; font-size: 0.78em; color: var(--tx); min-height: 28px; padding: 0.05em 0.7em; gap: 0.3em; }
+.hud-bet-cap { font-size: 0.82em; color: var(--tx-soft); }
+.hud-bet-num { color: var(--neon-mint); text-shadow: 0 0 6px rgba(143, 245, 216, 0.7); }
+.hud-bet.high .hud-bet-num { color: #ff9ad5; text-shadow: 0 0 6px rgba(255, 154, 213, 0.9); }
+
+.jp-consol { margin-top: 0.7em; display: flex; align-items: baseline; gap: 0.4em; font-size: 0.85em; color: #ffd3ec; padding: 0.2em 1em; border-radius: 999px; background: rgba(255, 154, 213, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 154, 213, 0.5); animation: fadeUp 0.8s ease-out 0.6s backwards; }
+.jp-consol b { font-size: 1.3em; color: #fff; text-shadow: 0 0 8px #ff9ad5; }

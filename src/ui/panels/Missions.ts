@@ -3,7 +3,7 @@ import type { UiCtx } from '../context';
 import { el, button, iconNode } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
-import { canClaim, claimMission, missions, type MissionView } from '../compat';
+import { missions, type MissionRow } from '../views';
 
 type Filter = 'todo' | 'done';
 
@@ -45,52 +45,45 @@ export function openMissions(ctx: UiCtx, focusId?: string): void {
   const list = el('div', 'mis-list');
   content.append(head, claimAll, tabs, list);
 
-  const claim = (m: MissionView, btn: HTMLElement, card: HTMLElement): boolean => {
-    if (!canClaim(ctx.game)) {
-      ctx.toast('うけとりは じゅんびちゅう…', '🌙');
-      return false;
-    }
-    if (!claimMission(ctx.game, m.id)) {
-      ctx.audio.playSe('error');
-      return false;
-    }
+  const claim = (m: MissionRow, btn: HTMLElement, card: HTMLElement): boolean => {
+    if (!ctx.game.claimMission(m.id)) return false;
     ctx.audio.playSe('collectBig');
     const p = ctx.centerOf(btn);
     ctx.fx.burst(p.x, p.y, { count: 22, speed: 220, shape: ['star', 'sparkle', 'heart'], life: 0.9 });
-    if (m.rewardSugar) ctx.fx.popLabel(p.x, p.y - 24, `+${formatNumber(m.rewardSugar)}`, { fill: '#fff', stroke: '#b07bff', size: 22 });
+    if (m.reward.sugar) ctx.fx.popLabel(p.x, p.y - 24, `+${formatNumber(m.reward.sugar)}`, { fill: '#fff', stroke: '#b07bff', size: 22 });
     card.classList.add('stamped');
     ctx.vibrate([20, 30, 40]);
     return true;
   };
 
-  const buildCard = (m: MissionView): HTMLElement => {
+  const buildCard = (m: MissionRow): HTMLElement => {
     const ready = m.done && !m.claimed;
     const card = el('div', `mis-card ${ready ? 'ready' : ''} ${m.claimed ? 'claimed' : ''} ${m.done ? 'done' : ''}`);
     card.dataset.id = m.id;
     const ic = el('div', 'mis-ico');
     ic.append(iconNode(m.icon));
     const mid = el('div', 'mis-mid');
-    mid.append(el('div', 'mis-title', m.title));
+    mid.append(el('div', 'mis-title', m.name));
     if (m.description) mid.append(el('div', 'mis-desc', m.description));
     const bar = el('div', 'mis-bar');
     bar.setAttribute('role', 'progressbar');
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', String(m.target));
-    bar.setAttribute('aria-valuenow', String(m.progress));
+    bar.setAttribute('aria-valuenow', String(m.current));
     const fill = el('i', 'mis-fill');
-    fill.style.setProperty('--p', String(Math.min(1, m.progress / Math.max(1, m.target))));
-    bar.append(fill, el('span', 'mis-bar-tx', `${formatNumber(m.progress)} / ${formatNumber(m.target)}`));
+    fill.style.setProperty('--p', String(Math.min(1, m.current / Math.max(1, m.target))));
+    bar.append(fill, el('span', 'mis-bar-tx', `${formatNumber(Math.min(m.current, m.target))} / ${formatNumber(m.target)}`));
     mid.append(bar);
     if (m.rewardText) {
       const rw = el('div', 'mis-reward');
       const ri = el('span', 'mis-reward-ico');
-      ri.innerHTML = m.rewardOutfit ? ICONS.dress : ICONS.sugar;
+      ri.innerHTML = m.reward.outfit ? ICONS.dress : m.reward.sugar ? ICONS.sugar : ICONS.shard;
       rw.append(ri, el('span', '', m.rewardText));
       mid.append(rw);
     }
     card.append(ic, mid);
     if (ready) {
-      const b = button('btn btn-claim', 'うけとる', `${m.title}のごほうびをうけとる`);
+      const b = button('btn btn-claim', 'うけとる', `${m.name}のごほうびをうけとる`);
       b.addEventListener('click', () => {
         if (claim(m, b, card)) window.setTimeout(() => render(), 650);
       });
@@ -123,8 +116,8 @@ export function openMissions(ctx: UiCtx, focusId?: string): void {
     }
     const shown = all
       .filter((m) => (filter === 'todo' ? !m.claimed : m.claimed))
-      .sort((a, b) => Number(b.done && !b.claimed) - Number(a.done && !a.claimed) || b.progress / b.target - a.progress / a.target);
-    const nsig = filter + '|' + shown.map((m) => `${m.id}:${m.progress}:${m.done}:${m.claimed}`).join(',');
+      .sort((a, b) => Number(b.done && !b.claimed) - Number(a.done && !a.claimed) || b.current / b.target - a.current / a.target);
+    const nsig = filter + '|' + shown.map((m) => `${m.id}:${m.current}:${m.done}:${m.claimed}`).join(',');
     if (nsig === sig && !resetScroll) return;
     sig = nsig;
     list.innerHTML = '';

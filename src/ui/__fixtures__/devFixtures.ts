@@ -145,67 +145,9 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   refresh();
 }
 
-/**
- * 第2イテレーションの新 API（両替・おねがいごと・きせかえ）が Game にまだ無い間だけ、
- * 見た目確認用の仮実装を入れる。本物があれば何もしない。
- */
-function installIter2Fixtures(game: GameAPI): void {
-  const g = game as any;
-  const d = store.data as any;
+/** 第2イテレーション：シュガーなどを見た目確認用に少し持たせる（API は本物を使う） */
+function installIter2Fixtures(_game: GameAPI): void {
+  const d = store.data;
   if (!d.sugar) d.sugar = 240;
-  if (typeof g.exchange !== 'function') {
-    g.getExchangeRate = () => ({ coins: 10, sugar: 1 });
-    g.exchange = (coins: number) => {
-      const n = Math.floor(coins / 10) * 10;
-      if (n <= 0 || store.data.coins < n) return 0;
-      store.data.coins -= n;
-      d.sugar += n / 10;
-      bus.emit('state:changed', {});
-      return n / 10;
-    };
-  }
-  if (typeof g.getMissions !== 'function') {
-    const defs = [
-      ['m_drop_100', '🪙', 'コインを100まい いれる', 'ゆめコインを ぽとぽと 100まい', 100, 87, 30],
-      ['m_gate_10', '⭐', 'ほしのゲートに10かい いれる', 'おくの ゲートを ねらってみて', 10, 10, 50],
-      ['m_slot_reach', '🎰', 'リーチを3かい みる', 'ドキドキの しゅんかん', 3, 3, 40],
-      ['m_sweets_5', '🧁', 'スイーツを5しゅるい あつめる', 'おみせの ショーケースを うめよう', 5, 2, 60],
-      ['m_jackpot', '🌕', 'ムーンジャックポットに ちょうせん', 'おつきさまに おねがい', 1, 0, 0],
-      ['m_talk', '💬', 'ミルティと10かい おはなし', 'なかよしの いっぽ', 10, 10, 20],
-    ] as const;
-    const st = d.missions as Record<string, { done: boolean; claimed: boolean }>;
-    st.m_talk = st.m_talk ?? { done: true, claimed: true };
-    g.getMissions = () =>
-      defs.map(([id, icon, title, description, target, prog, sugar]) => ({
-        id, icon, title, description, target, progress: prog,
-        done: prog >= target, claimed: !!st[id]?.claimed,
-        reward: id === 'm_jackpot' ? { outfit: 'starlight' } : { sugar },
-      }));
-    g.claimMission = (id: string) => {
-      const m = g.getMissions().find((x: any) => x.id === id);
-      if (!m || !m.done || m.claimed) return false;
-      st[id] = { done: true, claimed: true };
-      d.sugar += m.reward.sugar ?? 0;
-      bus.emit('state:changed', {});
-      return true;
-    };
-  }
-  if (typeof g.getOutfits !== 'function') {
-    const defs = [
-      ['default', 'いつものエプロン', 'おかしやさんの いつもの すがた。', '', '#ffb7d5'],
-      ['pajama', 'ゆめみパジャマ', 'ねむい夜の ふわふわパジャマ。', '', '#b8dcff'],
-      ['starlight', 'スターライトドレス', 'ほしくずを ぬいつけた ドレス。', 'ムーンジャックポットに ちょうせんする', '#fff3a8'],
-      ['unicorn', 'ユニコーンパーカー', 'つのつきの パーカー。', 'ユニコーンコインを 50まい あつめる', '#d9c8ff'],
-      ['mint', 'ミントのメイド服', 'すっきり ミントいろ。', 'おねがいごとを 30こ かなえる', '#b5f0e0'],
-    ] as const;
-    if (!d.outfits.includes('pajama')) d.outfits.push('pajama');
-    g.getOutfits = () =>
-      defs.map(([id, name, description, hint, color]) => ({ id, name, description, hint, color, owned: d.outfits.includes(id), worn: d.outfit === id }));
-    g.setOutfit = (id: string) => {
-      if (!d.outfits.includes(id)) return false;
-      d.outfit = id;
-      bus.emit('outfit:changed', { outfitId: id });
-      return true;
-    };
-  }
+  if (!d.outfits.includes('pajama')) d.outfits.push('pajama');
 }

@@ -1,7 +1,6 @@
 import { CharaPortrait } from './Chara';
 import { el, button, assetUrl } from './dom';
 import { AI_NOTICE, GAME_SUBTITLE, GAME_TITLE } from './credits';
-import { rouletteSegments, rouletteSpinMs } from './compat';
 
 /* ---------------- トースト ---------------- */
 export class Toasts {
@@ -76,105 +75,6 @@ export function noticeCard(o: { badge: string; title: string; sub?: string; icon
   for (let i = 0; i < 3; i++) c.append(el('i', 'twinkle'));
   if (o.onTap) c.addEventListener('click', o.onTap);
   return c;
-}
-
-/* ---------------- ほしうらない（ルーレット） ---------------- */
-/** 旧ルーレット（互換）。ロジック側の roulette.ts が無くなったら空 */
-const WHEEL = rouletteSegments() ?? [{ label: '', icon: '✦', color: '#c9b6ff' }];
-/** 結果イベントより少しだけ早く止める */
-const SPIN_MS = Math.max(1200, rouletteSpinMs() - 150);
-
-export class Roulette {
-  readonly el: HTMLElement;
-  private wheel: HTMLElement;
-  private result: HTMLElement;
-  private rot = 0;
-  private spinning = false;
-  private pendingLabel: string | null = null;
-  private queue: number[] = [];
-  private hideTimer: number | undefined;
-
-  constructor(private onResultShown: () => void) {
-    this.el = el('div', 'roulette');
-    this.el.setAttribute('aria-live', 'polite');
-    const title = el('div', 'roulette-title', 'ほしうらない');
-    const frame = el('div', 'roulette-frame');
-    this.wheel = el('div', 'roulette-wheel');
-    const n = WHEEL.length;
-    const stops = WHEEL.map((w, i) => `${w.color} ${(i / n) * 360}deg ${((i + 1) / n) * 360}deg`).join(',');
-    this.wheel.style.background = `conic-gradient(${stops})`;
-    WHEEL.forEach((w, i) => {
-      const s = el('span', 'rw-seg');
-      s.append(el('b', 'rw-ico', w.icon), el('small', 'rw-label', w.label));
-      s.style.setProperty('--a', `${(i + 0.5) * (360 / n)}deg`);
-      this.wheel.append(s);
-    });
-    const hub = el('div', 'roulette-hub');
-    hub.append(el('span', 'hub-star', '★'));
-    const pointer = el('div', 'roulette-pointer');
-    frame.append(this.wheel, hub, pointer);
-    for (let i = 0; i < 12; i++) {
-      const b = el('i', 'bulb');
-      b.style.setProperty('--a', `${i * 30}deg`);
-      frame.append(b);
-    }
-    this.result = el('div', 'roulette-result');
-    this.el.append(title, frame, this.result);
-  }
-
-  start(resultIndex: number): void {
-    if (this.spinning) {
-      this.queue.push(resultIndex);
-      return;
-    }
-    clearTimeout(this.hideTimer);
-    this.spinning = true;
-    this.pendingLabel = null;
-    this.result.classList.remove('in');
-    this.result.textContent = '';
-    this.el.classList.add('show');
-    const n = WHEEL.length;
-    const idx = ((resultIndex % n) + n) % n;
-    const seg = 360 / n;
-    const targetMod = 360 - (idx * seg + seg / 2) + (Math.random() - 0.5) * seg * 0.6;
-    const base = Math.ceil(this.rot / 360) * 360;
-    this.rot = base + 360 * 5 + targetMod;
-    this.wheel.style.transform = `rotate(${this.rot}deg)`;
-    this.wheel.style.transitionDuration = `${SPIN_MS}ms`;
-    window.setTimeout(() => {
-      this.spinning = false;
-      this.el.classList.add('stopped');
-      if (this.pendingLabel !== null) this.showResult(this.pendingLabel);
-      else this.hideTimer = window.setTimeout(() => this.finish(), 2500);
-    }, SPIN_MS);
-  }
-
-  /** roulette:result */
-  setResult(label: string): void {
-    if (this.spinning) {
-      this.pendingLabel = label;
-      return;
-    }
-    if (!this.el.classList.contains('show')) {
-      this.el.classList.add('show', 'stopped');
-    }
-    this.showResult(label);
-  }
-
-  private showResult(label: string): void {
-    clearTimeout(this.hideTimer);
-    this.result.textContent = label;
-    this.result.classList.add('in');
-    this.onResultShown();
-    this.hideTimer = window.setTimeout(() => this.finish(), 2000);
-  }
-
-  private finish(): void {
-    this.el.classList.remove('show', 'stopped');
-    this.result.classList.remove('in');
-    const next = this.queue.shift();
-    if (next !== undefined) window.setTimeout(() => this.start(next), 350);
-  }
 }
 
 /* ---------------- カットイン ---------------- */

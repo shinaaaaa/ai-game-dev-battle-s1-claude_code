@@ -2,7 +2,7 @@ import { bus } from '../../core/events';
 import { CharaPortrait } from '../Chara';
 import type { UiCtx } from '../context';
 import { el, button } from '../dom';
-import { canSetOutfit, outfits, setOutfit, type OutfitView } from '../compat';
+import { outfits, type OutfitRow } from '../views';
 
 /** 「ミルティ」画面のきせかえタブ */
 export function buildOutfits(ctx: UiCtx): { el: HTMLElement; dispose: () => void } {
@@ -25,28 +25,24 @@ export function buildOutfits(ctx: UiCtx): { el: HTMLElement; dispose: () => void
 
   const render = () => {
     const list = outfits(ctx.game);
-    const worn = list.find((o) => o.worn)?.id ?? 'default';
+    const worn = list.find((o) => o.equipped)?.id ?? 'default';
     if (!selected || !list.some((o) => o.id === selected)) selected = worn;
-    const cur = list.find((o) => o.id === selected) as OutfitView;
+    const cur = list.find((o) => o.id === selected) as OutfitRow;
     preview.setOutfit(cur.id);
-    preview.el.classList.toggle('locked', !cur.owned);
+    preview.el.classList.toggle('locked', !cur.unlocked);
     stage.style.setProperty('--outfit', cur.color);
-    name.textContent = cur.owned ? cur.name : '？？？';
-    desc.textContent = cur.owned ? cur.description : `にゅうしゅ：${cur.hint}`;
-    desc.classList.toggle('hint', !cur.owned);
+    name.textContent = cur.unlocked ? `${cur.icon} ${cur.name}` : '？？？';
+    desc.textContent = cur.unlocked ? cur.description : `にゅうしゅ：${cur.hint}`;
+    desc.classList.toggle('hint', !cur.unlocked);
     action.innerHTML = '';
-    if (!cur.owned) {
+    if (!cur.unlocked) {
       action.append(el('span', 'outfit-badge lock', 'まだ もっていないよ'));
-    } else if (cur.worn) {
+    } else if (cur.equipped) {
       action.append(el('span', 'outfit-badge worn', 'いま きているよ'));
     } else {
       const b = button('btn btn-primary', 'これに きがえる', `${cur.name}にきがえる`);
       b.addEventListener('click', () => {
-        if (!canSetOutfit(ctx.game)) {
-          ctx.toast('きがえは じゅんびちゅう…', '👗');
-          return;
-        }
-        if (!setOutfit(ctx.game, cur.id)) {
+        if (!ctx.game.setOutfit(cur.id)) {
           ctx.audio.playSe('error');
           return;
         }
@@ -64,13 +60,13 @@ export function buildOutfits(ctx: UiCtx): { el: HTMLElement; dispose: () => void
 
     grid.innerHTML = '';
     for (const o of list) {
-      const card = button(`outfit-card ${o.owned ? 'owned' : 'locked'} ${o.worn ? 'worn' : ''} ${o.id === selected ? 'sel' : ''}`, '', o.owned ? o.name : 'みにゅうしゅの おようふく');
+      const card = button(`outfit-card ${o.unlocked ? 'owned' : 'locked'} ${o.equipped ? 'worn' : ''} ${o.id === selected ? 'sel' : ''}`, '', o.unlocked ? o.name : 'みにゅうしゅの おようふく');
       card.style.setProperty('--outfit', o.color);
       const thumb = new CharaPortrait('outfit-thumb', o.id);
       thumb.setExpression('normal');
-      card.append(thumb.el, el('span', 'outfit-card-name', o.owned ? o.name : '？？？'));
-      if (o.worn) card.append(el('span', 'outfit-card-worn', 'きている'));
-      if (!o.owned) card.append(el('span', 'outfit-card-hint', o.hint));
+      card.append(thumb.el, el('span', 'outfit-card-name', o.unlocked ? o.name : '？？？'));
+      if (o.equipped) card.append(el('span', 'outfit-card-worn', 'きている'));
+      if (!o.unlocked) card.append(el('span', 'outfit-card-hint', o.hint));
       card.addEventListener('click', () => {
         selected = o.id;
         ctx.audio.playSe('button');

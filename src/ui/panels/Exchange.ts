@@ -3,8 +3,8 @@ import type { UiCtx } from '../context';
 import { el, button } from '../dom';
 import { formatNumber } from '../format';
 import { ICONS } from '../icons';
-import { LOW_COINS } from '../Hud';
-import { canExchange, doExchange, exchangeRate, previewExchange } from '../compat';
+import { lowCoinsLine } from '../Hud';
+import { previewExchange } from '../views';
 
 type Preset = 10 | 100 | 'half';
 
@@ -62,19 +62,22 @@ export function buildExchange(ctx: UiCtx): { el: HTMLElement; update: () => void
   row.append(presets, go);
   root.append(head, flow, row, warn);
 
+  /** 両替する枚数（手元に残す分＝exchangeReserve は使えない） */
   const amount = (): number => {
+    const e = ctx.game.getEconomy();
     const c = Math.max(0, Math.floor(store.data.coins));
     const want = preset === 'half' ? Math.floor(c / 2) : preset;
-    return Math.min(c, want);
+    return Math.max(0, Math.min(e.exchangeMax, want));
   };
 
   function update(): void {
-    const r = exchangeRate(ctx.game);
+    const e = ctx.game.getEconomy();
     rateEl.innerHTML = '';
-    rateEl.append(`${formatNumber(r.coins)}まい → ${formatNumber(r.sugar)}こ`);
+    const per = e.sugarPerCoin > 0 ? 1 / e.sugarPerCoin : e.exchangeRate;
+    rateEl.append(`${formatNumber(Math.ceil(per * 10) / 10)}まい → 1こ`);
     const coins = Math.floor(store.data.coins);
     const n = amount();
-    const gain = previewExchange(ctx.game, n);
+    const gain = previewExchange(e, n);
     const left = coins - n;
     fromNow.textContent = formatNumber(coins);
     fromAfter.textContent = `→ ${formatNumber(left)}`;
@@ -84,24 +87,23 @@ export function buildExchange(ctx: UiCtx): { el: HTMLElement; update: () => void
       b.classList.toggle('active', p === preset);
       b.setAttribute('aria-pressed', String(p === preset));
     }
-    const danger = n > 0 && left <= LOW_COINS;
+    const danger = n > 0 && left <= lowCoinsLine(e.bet);
     root.classList.toggle('danger', danger);
     from.classList.toggle('drain', n > 0);
-    warn.textContent = !canExchange(ctx.game)
-      ? 'こうぼうは じゅんびちゅう…（もうすぐ ひらくよ）'
-      : gain <= 0
-        ? `ゆめコインが たりないみたい…`
+    warn.textContent =
+      gain <= 0
+        ? `ゆめコインが たりないみたい…（${formatNumber(e.exchangeReserve)}まいは てもとに のこすよ）`
         : danger
           ? `のこりの ゆめコインが ${formatNumber(left)}まいに なっちゃう…！`
           : `ゆめコインを ${formatNumber(n)}まい つかうよ`;
     warn.classList.toggle('alert', danger || gain <= 0);
-    go.disabled = !canExchange(ctx.game) || gain <= 0 || n <= 0;
+    go.disabled = gain <= 0 || n <= 0;
   }
 
   go.addEventListener('click', async () => {
     const n = amount();
     const left = Math.floor(store.data.coins) - n;
-    if (left <= LOW_COINS) {
+    if (left <= lowCoinsLine(ctx.game.getEconomy().bet)) {
       const ok = await ctx.modals.confirm({
         title: 'ほんとうに こうかんする？',
         message: `ゆめコインが のこり ${formatNumber(left)}まい に なっちゃうよ。\nコインが なくなると、あそべなくなっちゃうかも…`,
@@ -111,16 +113,14 @@ export function buildExchange(ctx: UiCtx): { el: HTMLElement; update: () => void
       });
       if (!ok) return;
     }
-    const got = doExchange(ctx.game, n);
-    if (got === null || got <= 0) {
-      ctx.audio.playSe('error');
+    const got = ctx.game.exchange(n);
+    if (got <= 0) {
       root.classList.remove('shake');
       void root.offsetWidth;
       root.classList.add('shake');
       update();
       return;
     }
-    ctx.audio.playSe('upgrade');
     const a = ctx.centerOf(fromIco);
     const b = ctx.centerOf(toIco);
     ctx.fx.popLabel(a.x, a.y - 10, `-${formatNumber(n)}`, { fill: '#ffe9f0', stroke: '#e0607e', size: 18, life: 1.1 });

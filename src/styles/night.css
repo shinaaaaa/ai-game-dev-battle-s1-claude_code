@@ -253,11 +253,6 @@ body.q-low .ui-root .chip-mini { background: linear-gradient(rgba(30, 22, 72, 0.
 .notice-mission { background: var(--pat-stars), linear-gradient(120deg, rgba(30, 44, 96, 0.95), rgba(29, 22, 69, 0.95)) padding-box, linear-gradient(90deg, #8fd3ff, #8ff5d8, #fff38f) border-box; box-shadow: 0 0 18px rgba(143, 211, 255, 0.6), 0 8px 18px rgba(8, 4, 30, 0.5); }
 .notice-outfit { background: var(--pat-stars), linear-gradient(120deg, rgba(70, 30, 90, 0.95), rgba(29, 22, 69, 0.95)) padding-box, linear-gradient(90deg, #ff9ad5, #c7a8ff) border-box; }
 
-/* ---------- 旧ルーレット（互換） ---------- */
-.roulette-title { background: linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box, var(--holo-lin) border-box; border: 2px solid transparent; box-shadow: 0 0 16px rgba(199, 168, 255, 0.7); }
-.roulette-frame { background: radial-gradient(circle, #2a2160 60%, #1d1645); border-color: #c7a8ff; box-shadow: 0 0 0 5px rgba(199, 168, 255, 0.45), 0 0 30px rgba(199, 168, 255, 0.6), 0 0 60px rgba(143, 211, 255, 0.35); }
-.roulette-result { background: var(--glass-strong); color: #fff; border-color: #c7a8ff; box-shadow: 0 0 16px rgba(199, 168, 255, 0.7); }
-
 /* ---------- カットイン ---------- */
 .cutin-flash { background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85), rgba(199, 168, 255, 0.45) 40%, rgba(18, 13, 44, 0) 75%); }
 .cutin-band { background: linear-gradient(90deg, rgba(29, 22, 69, 0.92), rgba(58, 47, 124, 0.92), rgba(29, 22, 69, 0.92)); border-color: transparent; border-image: var(--holo-lin) 1; box-shadow: 0 0 30px rgba(199, 168, 255, 0.9); }
@@ -433,4 +428,4 @@ body.q-low .ui-root .chip-mini { background: linear-gradient(rgba(30, 22, 72, 0.
 
 /* QA: 🐞 デバッグボタンがスターシャワーボタンに重なる → 左下（ナビの上）へ */
 .ui-root .hp-debug-btn { top: auto; right: auto; left: 8px; bottom: calc(var(--safe-b) + 21%); opacity: 0.85; }
-.ui-root .hp-debug-panel { top: auto; bottom: calc(var(--safe-b) + 21% + 44px); right: auto; left: 8px; max-height: 60%; }
+/* パネルは従来どおり右上（ダイアログのボタンを覆わないように） */
