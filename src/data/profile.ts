@@ -36,13 +36,13 @@ export const PROFILE: ProfileEntry[] = [
     id: 'pf_dislikes',
     label: 'にがてなもの',
     value: 'まっくらで音のしない部屋、レモンドロップ（なめると、どこかへ行っちゃいそうになる）',
-    unlock: { type: 'affection', value: 15 },
+    unlock: { type: 'affection', value: 20 },
   },
   {
     id: 'pf_catchphrase',
     label: 'くちぐせ',
     value: '「ぽわっと、いっちゃお！」――元気が出るおまじない。だれかに教えてもらった気がする。',
-    unlock: { type: 'totalEarned', value: 1e4 },
+    unlock: { type: 'totalEarned', value: 4000 },
   },
   {
     id: 'pf_birthday',
@@ -54,7 +54,7 @@ export const PROFILE: ProfileEntry[] = [
     id: 'pf_treasure',
     label: 'たからもの',
     value: '手首の白いリボン。おふろでも、ぜったいにはずさない。',
-    unlock: { type: 'affection', value: 30 },
+    unlock: { type: 'affection', value: 60 },
   },
   {
     id: 'pf_ribbon',
@@ -72,7 +72,7 @@ export const PROFILE: ProfileEntry[] = [
     id: 'pf_secret',
     label: 'ひみつ',
     value: 'いつからこの街にいるのか、思い出せない。目をとじると、ときどき「ぴっ、ぴっ」という音がきこえる。',
-    unlock: { type: 'affection', value: 60 },
+    unlock: { type: 'affection', value: 250 },
   },
   {
     id: 'pf_name_origin',
@@ -106,7 +106,7 @@ export const PROFILE: ProfileEntry[] = [
       type: 'all',
       conditions: [
         { type: 'rebirths', value: 5 },
-        { type: 'affection', value: 160 },
+        { type: 'affection', value: 5000 },
       ],
     },
   },
