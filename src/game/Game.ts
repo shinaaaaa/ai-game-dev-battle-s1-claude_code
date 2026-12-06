@@ -90,6 +90,8 @@ export class Game implements GameAPI {
   private jackpotBusy = false;
   private forcedRoles: SlotRoleId[] = [];
   private forcedJackpot: boolean | null = null;
+  /** 回転中のスロットの役（セーブ時に保存し、リロード後にまわし直す） */
+  private spinningRole: SlotRoleId | null = null;
   private lastSlotScreen = { x: -1, y: -1 };
   private lastSlowVoiceAt = -Infinity;
 
@@ -186,7 +188,20 @@ export class Game implements GameAPI {
     d.slotStock = Math.max(0, Math.min(SLOT_STOCK_MAX, Math.floor(d.slotStock || 0)));
     bus.emit('slot:stock', { count: d.slotStock });
     bus.emit('jackpot:pool', { pool: d.jackpotPool });
-    if (d.slotStock > 0) this.schedule(1200, () => this.startNextSpin());
+    // 回転中／ジャックポット抽選中に閉じた場合は、同じ役・同じ抽選をやり直す（リロードで権利が消えない・役の引き直しもできない）
+    const pendingRole = d.flags.pendingSlot;
+    const pendingJackpot = d.flags.pendingJackpot === true;
+    delete d.flags.pendingSlot;
+    delete d.flags.pendingJackpot;
+    if (typeof pendingRole === 'string' && (pendingRole === 'miss' || SLOT_ROLE_MAP[pendingRole as SlotRoleId])) {
+      this.forcedRoles.push(pendingRole as SlotRoleId);
+      d.slotStock += 1;
+      bus.emit('slot:stock', { count: d.slotStock });
+    }
+    if (pendingJackpot) {
+      this.jackpotBusy = true;
+      this.schedule(1200, () => this.startJackpot(true));
+    } else if (d.slotStock > 0) this.schedule(1200, () => this.startNextSpin());
 
     this.checkUnlocks(true);
     this.flushState();
@@ -635,6 +650,7 @@ export class Game implements GameAPI {
     bus.emit('slot:stock', { count: d.slotStock });
     this.slotBusy = true;
     const role = this.forcedRoles.length ? this.forcedRoles.shift()! : pickSlotRole(this.stats.slotLuck, this.rng);
+    this.spinningRole = role;
     const { reels, reach } = makeReels(role, this.rng);
     this.addStat('slotSpins', 1);
     this.unlockDirty = true;
@@ -642,6 +658,7 @@ export class Game implements GameAPI {
     this.se('roulette', { volume: 0.7 });
     if (reach) this.sayNew('slotReach');
     this.schedule(slotDuration(reach), () => {
+      this.spinningRole = null;
       const label = this.applySlot(role);
       this.se(role === 'miss' ? 'rouletteStop' : 'collectBig', role === 'miss' ? { volume: 0.6 } : undefined);
       bus.emit('slot:result', { resultId: role, label });
@@ -717,10 +734,11 @@ export class Game implements GameAPI {
 
   // ───────────────────────── ムーンジャックポット ─────────────────────────
 
-  private startJackpot(): void {
+  /** resumed = リロード前に始まっていた抽選のやり直し（回数は数え直さない） */
+  private startJackpot(resumed = false): void {
     const d = store.data;
     this.jackpotBusy = true;
-    this.addStat('jackpotStarts', 1);
+    if (!resumed) this.addStat('jackpotStarts', 1);
     this.unlockDirty = true;
     const bet = this.stats.bet;
     d.jackpotPool = Math.max(d.jackpotPool, BALANCE.jackpotSeed * bet);
@@ -1170,6 +1188,7 @@ export class Game implements GameAPI {
     this.forcedRoles = [];
     this.scheduled = [];
     this.slotBusy = this.jackpotBusy = false;
+    this.spinningRole = null;
     this.autoAcc = this.freeAcc = 0;
     this.recompute();
     d.coins = UPGRADE_MAP.m_purse.effect(d.upgrades['m_purse'] ?? 0);
@@ -1311,7 +1330,12 @@ export class Game implements GameAPI {
   // ───────────────────────── セーブ ─────────────────────────
 
   save(): void {
-    store.data.stats.feverRemainMs = this.inFever ? Math.max(0, Math.round(this.feverEndAt - this.clock)) : 0;
+    const d = store.data;
+    d.stats.feverRemainMs = this.inFever ? Math.max(0, Math.round(this.feverEndAt - this.clock)) : 0;
+    if (this.spinningRole) d.flags.pendingSlot = this.spinningRole;
+    else delete d.flags.pendingSlot;
+    if (this.jackpotBusy) d.flags.pendingJackpot = true;
+    else delete d.flags.pendingJackpot;
     try {
       store.data.board = this.stage.getSnapshot();
     } catch (e) {
@@ -1339,6 +1363,7 @@ export class Game implements GameAPI {
     this.scheduled = [];
     this.forcedRoles = [];
     this.slotBusy = this.jackpotBusy = false;
+    this.spinningRole = null;
     this.autoAcc = this.freeAcc = this.feverAcc = 0;
     this.recompute();
     this.stage.fillInitialBoard();
