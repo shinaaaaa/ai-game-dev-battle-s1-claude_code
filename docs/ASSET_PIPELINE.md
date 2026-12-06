@@ -30,8 +30,8 @@
 - **長文プロンプト対応**：SDXL の CLIP は 77 トークンで切り捨てるため、75 トークンずつ両テキストエンコーダでエンコードして連結した `prompt_embeds` を渡す（表情タグや品質タグが無視されない）。
 - **一貫性**：同じプロンプト骨格・連番 seed で基準立ち絵（normal）を 8 枚 → 自動スコアで 1 枚選ぶ。
   - スコア = CLIP ViT-L/14 の画像-テキスト類似度（キャラ説明文・衣装説明文）− 構図ペナルティ（rembg 前景面積が 20〜58% から外れる／左右・上端で切れる／前景の塊が複数／重心が中央から外れる）
-- **表情差分 9 種**：基準画像から img2img（strength 0.40〜0.50）。候補 4 枚ずつ、「表情テキスト類似度 − normal テキスト類似度」×2 ＋ 基準画像との CLIP 画像類似度 ×0.4 − 構図ペナルティ で選ぶ。
-- **衣装差分 4 種 × 3 表情**：`pajama`（星柄パジャマ）/ `magical`（魔法少女風パステルドレス）/ `gothic`（ゆめかわゴシック）/ `yukata`（星と月の浴衣）。候補は「基準画像から img2img（0.72）」と「同じ seed の txt2img」を交互に作り、衣装テキスト類似度＋基準画像との類似度で選ぶ。その衣装 normal から smile / joy を img2img。
+- **表情差分 9 種**：既定は「顔まわりだけインペイント」。lbpcascade_animeface（MIT）でアニメ顔を検出（失敗時は前景シルエットの頭頂から推定）→ 楕円マスク（顔枠の 1.2 倍、ぼかし 16px）→ SDXL inpaint（`padding_mask_crop` で顔周辺を高解像度に描く、strength 0.62〜0.80）→ マスクで元画像と合成（体・衣装・髪は 1px も変えない）。候補 4 枚ずつ、「顔の切り抜きと表情テキストの CLIP 類似度 − normal テキストとの類似度」×2.5 ＋ 基準画像との CLIP 画像類似度 ×0.3 − 構図ペナルティ で選ぶ。img2img 方式（strength 0.42〜0.58）も選べる。
+- **衣装差分 4 種 × 3 表情**：`pajama`（星柄パジャマ）/ `magical`（魔法少女風パステルドレス）/ `gothic`（黒×深紫のゴシックロリィタ。パステル指定を外す）/ `yukata`（星と月の浴衣。ワンピース・洋服をネガティブに）。衣装ごとのネガティブあり。候補は「基準画像から img2img（0.80）」と「同じ seed の txt2img」を交互に作り、衣装テキスト類似度＋基準画像との類似度で選ぶ。その衣装 normal から smile / joy を顔インペイント。
 - 背景除去：rembg `isnet-anime`（`post_process_mask` + `decontaminate`）→ 768x1152 に中央切り抜き → WebP 品質 85（200KB を超えたら品質を 5 ずつ下げる）。
 - 出力：`public/assets/chara/milty_<expr>.webp`（default 衣装）、`milty_<outfit>_<expr>.webp`、再現用 `milty_generation.json`、
   一覧 `colab_out/preview_chara.jpg`、基準候補 `colab_out/preview_chara_base_candidates.jpg`、スコア `colab_out/report_chara.json`。
@@ -60,6 +60,78 @@
 | 〃（背景除去） | rembg / IS-Net anime | MIT / Apache-2.0 |
 | BGM | ACE-Step v1 3.5B（ACE Studio & StepFun） | **Apache-2.0**：生成物の利用に制限なし。クレジットに「ACE-Step により生成」と明記 |
 | 〃（選別のみ） | demucs htdemucs（Meta） | MIT |
+
+## 🤖 常駐ワーカー：ジョブを投げて Colab に作らせる（`colab/asset_worker.ipynb`）
+
+一括生成のあと「sad だけもっと泣き顔に」「gothic を作り直し」のような**部分的な作り直し**は、常駐ワーカーにジョブとして投げる。
+オーナーの作業は起動だけ。ジョブの投入と結果の取り込みはテックリード（またはエージェント）が行う。
+
+### オーナー向け（4 ステップ）
+1. `colab/asset_worker.ipynb` を Colab で開き、**ランタイム → ランタイムのタイプを変更 → 「L4 GPU」**
+2. **ランタイム → すべてのセルを実行**
+3. **GitHub トークン**（Contents: Read and write）を貼り付けて Enter
+4. **タブを開いたままにする**（最後のセルに「👀 colab-jobs の jobs/pending/ を 45 秒ごとに確認します」と出たら待機中）
+
+切断されたら 2〜3 をやり直すだけ。途中だったジョブは自動でやり直される（最大 3 回）。
+
+### しくみ
+| | |
+|---|---|
+| キュー | ブランチ `colab-jobs`（他と履歴を共有しない orphan。無ければ CLI かワーカーが作る）。`jobs/pending/` → `running/` → `done/`、ログは `jobs/logs/<id>.json`、ワーカーの状態は `jobs/worker.json`（heartbeat：ジョブ開始・終了時と待機中 15 分ごと）。`jobs/PAUSE` があると新しいジョブを取らない |
+| 取得 | 45 秒ごとに `git fetch`。`priority`（小さいほど先）→ `created_at` の順に 1 件取り、pending → running の移動を commit + push して確保（push が競合したら取り直し） |
+| モデル | 起動時に Animagine XL 4.0 + CLIP + rembg を 1 回だけ読み込み、ジョブ間で使い回す。BGM は ACE-Step 用 venv の python で `bgm_gen.py --serve` を常駐させ、JSON 行で依頼（最初の BGM ジョブで読み込み）。画像 ↔ BGM が切り替わるときだけ、もう片方を GPU から降ろす |
+| 結果 | ジョブの `branch`（既定 `assets/colab-jobs`）が既にあればその先端、無ければ `base`（既定 `claude/stoic-brahmagupta-o6ivvn`）から作り、生成物・`colab_out/preview_<id>.jpg`・`colab_out/jobs/<id>.json` を 1 コミットで push。**基準画像はそのブランチ上のもの**を使うので、同じブランチに続けて投げれば前のジョブの結果の上に積み上がる |
+| 切断対策 | 生成物の push → ジョブを done へ、の順。途中で落ちたら running に残り、次の起動時に pending へ戻して優先実行（attempts ≥ 3 なら failed）。ワーカーは 1 台だけ動かす前提 |
+| 失敗 | 例外はジョブ単位で捕まえて `done/`（status: failed, error, traceback）。ワーカー自体が落ちてもノートのセルが 30 秒後に再起動 |
+
+### ジョブの投入（`tools/colab_job.mjs`）
+`git` コマンドだけで `colab-jobs` を一時ディレクトリに取得 → `jobs/pending/<id>.json` を commit → push（競合時は 5 回まで取り直し）。push 先はこのリポジトリの `origin`（`--remote` で変更可）。
+
+```bash
+# 表情を強める（顔だけインペイント、表情ごとの強さ・タグ追加）
+node tools/colab_job.mjs chara --expr sad,fever,surprise,sleepy \
+  --strength sad=0.85,fever=0.88,surprise=0.82,sleepy=0.82 \
+  --tags-extra "sad=streaming tears, crying, open mouth;sleepy=closed eyes, drooling" --cand 6
+# 基準立ち絵から作り直す（角 1 本・リボン左手首だけの新プロンプトで normal を選び直し → 全表情）
+node tools/colab_job.mjs chara --new-base --n-base 8 --expr all --note "角1本・左手首リボンで再生成"
+# 衣装を強いプロンプトで作り直す（txt2img で形から変える）
+node tools/colab_job.mjs outfit --outfit yukata --mode txt2img --cand 6
+node tools/colab_job.mjs outfit --outfit gothic --strength 0.9 --extra "dark atmosphere" --neg "pink, pastel colors"
+# 背景 / BGM
+node tools/colab_job.mjs bg --name result --prompt "no humans, scenery, ..." --size 1080x1920
+node tools/colab_job.mjs bgm --songs main --cand 3 --seed 777
+node tools/colab_job.mjs bgm --song result --prompt "music box, calm, sparkling" --bpm 96 --duration 60
+# その他
+node tools/colab_job.mjs chara --expr sad --dry-run      # JSON を見るだけ
+node tools/colab_job.mjs --file job.json                 # 手書き JSON
+node tools/colab_job.mjs status [--logs <id>]            # キュー・ワーカー・最近の結果
+node tools/colab_job.mjs pause | resume
+```
+共通：`--branch`（結果ブランチ）`--base`（結果ブランチが無いときの起点）`--note` `--priority` `--seed` `--cand` `--params '<JSON>'`（params に何でもマージ）。
+
+### ジョブ JSON
+```json
+{ "id": "20261206-221500-chara-ab12", "type": "chara", "branch": "assets/colab-jobs",
+  "base": "claude/stoic-brahmagupta-o6ivvn", "priority": 0, "note": "...", "created_at": "...",
+  "params": { "expressions": ["sad"], "strength": {"sad": 0.85} } }
+```
+| type | params（すべて省略可。※は必須） |
+|---|---|
+| `chara`（表情） | `expressions`（既定: normal 以外の 8 種。衣装なら smile, joy）、`outfit`（既定 default。衣装の表情は `milty_<outfit>_normal` を基準に）、`new_base`（基準立ち絵を `n_base` 枚から選び直す）、`n_base`、`n_cand`（4）、`seed`、`method`（`inpaint_face` 顔だけ描き直し / `img2img` 全体）、`strength`（数値 or `{表情: 数値}`）、`mask_scale`（顔マスクの大きさ、1.2。大きくすると眉・前髪まで描き直す）、`prompt_extra` / `negative_extra`（文字列 or `{表情: 文字列}`）、`expr_tags`（`{表情: タグ}` 置き換え）、`expr_tags_extra`（`{表情: タグ}` 追加）、`clip_text`（`{表情: 選別用英文}`）、`reference`（基準画像のパス）、`name_suffix`（`_try2` などを付けて上書きせずに試す） |
+| `outfit`（衣装） | ※`outfit`（既存 id か新しい id）、`outfit_tags` / `outfit_neg` / `clip_text`（新しい衣装には outfit_tags 必須。既存も上書き可）、`expressions`（既定 normal, smile, joy。normal を外すと既存の衣装 normal から表情だけ）、`mode`（`mixed` / `img2img` / `txt2img`）、`strength`（0.8）、`expr_strength`、`n_cand`、`seed`、`prompt_extra`、`negative_extra`、`method`、`mask_scale`、`reference`、`name_suffix` |
+| `bg`（背景） | `name`（title）、`prompt`、`negative`、`size`（`[w,h]` or `"1080x1920"`）、`seed`、`n_cand`（3）、`hires_strength`（0.35）、`clip_text`、`max_kb`（450） |
+| `bgm` | `songs`（`["main"]` または `{id: {prompt, prompt_extra, bpm, duration}}`。既存 id は既定値に上書き）、`candidates`（2）、`seed`、`no_demucs` |
+
+結果：`jobs/done/<id>.json` の `result`（status / branch / commit / files / minutes / preview / error）。採用するときは結果ブランチを main 系にマージする。
+
+### 第 1 回生成へのフィードバックと対応（プロンプト既定値も更新済み）
+| 指摘 | 対応 |
+|---|---|
+| 表情差（sad / fever / surprise / sleepy）が弱い | 表情差分を「顔検出 → 楕円マスク → SDXL inpaint（strength 0.62〜0.80）」に変更。表情タグを強化（例 sad: crying, tears, frown, downturned eyebrows …）。候補は顔の切り抜きで CLIP 選別。ジョブで表情ごとの strength / タグ / マスクの大きさを指定可 |
+| 角が 2 本（金と紫） | `headband with a single small white unicorn horn in the center`、ネガティブに `two horns, multiple horns, demon horns …` |
+| 両手首にシュシュ | `single white ribbon tied on left wrist only, bare right wrist`、ネガティブに `scrunchie, scrunchies on both wrists, bracelets …` |
+| gothic がパステル、yukata がワンピース | gothic: 黒×深紫のゴシックロリィタのタグを増やし、pastel の STYLE を外し、ネガティブに pastel colors。yukata: kimono, wrapped front collar, long wide sleeves, obi …、ネガティブに dress, western clothes, skirt。衣装の img2img を 0.72 → 0.80 |
+| 髪はミント主体＋毛先ラベンダー | 採用（`mint green hair, gradient hair, lavender hair tips`） |
 
 ## 全体図
 

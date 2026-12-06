@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-colab/asset_studio.ipynb を生成する。studio/*.py を %%writefile セルとして埋め込むので、
+colab/asset_studio.ipynb（一括生成）と colab/asset_worker.ipynb（常駐ワーカー）を生成する。studio/*.py を %%writefile セルとして埋め込むので、
 ノートブックは単体で完結する（clone したブランチに studio/ が無くても動く）。
 
-    python3 colab/studio/build_notebook.py        # → colab/asset_studio.ipynb
+    python3 colab/studio/build_notebook.py        # → colab/asset_studio.ipynb, colab/asset_worker.ipynb
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "asset_studio.ipynb"
+OUT_WORKER = HERE.parent / "asset_worker.ipynb"
 ACE_STEP_COMMIT = "1bee4c9f5b43e30995f8d4d33b3919197ce1bd68"  # 2026-02-15 時点の main（動作確認したソース）
 
 
@@ -137,16 +138,18 @@ try:
 except Exception:
     pass
 
+"""
+
+PUSH_BRANCH_SRC = r"""
 JST = datetime.timezone(datetime.timedelta(hours=9))
 STAMP = datetime.datetime.now(JST).strftime("%Y%m%d-%H%M")
 PUSH_BRANCH = f"assets/colab-{STAMP}"
 print("push 先ブランチ:", PUSH_BRANCH)
 """
 
-CLONE = r"""
+HELPERS = r"""
 import shlex, time
 
-WORK = "/content/repo"
 STUDIO = "/content/studio"
 os.makedirs(STUDIO, exist_ok=True)
 
@@ -176,6 +179,11 @@ def run_stream(args, env=None, cwd=None):
             continue
         print(line, flush=True)
     return p.wait()
+
+"""
+
+CLONE = r"""
+WORK = "/content/repo"
 
 def commit_and_push(paths, title, body):
     # 指定パスだけをコミットして PUSH_BRANCH に push。成功なら True
@@ -207,11 +215,8 @@ sh(f"git checkout -q -b {PUSH_BRANCH}", cwd=WORK)
 print(sh("git log --oneline -1", cwd=WORK, quiet=True).stdout)
 """
 
-CHARA_RUN = r"""
-if not DO_CHARA:
-    print("DO_CHARA=False のためスキップ")
-    STATUS["chara"] = "skipped"
-else:
+IMAGE_LIBS = r"""
+def install_image_libs():
     print("📦 画像生成ライブラリをインストール中 …（約 1〜2 分）")
     # Colab の transformers が 4.x なら huggingface_hub<1.0 と両立する diffusers を選ぶ（本体の環境を壊さない）
     try:
@@ -226,6 +231,14 @@ else:
     if r.returncode != 0:
         print(_mask(r.stdout + r.stderr)[-3000:])
         print("⚠️ pip install でエラーが出ました。インストール済みのもので続行します。")
+"""
+
+CHARA_RUN = r"""
+if not DO_CHARA:
+    print("DO_CHARA=False のためスキップ")
+    STATUS["chara"] = "skipped"
+else:
+    install_image_libs()
     args = [sys.executable, f"{STUDIO}/chara_gen.py", "--repo", WORK, "--n-base", str(N_BASE), "--n-cand", str(N_CAND)]
     if not DO_BG:
         args.append("--no-bg")
@@ -252,7 +265,7 @@ else:
         pass
 """
 
-BGM_RUN = r"""
+ACE_ENV = r"""
 ACE_PY = "/content/ace_venv/bin/python"
 ACE_PKGS = [
     # ACE-Step の requirements.txt で検証済みの版に合わせる（venv 内だけで有効。Colab 本体の版は変えない）
@@ -279,6 +292,9 @@ def make_ace_env():
         print(_mask(r.stdout + r.stderr)[-3000:])
         print("⚠️ 依存のインストールでエラー。可能な範囲で続行します")
     sh(f"{ACE_PY} -c 'import torch, acestep, transformers, diffusers; print(\"torch\", torch.__version__, \"transformers\", transformers.__version__, \"diffusers\", diffusers.__version__)'", check=False)
+"""
+
+BGM_RUN = r"""
 
 if not DO_BGM:
     print("DO_BGM=False のためスキップ")
@@ -336,8 +352,8 @@ def build() -> dict:
     cells = [
         md(INTRO),
         code(SETTINGS.replace("__ACE__", ACE_STEP_COMMIT), "⚙️ 設定（通常は変更不要）"),
-        code(GPU_TOKEN, "🔑 GPU 確認と GitHub トークン入力"),
-        code(CLONE, "📥 リポジトリを取得してブランチを作成"),
+        code(GPU_TOKEN + PUSH_BRANCH_SRC, "🔑 GPU 確認と GitHub トークン入力"),
+        code(HELPERS + CLONE + IMAGE_LIBS + ACE_ENV, "📥 リポジトリを取得してブランチを作成"),
         md("### 生成スクリプト（下の 3 セルはファイルを書き出すだけです）"),
         writefile("audio_post.py"),
         writefile("chara_gen.py"),
@@ -348,11 +364,99 @@ def build() -> dict:
         code(BGM_RUN, "🎵 BGM を生成して push（約 15〜25 分）"),
         code(SUMMARY, "🏁 結果"),
     ]
+    return _nb(cells, "asset_studio.ipynb")
+
+
+# ============================================================================ asset_worker.ipynb（常駐ワーカー）
+W_INTRO = r"""
+# 🤖 ほしくずパレード アセットワーカー（Colab L4・常駐）
+
+起動すると画像モデルを 1 回だけ読み込み、GitHub のジョブ用ブランチ **`colab-jobs`** を 45 秒ごとに確認して、
+届いたジョブ（立ち絵の表情・衣装・背景・BGM）を 1 件ずつ生成し、結果をブランチ（既定 `assets/colab-jobs`）に push します。
+ジョブはテックリードが `node tools/colab_job.mjs ...` で投入します。**オーナーは起動して放っておくだけ**です。
+
+## やること（4 ステップ）
+1. **ランタイム → ランタイムのタイプを変更 → 「L4 GPU」** を選んで保存
+2. **ランタイム → すべてのセルを実行**（Ctrl+F9）
+3. 最初に出る入力欄に **GitHub トークン** を貼り付けて Enter（画面にもノートにも残りません）
+4. **このタブを開いたままにする**（最後のセルが動き続けます。止まって見えても正常です）
+
+- 準備（ライブラリとモデルの読み込み）に 5〜8 分かかります。最後のセルに「👀 … を 45 秒ごとに確認します」と出たら準備完了です。
+- **切断されたら、もう一度「すべてのセルを実行」してトークンを入れるだけ**で再開します。途中だったジョブは自動でやり直されます（最大 3 回）。
+- 止めたいときは ■（実行停止）を押すか、タブを閉じてください。処理中のジョブは次の起動時にやり直されます。
+- トークンは `repo`（Contents: Read and write）権限のある GitHub の Personal Access Token を使ってください。
+
+## 使うモデルとライセンス
+| 用途 | モデル / ツール | ライセンス |
+|---|---|---|
+| 立ち絵・背景 | `cagliostrolab/animagine-xl-4.0`（SDXL 系） | CreativeML Open RAIL++-M |
+| VAE（fp16 安定化） | `madebyollin/sdxl-vae-fp16-fix` | MIT |
+| 自動スコア | `openai/clip-vit-large-patch14` | MIT |
+| 顔検出 | `nagadomi/lbpcascade_animeface` | MIT |
+| 背景除去 | rembg `isnet-anime` | MIT / Apache-2.0 |
+| BGM | ACE-Step v1 3.5B | Apache-2.0 |
+| ボーカル混入チェック | demucs `htdemucs` | MIT |
+"""
+
+W_SETTINGS = r"""
+REPO = "shinaaaaa/ai-game-dev-battle-s1-claude_code"  #@param {type:"string"}
+#@markdown ジョブ確認の間隔（秒、30〜60）
+POLL_SEC = 45  #@param {type:"integer"}
+#@markdown BGM ジョブ用の ACE-Step 環境を準備する（約 3 分。BGM ジョブが無いなら外してもよい）
+PREPARE_BGM = True  #@param {type:"boolean"}
+ACE_STEP_COMMIT = "__ACE__"
+"""
+
+W_PREPARE = r"""
+install_image_libs()
+ACE_OK = False
+if PREPARE_BGM:
+    try:
+        print("📦 ACE-Step の環境を作成中 …（約 2〜4 分）")
+        make_ace_env()
+        ACE_OK = os.path.exists(ACE_PY)
+    except Exception as e:
+        print("⚠️ ACE-Step の準備に失敗しました（BGM ジョブは失敗扱いになります）:", _mask(repr(e)))
+print("準備 OK" + ("（BGM あり）" if ACE_OK else "（BGM なし）"))
+"""
+
+W_RUN = r"""
+# ワーカー本体。異常終了しても 30 秒後に自動で起動し直す（モデルは読み込み直し）
+env = {**os.environ, "PYTHONUNBUFFERED": "1", "GH_TOKEN": TOKEN, "TOKENIZERS_PARALLELISM": "false"}
+args = [sys.executable, "-u", f"{STUDIO}/worker.py", "--repo-slug", REPO, "--root", "/content/worker", "--poll", str(POLL_SEC)]
+if ACE_OK:
+    args += ["--ace-python", ACE_PY]
+for restart in range(20):
+    rc = run_stream(args, env=env, cwd=STUDIO)
+    print(f"\n⚠️ ワーカーが終了しました（終了コード {rc}）。30 秒後に再起動します（{restart + 1}/20）")
+    time.sleep(30)
+print("❌ 再起動が続いたので停止しました。ログをテックリードに見せてください。")
+"""
+
+
+def build_worker() -> dict:
+    cells = [
+        md(W_INTRO),
+        code(W_SETTINGS.replace("__ACE__", ACE_STEP_COMMIT), "⚙️ 設定（通常は変更不要）"),
+        code(GPU_TOKEN, "🔑 GPU 確認と GitHub トークン入力"),
+        code(HELPERS + IMAGE_LIBS + ACE_ENV, "🧰 ヘルパー"),
+        md("### ワーカーのスクリプト（下の 4 セルはファイルを書き出すだけです）"),
+        writefile("audio_post.py"),
+        writefile("chara_gen.py"),
+        writefile("bgm_gen.py"),
+        writefile("worker.py"),
+        code(W_PREPARE, "📦 ライブラリの準備（約 3〜6 分）"),
+        code(W_RUN, "🤖 ワーカー起動（このセルは動き続けます。タブを開いたままに）"),
+    ]
+    return _nb(cells, "asset_worker.ipynb")
+
+
+def _nb(cells: list, name: str) -> dict:
     return {
         "cells": cells,
         "metadata": {
             "accelerator": "GPU",
-            "colab": {"gpuType": "L4", "machine_shape": "hm", "provenance": [], "name": "asset_studio.ipynb"},
+            "colab": {"gpuType": "L4", "machine_shape": "hm", "provenance": [], "name": name},
             "kernelspec": {"display_name": "Python 3", "name": "python3"},
             "language_info": {"name": "python"},
         },
@@ -364,3 +468,5 @@ def build() -> dict:
 if __name__ == "__main__":
     OUT.write_text(json.dumps(build(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("wrote", OUT)
+    OUT_WORKER.write_text(json.dumps(build_worker(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("wrote", OUT_WORKER)

@@ -73,6 +73,12 @@ def _beats(y: np.ndarray, sr: int, bpm_hint: float) -> tuple[float, np.ndarray]:
                 mid = ((beats[:-1] + beats[1:]) // 2).astype(np.int64)
                 beats = np.sort(np.concatenate([beats, mid]))
                 tempo *= 2
+        # 指定 BPM から 20% 以上ずれている（3:4 などの誤認）ときは、指定 BPM に固定して拍位置だけ求め直す
+        if tempo <= 0 or abs(tempo / bpm_hint - 1) > 0.2:
+            print(f"  [loop] tempo {tempo:.1f} は指定 {bpm_hint} から外れているので BPM を固定して再推定")
+            tempo, beats = librosa.beat.beat_track(y=y, sr=sr, bpm=bpm_hint, units="samples", trim=False)
+            tempo = float(np.atleast_1d(tempo)[0]) or bpm_hint
+            beats = np.asarray(beats, dtype=np.int64)
         if len(beats) >= 16:
             return tempo, beats
     except Exception as e:  # noqa: BLE001
