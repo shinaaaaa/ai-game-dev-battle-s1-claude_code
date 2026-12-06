@@ -662,6 +662,8 @@ def main() -> int:
     repo.setup(DEFAULT_BASE)
     models = Models(repo.path, args.ace_python)
     recover(q, worker_id)
+    # モデル読み込み（初回は数GBのダウンロードで10分以上かかる）より前に、起動したことを知らせる
+    q.heartbeat("starting", extra={"started_at": now(), "processed": 0, "poll_sec": args.poll})
     if args.preload != "none":
         try:
             models.image() if args.preload == "image" else models.bgm_server()
