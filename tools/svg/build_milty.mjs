@@ -63,7 +63,7 @@ function heart(cx, cy, s, fill = C.pinkDeep, stroke = C.line, sw = 2) {
 const DEFS = `
 <defs>
   <linearGradient id="hair" x1="0" y1="60" x2="0" y2="660" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#cdb2ff"/><stop offset=".32" stop-color="#d4c0ff"/>
+    <stop offset="0" stop-color="#c9b6ff"/><stop offset=".32" stop-color="#d0c0ff"/>
     <stop offset=".62" stop-color="#b9e9f0"/><stop offset="1" stop-color="#a6f1d6"/>
   </linearGradient>
   <linearGradient id="hairShade" x1="0" y1="60" x2="0" y2="660" gradientUnits="userSpaceOnUse">
@@ -74,7 +74,7 @@ const DEFS = `
     <stop offset=".6" stop-color="#e2f8ff"/><stop offset=".8" stop-color="#efe2ff"/><stop offset="1" stop-color="#fff6d8"/>
   </linearGradient>
   <linearGradient id="iris" x1="0" y1="-26" x2="0" y2="26" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#5b3596"/><stop offset=".45" stop-color="#a26ad8"/><stop offset="1" stop-color="#ff9fd2"/>
+    <stop offset="0" stop-color="#b8508f"/><stop offset=".42" stop-color="#ff9ec8"/><stop offset=".72" stop-color="#d9c8f4"/><stop offset="1" stop-color="#9ed8ff"/>
   </linearGradient>
   <linearGradient id="irisFever" x1="0" y1="-26" x2="0" y2="26" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="#8a3aa8"/><stop offset=".5" stop-color="#ff6fb8"/><stop offset="1" stop-color="#ffd36e"/>
@@ -86,13 +86,20 @@ const DEFS = `
     <stop offset="0" stop-color="#ffd3e6"/><stop offset="1" stop-color="#ffb0d2"/>
   </linearGradient>
   <linearGradient id="skirt" x1="0" y1="460" x2="0" y2="820" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#d7c2ff"/><stop offset=".6" stop-color="#e6c8f6"/><stop offset="1" stop-color="#ffc3df"/>
+    <stop offset="0" stop-color="#ffcfe4"/><stop offset=".65" stop-color="#ffd3e6"/><stop offset="1" stop-color="#ffbcdb"/>
   </linearGradient>
   <linearGradient id="apron" x1="0" y1="460" x2="0" y2="800" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff0f8"/>
   </linearGradient>
   <linearGradient id="sleeve" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#ffd8ea"/><stop offset="1" stop-color="#ffa9cf"/>
+  </linearGradient>
+  <linearGradient id="lemonG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fffbd6"/><stop offset=".55" stop-color="#fff07e"/><stop offset="1" stop-color="#ffd95a"/>
+  </linearGradient>
+  <linearGradient id="rainbowTip" x1="0" y1="430" x2="0" y2="660" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffb8d9" stop-opacity="0"/><stop offset=".3" stop-color="#ffb8d9" stop-opacity=".75"/>
+    <stop offset=".5" stop-color="#fff1a6" stop-opacity=".85"/><stop offset=".72" stop-color="#bff3e2" stop-opacity=".85"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".9"/>
   </linearGradient>
   <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd86e"/><stop offset="1" stop-color="#ffb84d"/>
@@ -121,9 +128,10 @@ const DEFS = `
 
 // ---------- HAIR ----------
 const SW = 3; // main stroke width
+const TAIL_BODY = `M192,112C112,104 54,210 64,330C74,430 132,468 118,556C110,604 82,626 62,612C50,602 54,586 68,584C50,570 30,594 40,616C54,654 124,660 152,610C176,564 160,520 158,470C154,420 150,380 160,330C172,262 222,206 212,134Z`;
 function twinTail() {
   // 視点左のツインテール（右は鏡像）
-  const body = `M192,112C112,104 54,210 64,330C74,430 132,468 118,556C110,604 82,626 62,612C50,602 54,586 68,584C50,570 30,594 40,616C54,654 124,660 152,610C176,564 160,520 158,470C154,420 150,380 160,330C172,262 222,206 212,134Z`;
+  const body = TAIL_BODY;
   const back = `M178,140C124,170 96,260 104,350C112,440 168,486 150,566C144,600 126,622 108,632C150,640 176,606 180,566C186,500 166,440 170,360C174,280 206,220 200,150Z`;
   const shade = `M176,150C128,190 104,262 112,340C120,420 156,466 144,548C138,590 118,612 98,618C140,620 156,586 160,560C172,488 150,420 158,340C164,270 196,214 200,160Z`;
   return `<path d="${back}" fill="url(#hairShade)" stroke="${C.hairLine}" stroke-width="${SW}" stroke-linejoin="round" transform="translate(18 26)"/>
@@ -137,7 +145,7 @@ const HAIR_BACK = `
 <path d="M188,210C176,104 236,52 300,52C364,52 424,104 412,210L406,300Q300,316 194,300Z" fill="url(#hair)" stroke="${C.hairLine}" stroke-width="${SW}" stroke-linejoin="round"/>
 <path d="M210,250L214,298Q300,312 386,298L390,250Z" fill="url(#hairShade)" opacity=".5"/>`;
 
-const HAIR_TAILS = `<g>${twinTail()}</g><g transform="translate(600 0) scale(-1 1)">${twinTail()}</g>`;
+const hairTails = (rainbow) => { const t = twinTail() + (rainbow ? `<path d="${TAIL_BODY}" fill="url(#rainbowTip)"/>` : ''); return `<g>${t}</g><g transform="translate(600 0) scale(-1 1)">${t}</g>`; };
 
 // 前髪＋サイドの触覚
 function sideLock() {
@@ -162,8 +170,9 @@ const HEADBAND = `
  <path d="M282,80C286,52 294,26 300,8C306,26 314,52 318,80Q300,88 282,80Z" fill="url(#horn)" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
  <path d="M284,72Q300,64 316,70M288,56Q300,50 312,54M292,40Q300,36 308,38M295,26Q300,23 305,25" fill="none" stroke="${C.lineSoft}" stroke-width="1.8" stroke-linecap="round"/>
  <path d="M293,66L297,28" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
- <path d="M266,82Q272,70 282,74Q278,86 266,82Z" fill="#ffd1ea" stroke="${C.line}" stroke-width="1.8"/>
- <path d="M334,82Q328,70 318,74Q322,86 334,82Z" fill="#c9f3e6" stroke="${C.line}" stroke-width="1.8"/>
+ <path d="M300,80C290,66 270,68 272,80C272,92 290,90 300,80ZM300,80C310,66 330,68 328,80C328,92 310,90 300,80Z" fill="#ffc8e2" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M278,76Q282,72 288,74M312,74Q318,72 322,76" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="300" cy="80" r="4.5" fill="#ffb3d4" stroke="${C.line}" stroke-width="1.8"/>
 </g>`;
 
 // ツインテールの星の髪飾り
@@ -171,7 +180,7 @@ function hairStar(x, y, rot) {
   return `<g transform="rotate(${rot} ${x} ${y})">
 <path d="M${x - 6},${y + 8}Q${x - 26},${y + 34} ${x - 18},${y + 50}Q${x - 6},${y + 34} ${x},${y + 12}Z" fill="#c8f4e6" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>
 <path d="M${x + 6},${y + 8}Q${x + 22},${y + 36} ${x + 12},${y + 54}Q${x + 2},${y + 34} ${x},${y + 12}Z" fill="#ffc6e0" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>
-${puffyStar(x, y, 24, 'url(#goldG)', C.line, 2.6)}
+${puffyStar(x, y, 24, 'url(#lemonG)', C.line, 2.6)}
 ${sparkle(x + 20, y - 18, 5)}</g>`;
 }
 const HAIR_ORNAMENTS = hairStar(190, 120, -14) + hairStar(410, 120, 14);
@@ -183,7 +192,7 @@ const LEGS = `
 <path d="M249,872Q270,866 290,872L290,902L248,902Z" fill="url(#sock)" stroke="${C.line}" stroke-width="2.4"/>
 <path d="M310,872Q330,866 351,872L352,902L310,902Z" fill="url(#sock)" stroke="${C.line}" stroke-width="2.4"/>
 <path d="M249,879Q270,873 290,879M310,879Q330,873 351,879" fill="none" stroke="${C.lavDeep}" stroke-width="3"/>
-<path d="M270,870l-8,-6l1,12zM270,870l8,-6l-1,12zM330,870l-8,-6l1,12zM330,870l8,-6l-1,12z" fill="#ffc2dc" stroke="${C.line}" stroke-width="1.5" stroke-linejoin="round"/>`;
+<path d="M270,870l-8,-6l1,12zM270,870l8,-6l-1,12zM330,870l-8,-6l1,12zM330,870l8,-6l-1,12z" fill="#d6c4ff" stroke="${C.line}" stroke-width="1.5" stroke-linejoin="round"/>`;
 
 function scallops(x0, x1, y, n, r, fill, stroke = C.line) {
   // 下向きのフリル（半円の連続）
@@ -202,16 +211,16 @@ const SKIRT = `
 <path d="M140,812Q154,840 170,822Q186,846 204,828Q220,850 240,832Q258,852 278,836Q298,854 318,836Q338,852 358,832Q376,850 396,828Q414,846 430,822Q446,840 460,812" fill="#fff" stroke="${C.line}" stroke-width="2.4" stroke-linejoin="round"/>
 <path d="M168,826l0,-8M204,834l0,-8M240,838l0,-8M278,842l0,-8M318,842l0,-8M358,838l0,-8M396,834l0,-8M430,826l0,-8" stroke="${C.lav}" stroke-width="3" stroke-linecap="round"/>
 <path d="M240,466C204,560 160,690 136,800Q300,838 464,800C440,690 396,560 360,466Q300,478 240,466Z" fill="url(#skirt)" stroke="${C.line}" stroke-width="${SW}" stroke-linejoin="round"/>
-<path d="M256,480C236,580 214,690 206,812M344,480C364,580 386,690 394,812M290,482C284,590 278,700 276,820M310,482C316,590 322,700 324,820" fill="none" stroke="${C.lavDeep}" stroke-width="1.8" opacity=".5" stroke-linecap="round"/>
+<path d="M256,480C236,580 214,690 206,812M344,480C364,580 386,690 394,812M290,482C284,590 278,700 276,820M310,482C316,590 322,700 324,820" fill="none" stroke="#ff9cc8" stroke-width="1.8" opacity=".55" stroke-linecap="round"/>
 <path d="M150,790Q300,826 450,790" fill="none" stroke="#fff" stroke-width="5" opacity=".75"/>
 <path d="M156,778Q300,812 444,778" fill="none" stroke="${C.pinkDeep}" stroke-width="2.2" opacity=".6" stroke-dasharray="2 9" stroke-linecap="round"/>
-${[[180, 700], [420, 690], [196, 600], [404, 610], [168, 760], [432, 760]].map(([x, y]) => sparkle(x, y, 7, '#fff', 0.9)).join('')}`;
+${[[160, 786], [186, 793], [414, 793], [440, 786], [176, 756], [424, 756]].map(([x, y], i) => `<path d="${starPath(x, y, i > 3 ? 7 : 6)}" fill="${i % 2 ? '#fff6b0' : '#fff'}" stroke="#ff9cc8" stroke-width="1.4" stroke-linejoin="round"/>`).join('')}${sparkle(196, 640, 7, '#fff', 0.9)}${sparkle(404, 650, 7, '#fff', 0.9)}`;
 
 // エプロン（胸当て＋スカート部）
 const APRON = `
 <path d="M262,472C246,560 226,680 216,770Q300,792 384,770C374,680 354,560 338,472Z" fill="url(#apron)" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
-<path d="M216,770Q226,792 240,780Q252,800 266,786Q280,804 294,790Q308,806 320,790Q334,804 346,786Q360,800 372,780Q384,792 384,770Q300,792 216,770Z" fill="#ffc6e0" stroke="${C.line}" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M224,760Q300,780 376,760" fill="none" stroke="${C.pinkDeep}" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>
+<path d="M216,770Q226,792 240,780Q252,800 266,786Q280,804 294,790Q308,806 320,790Q334,804 346,786Q360,800 372,780Q384,792 384,770Q300,792 216,770Z" fill="#c4f5e4" stroke="${C.line}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M224,760Q300,780 376,760" fill="none" stroke="${C.mintDeep}" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>
 <path d="M276,490C270,580 262,680 258,770" fill="none" stroke="#e8d8f6" stroke-width="2"/>
 <!-- macaron patch -->
 <g transform="translate(262 640) rotate(-8)">
@@ -236,16 +245,16 @@ const BODICE = `
 <path d="M226,370C232,410 236,440 236,468M374,370C368,410 364,440 364,468" fill="none" stroke="#ff9cc8" stroke-width="2" opacity=".7"/>
 <!-- 胸当て -->
 <path d="M258,372Q300,364 342,372L338,474Q300,480 262,474Z" fill="url(#apron)" stroke="${C.line}" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M258,372Q254,382 260,388Q252,398 260,406Q252,416 260,424Q252,434 260,442Q252,452 260,460Q254,468 262,474" fill="none" stroke="${C.pinkDeep}" stroke-width="2" stroke-linejoin="round"/>
-<path d="M342,372Q346,382 340,388Q348,398 340,406Q348,416 340,424Q348,434 340,442Q348,452 340,460Q346,468 338,474" fill="none" stroke="${C.pinkDeep}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M258,372Q254,382 260,388Q252,398 260,406Q252,416 260,424Q252,434 260,442Q252,452 260,460Q254,468 262,474" fill="none" stroke="${C.mintDeep}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M342,372Q346,382 340,388Q348,398 340,406Q348,416 340,424Q348,434 340,442Q348,452 340,460Q346,468 338,474" fill="none" stroke="${C.mintDeep}" stroke-width="2" stroke-linejoin="round"/>
 <path d="M262,372L246,318M338,372L354,318" stroke="${C.line}" stroke-width="9" stroke-linecap="round"/>
 <path d="M262,372L246,318M338,372L354,318" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-${heart(300, 420, 11, '#ffb3d4', C.line, 1.8)}
+<g transform="translate(300 424)"><path d="M-22,-6Q-22,-18 0,-18Q22,-18 22,-6Z" fill="#ffc8e2" stroke="${C.line}" stroke-width="2"/><path d="M-22,-6L22,-6Q20,0 22,6L-22,6Q-20,0 -22,-6Z" fill="#fff" stroke="${C.line}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-22,6Q-22,18 0,18Q22,18 22,6Z" fill="#ffc8e2" stroke="${C.line}" stroke-width="2"/><path d="M-12,-13Q-4,-16 4,-15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M-16,10L16,10" stroke="#ff9cc8" stroke-width="1.4" stroke-dasharray="2 3"/></g>
 ${sparkle(282, 446, 4, C.gold)}${sparkle(320, 396, 4, C.mintDeep)}
 <!-- ウエストリボン -->
 <path d="M216,458Q300,474 384,458L386,480Q300,496 214,480Z" fill="#c9b0ff" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
 <path d="M222,466Q300,480 378,466" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
-<g transform="translate(370 472)">
+<g transform="translate(366 472) scale(1.35)">
  <path d="M0,0C14,-22 40,-18 38,0C40,16 14,20 0,0Z" fill="#c9b0ff" stroke="${C.line}" stroke-width="2.4"/>
  <path d="M0,0L20,40L28,30L36,42L14,0Z" fill="#b497f0" stroke="${C.line}" stroke-width="2.2" stroke-linejoin="round"/>
  <path d="M8,-4C18,-12 30,-10 30,-2" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7" stroke-linecap="round"/>
@@ -258,9 +267,9 @@ const NECK = `
 
 // 襟＋月のブローチ
 const COLLAR = `
-<path d="M300,306C276,298 244,298 230,312C230,340 262,356 300,336Z" fill="#fff" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
-<path d="M300,306C324,298 356,298 370,312C370,340 338,356 300,336Z" fill="#fff" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
-<path d="M238,318C244,336 270,344 292,334M362,318C356,336 330,344 308,334" fill="none" stroke="${C.mintDeep}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M300,306C276,298 244,298 230,312C230,340 262,356 300,336Z" fill="#e4d6ff" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M300,306C324,298 356,298 370,312C370,340 338,356 300,336Z" fill="#e4d6ff" stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M238,318C244,336 270,344 292,334M362,318C356,336 330,344 308,334" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
 <g transform="translate(300 328)">
  <path d="M0,0C-16,-18 -44,-14 -40,4C-40,20 -14,16 0,0Z" fill="#ffb3d4" stroke="${C.line}" stroke-width="2.4"/>
  <path d="M0,0C16,-18 44,-14 40,4C40,20 14,16 0,0Z" fill="#ffb3d4" stroke="${C.line}" stroke-width="2.4"/>
@@ -284,6 +293,16 @@ function handShape(type, mir) {
     return `<path d="M${m(-12)},-2C${m(-16)},12 ${m(-16)},28 ${m(-11)},36C${m(-6)},44 ${m(6)},44 ${m(11)},36C${m(16)},28 ${m(15)},10 ${m(12)},-2Z" fill="url(#skinG)" ${st}/>
 <path d="M${m(-12)},8C${m(-26)},10 ${m(-28)},24 ${m(-15)},26" fill="url(#skinG)" ${st}/>
 <path d="M${m(-4)},28L${m(-4)},40M${m(3)},28L${m(4)},41" fill="none" stroke="${C.lineSoft}" stroke-width="1.8" stroke-linecap="round"/>`;
+  }
+  if (type === 'whisk') {
+    // 泡だて器の形の魔法のステッキ（先端に星）を握った手
+    const loops = [-1, -0.45, 0.45, 1].map((f) => `<path d="M0,60C${r1(f * 24)},74 ${r1(f * 24)},104 0,112" fill="none" stroke="${C.line}" stroke-width="5" stroke-linecap="round"/><path d="M0,60C${r1(f * 24)},74 ${r1(f * 24)},104 0,112" fill="none" stroke="#f4f0ff" stroke-width="2.4" stroke-linecap="round"/>`).join('');
+    return `<path d="M-5,-12L-5,62L5,62L5,-12Z" fill="#d6c4ff" stroke="${C.line}" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M-2,-8L-2,56" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+${loops}
+<g transform="rotate(180 0 126)">${puffyStar(0, 126, 17, 'url(#lemonG)', C.line, 2.4)}</g>
+${sparkle(20, 140, 6)}${sparkle(-22, 118, 4)}
+${handShape('fist', mir)}`;
   }
   if (type === 'fist') {
     return `<path d="M${m(-15)},2C${m(-21)},14 ${m(-18)},32 ${m(-2)},34C${m(12)},35 ${m(19)},26 ${m(18)},14C${m(17)},6 ${m(14)},0 ${m(10)},-2Z" fill="url(#skinG)" ${st}/>
@@ -354,7 +373,7 @@ const POSES = {
   },
   raise: {
     L: { S: SL, E: [184, 438], W: [196, 524], hand: 'open', mir: 1 },
-    R: { S: SR, E: [452, 282], W: [470, 176], hand: 'fist', mir: -1, ribbon: true },
+    R: { S: SR, E: [452, 282], W: [470, 176], hand: 'whisk', mir: -1, ribbon: true },
   },
   cheer: {
     L: { S: SL, E: [150, 282], W: [132, 178], hand: 'fist', mir: 1 },
@@ -395,15 +414,15 @@ function eyeOpen({ look = 0, irisScale = 1, fever = false, lid = 0, tearful = fa
   const lidCover = lid > 0 ? `<path d="M-32,-40L34,-40L34,${-18 + lid}Q0,${-10 + lid} -32,${-14 + lid}Z" fill="${C.skin}"/>` : '';
   return `<path d="M-25,-13C-15,-31 17,-31 27,-17C31,0 23,27 0,29C-21,29 -29,6 -25,-13Z" fill="#fff"/>
 <g clip-path="url(#eyeClip)">
- <ellipse cx="${look}" cy="3" rx="${rx}" ry="${ry}" fill="url(#${fever ? 'irisFever' : 'iris'})" stroke="#4a2c72" stroke-width="1.6"/>
- <ellipse cx="${look}" cy="${fever ? 3 : 1}" rx="${r1(rx * 0.5)}" ry="${r1(ry * 0.52)}" fill="#3e2068" opacity="${fever ? 0 : 0.75}"/>
- <ellipse cx="${look}" cy="${r1(3 + ry * 0.55)}" rx="${r1(rx * 0.72)}" ry="${r1(ry * 0.34)}" fill="#ffd0f0" opacity=".65"/>
+ <ellipse cx="${look}" cy="3" rx="${rx}" ry="${ry}" fill="url(#${fever ? 'irisFever' : 'iris'})" stroke="#7a3f86" stroke-width="1.6"/>
+ <ellipse cx="${look}" cy="${fever ? 3 : 1}" rx="${r1(rx * 0.5)}" ry="${r1(ry * 0.52)}" fill="#8a3f86" opacity="${fever ? 0 : 0.55}"/>
+ <ellipse cx="${look}" cy="${r1(3 + ry * 0.55)}" rx="${r1(rx * 0.72)}" ry="${r1(ry * 0.34)}" fill="#e8f8ff" opacity="${fever ? 0 : 0.7}"/>
  <path d="M-30,-34L32,-34L32,-8Q0,-22 -30,-6Z" fill="#7a5bb8" opacity=".38"/>
  ${tearful ? `<path d="M-24,18Q0,32 26,14L26,32L-24,32Z" fill="#c8ecff" opacity=".75"/>` : ''}
  ${lidCover}
 </g>
-<path d="M-28,${-10 + lid}C-18,${-33 + lid} 18,${-34 + lid} 31,${-18 + lid}L37,${-24 + lid}L35,${-12 + lid}C${20},${-27 + lid} -14,${-27 + lid} -25,${-6 + lid}Z" fill="${C.lash}" stroke="${C.lash}" stroke-width="1.2" stroke-linejoin="round"/>
-<path d="M31,${-17 + lid}L40,${-15 + lid}M29,${-11 + lid}L37,${-6 + lid}" stroke="${C.lash}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M-28,${-14 + lid}C-18,${-34 + lid} 18,${-34 + lid} 31,${-12 + lid}L37,${-5 + lid}L30,${-5 + lid}C${20},${-25 + lid} -14,${-28 + lid} -25,${-9 + lid}Z" fill="${C.lash}" stroke="${C.lash}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M32,${-10 + lid}L40,${-3 + lid}M29,${-6 + lid}L34,${2 + lid}M-26,${-14 + lid}L-32,${-18 + lid}" stroke="${C.lash}" stroke-width="2.4" stroke-linecap="round"/>
 <path d="M-18,24Q0,33 20,22" fill="none" stroke="${C.line}" stroke-width="2" stroke-linecap="round" opacity=".8"/>
 <path d="M-24,-22Q-8,-34 14,-32" fill="none" stroke="${C.line}" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>`;
 }
@@ -427,7 +446,7 @@ function eyeShine(cx, cy, { look = 0, fever = false, small = false } = {}) {
     return `${puffyStar(x, cy + 2, 13, '#fff', '#fff', 0.5)}${sparkle(x - 10, cy - 14, 6)}<circle cx="${x + 10}" cy="${cy + 15}" r="3" fill="#fff"/>`;
   }
   const k = small ? 0.75 : 1;
-  return `<ellipse cx="${r1(x - 7 * k)}" cy="${r1(cy - 10 * k)}" rx="${r1(7 * k)}" ry="${r1(9 * k)}" fill="#fff" transform="rotate(-20 ${r1(x - 7 * k)} ${r1(cy - 10 * k)})"/>
+  return `<path d="${starPath(x - 6 * k, cy - 9 * k, 10 * k, 4.6 * k)}" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
 ${sparkle(x + 8 * k, cy + 9 * k, 5.5 * k)}<circle cx="${r1(x + 7 * k)}" cy="${r1(cy - 12 * k)}" r="${r1(2.6 * k)}" fill="#fff" opacity=".9"/>`;
 }
 
@@ -565,7 +584,7 @@ function build(name) {
 <title>ミルティ・ルミエール (${name})</title>${DEFS}
 ${fxBack}
 <g filter="url(#rim)">
-<g transform="translate(300 300) scale(.93) translate(-300 -300)">${HAIR_TAILS}
+<g transform="translate(300 300) scale(.93) translate(-300 -300)">${hairTails(name === 'fever')}
 ${HAIR_BACK}</g>
 ${LEGS}
 ${SKIRT}
