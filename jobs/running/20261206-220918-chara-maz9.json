@@ -22,5 +22,9 @@
     "new_base": true,
     "n_base": 8,
     "n_cand": 4
-  }
+  },
+  "status": "running",
+  "attempts": 1,
+  "claimed_by": "7686ad25d618-8011a7",
+  "started_at": "2026-12-07T07:57:42+09:00"
 }
