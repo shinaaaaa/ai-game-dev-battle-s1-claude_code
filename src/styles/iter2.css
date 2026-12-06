@@ -189,8 +189,8 @@ body.q-low .slot-body::before { animation: none; }
   background: rgba(16, 11, 44, 0.8);
   box-shadow: 0 0 0 1.5px var(--neon-lav), 0 0 12px rgba(199, 168, 255, 0.8);
 }
-.slot-win-text { position: relative; z-index: 1; font-size: calc(10 * var(--u)); font-weight: 900; white-space: nowrap; margin-top: 0.1em; }
-.slot-win.big .slot-win-text { font-size: calc(12 * var(--u)); }
+.slot-win-text { position: relative; z-index: 1; font-size: min(calc(10 * var(--u)), calc(90 * var(--u) / var(--len, 6))); font-weight: 900; white-space: nowrap; margin-top: 0.1em; }
+.slot-win.big .slot-win-text { font-size: min(calc(12 * var(--u)), calc(90 * var(--u) / var(--len, 6))); }
 .slot-win-text span {
   display: inline-block;
   color: #fff;

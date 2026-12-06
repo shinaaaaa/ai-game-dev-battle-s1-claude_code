@@ -284,6 +284,7 @@ export function slotWinBanner(parent: HTMLElement, label: string, big: boolean):
   const c = el('div', `slot-win ${big ? 'big' : ''}`);
   c.setAttribute('role', 'status');
   const t = el('div', 'slot-win-text');
+  t.style.setProperty('--len', String(Math.max(1, [...label].length)));
   [...label].forEach((ch, i) => {
     const s = el('span', '', ch);
     s.style.setProperty('--i', String(i));
