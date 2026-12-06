@@ -446,9 +446,9 @@ function brows(type) {
   const t = {
     normal: ['M226,170Q244,160 266,166', 'M334,166Q356,160 374,170'],
     up: ['M224,160Q242,146 264,152', 'M336,152Q358,146 376,160'],
-    sad: ['M228,164Q248,166 266,156', 'M334,156Q352,166 372,164'],
+    sad: ['M226,170Q248,168 266,150', 'M334,150Q352,168 374,170'],
     happy: ['M226,166Q244,154 266,162', 'M334,162Q356,154 374,166'],
-    shy: ['M228,168Q248,168 266,160', 'M334,160Q352,168 372,168'],
+    shy: ['M228,166Q248,164 266,158', 'M334,158Q352,164 372,166'],
   }[type];
   return `<path d="${t[0]}" fill="none" stroke="#5b3a8a" stroke-width="3.6" stroke-linecap="round"/><path d="${t[1]}" fill="none" stroke="#5b3a8a" stroke-width="3.6" stroke-linecap="round"/>`;
 }
@@ -536,7 +536,7 @@ const EXPR = {
   },
   sad: {
     pose: 'chest',
-    brow: 'sad', face: () => eyes(L({ lid: 6, tearful: true, look: 0 }), L({ lid: 6, tearful: true }), { small: true }) + NOSE + mouth('sad') + blush(0.5) + tear(222, 236) + tear(380, 238),
+    brow: 'sad', face: () => eyes(L({ lid: 2, tearful: true, irisScale: 0.95 }), L({ lid: 2, tearful: true, irisScale: 0.95 }), { small: true }) + NOSE + mouth('sad') + blush(0.5) + tear(222, 236) + tear(380, 238),
     fx: () => `<path d="M140,120Q150,104 160,120M460,120Q450,104 440,120" fill="none" stroke="${C.lavDeep}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` + sweat(196, 120, 0.8),
   },
   shy: {
@@ -589,9 +589,14 @@ ${fxFront}
 `;
 }
 
+// インラインSVGで並べても id が衝突しないようファイル名を接頭辞にする
+function uniquifyIds(svg, p) {
+  return svg.replace(/id="([^"]+)"/g, `id="${p}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}-$1)`).replace(/href="#([^"]+)"/g, `href="#${p}-$1"`);
+}
+
 mkdirSync(OUT, { recursive: true });
 for (const name of Object.keys(EXPR)) {
-  const svg = build(name).replace(/\n\s+/g, '\n');
+  const svg = uniquifyIds(build(name), `milty_${name}`).replace(/\n\s+/g, '\n');
   writeFileSync(resolve(OUT, `milty_${name}.svg`), svg);
   console.log(`milty_${name}.svg  ${(svg.length / 1024).toFixed(1)}KB`);
 }
