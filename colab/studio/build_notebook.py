@@ -371,7 +371,7 @@ def build() -> dict:
 
 # ============================================================================ asset_worker.ipynb（常駐ワーカー）
 W_INTRO = r"""
-# 🤖 ほしくずパレード アセットワーカー（Colab L4・常駐）
+# 🤖 ほしくずパレード アセットワーカー（Colab L4 推奨・常駐）
 
 起動すると画像モデルを 1 回だけ読み込み、GitHub のジョブ用ブランチ **`colab-jobs`** を 45 秒ごとに確認して、
 届いたジョブ（立ち絵の表情・衣装・背景・BGM）を 1 件ずつ生成し、結果をブランチ（既定 `assets/colab-jobs`）に push します。
@@ -384,7 +384,11 @@ W_INTRO = r"""
 4. **このタブを開いたままにする**（最後のセルが動き続けます。止まって見えても正常です）
 
 - 準備（ライブラリとモデルの読み込み）に 5〜8 分かかります。最後のセルに「👀 … を 45 秒ごとに確認します」と出たら準備完了です。
-- **切断されたら、もう一度「すべてのセルを実行」してトークンを入れるだけ**で再開します。途中だったジョブは自動でやり直されます（最大 3 回）。
+- **ページの再読み込みは不要です**（GPU の枠を取り直さずに済みます）。
+  - スクリプトの修正：テックリードが GitHub に push して再起動を依頼すると、最後のセルが自動で最新版を取り込んで起動し直します。**オーナーの操作は不要**です。
+  - トークンを入れ直す：■ で最後のセルを止める → 「🔑」セルだけ再実行 → 最後の「🤖」セルを再実行。
+  - 設定を変える：■ で止める → 「⚙️」セルを変更して再実行 →（BGM を有効にしたなら「📦」セルも）→ 「🤖」セルを再実行。
+- 切断されてランタイムが消えたときだけ、もう一度「すべてのセルを実行」してください。途中だったジョブは自動でやり直されます（最大 3 回）。
 - 止めたいときは ■（実行停止）を押すか、タブを閉じてください。処理中のジョブは次の起動時にやり直されます。
 - トークンは `repo`（Contents: Read and write）権限のある GitHub の Personal Access Token を使ってください。
 
@@ -404,8 +408,8 @@ W_SETTINGS = r"""
 REPO = "shinaaaaa/ai-game-dev-battle-s1-claude_code"  #@param {type:"string"}
 #@markdown ジョブ確認の間隔（秒、30〜60）
 POLL_SEC = 45  #@param {type:"integer"}
-#@markdown BGM ジョブ用の ACE-Step 環境を準備する（約 3 分。BGM ジョブが無いなら外してもよい）
-PREPARE_BGM = True  #@param {type:"boolean"}
+#@markdown BGM ジョブを流すときだけオン（ACE-Step の準備に約 3 分。立ち絵・衣装だけならオフのままで OK）
+PREPARE_BGM = False  #@param {type:"boolean"}
 ACE_STEP_COMMIT = "__ACE__"
 """
 
@@ -423,16 +427,48 @@ print("準備 OK" + ("（BGM あり）" if ACE_OK else "（BGM なし）"))
 """
 
 W_RUN = r"""
-# ワーカー本体。異常終了しても 30 秒後に自動で起動し直す（モデルは読み込み直し）
-env = {**os.environ, "PYTHONUNBUFFERED": "1", "GH_TOKEN": TOKEN, "TOKENIZERS_PARALLELISM": "false"}
-args = [sys.executable, "-u", f"{STUDIO}/worker.py", "--repo-slug", REPO, "--root", "/content/worker", "--poll", str(POLL_SEC)]
-if ACE_OK:
-    args += ["--ace-python", ACE_PY]
-for restart in range(20):
+# ワーカー本体。起動のたびに GitHub（main）から最新のスクリプトを取り込む（取れなければ上のセルで書き出した版を使う）。
+# - テックリードが修正を push して再起動を依頼すると、ここで自動的に最新版に入れ替わる（ノートの再読み込みは不要）
+# - 異常終了したら 30 秒後に自動で起動し直す
+import urllib.request
+STUDIO_FILES = ["audio_post.py", "chara_gen.py", "bgm_gen.py", "worker.py"]
+
+def update_scripts():
+    got = []
+    for f in STUDIO_FILES:
+        url = f"https://raw.githubusercontent.com/{REPO}/main/colab/studio/{f}?t={int(time.time())}"
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                body = r.read()
+            if len(body) > 200:
+                compile(body, f, "exec")  # 壊れたファイルは使わない
+                open(f"{STUDIO}/{f}", "wb").write(body)
+                got.append(f)
+        except Exception as e:
+            print(f"  ⚠️ {f} の更新に失敗（手元の版を使います）: {e!r}")
+    print("🔄 最新スクリプトを取り込みました:", ", ".join(got) if got else "なし")
+
+crashes = 0
+while crashes < 20:
+    update_scripts()
+    env = {**os.environ, "PYTHONUNBUFFERED": "1", "GH_TOKEN": TOKEN, "TOKENIZERS_PARALLELISM": "false"}
+    args = [sys.executable, "-u", f"{STUDIO}/worker.py", "--repo-slug", REPO, "--root", "/content/worker", "--poll", str(POLL_SEC)]
+    if ACE_OK:
+        args += ["--ace-python", ACE_PY]
     rc = run_stream(args, env=env, cwd=STUDIO)
-    print(f"\n⚠️ ワーカーが終了しました（終了コード {rc}）。30 秒後に再起動します（{restart + 1}/20）")
+    if rc == 75:
+        print("\n🔄 依頼により再起動します")
+        continue
+    if rc == 77:
+        print("\n❌ GitHub トークンに書き込み権限がありません。ページは再読み込みせずに、次の順で直せます：\n"
+              "   1. 「🔑 GitHub トークン」セルだけを再実行して、新しいトークンを入れる\n"
+              "   2. この「🤖 ワーカー起動」セルを再実行する")
+        break
+    crashes += 1
+    print(f"\n⚠️ ワーカーが終了しました（終了コード {rc}）。30 秒後に再起動します（{crashes}/20）")
     time.sleep(30)
-print("❌ 再起動が続いたので停止しました。ログをテックリードに見せてください。")
+else:
+    print("❌ 再起動が続いたので停止しました。ログをテックリードに見せてください。")
 """
 
 
@@ -440,7 +476,7 @@ def build_worker() -> dict:
     cells = [
         md(W_INTRO),
         code(W_SETTINGS.replace("__ACE__", ACE_STEP_COMMIT), "⚙️ 設定（通常は変更不要）"),
-        code(GPU_TOKEN, "🔑 GPU 確認と GitHub トークン入力"),
+        code(GPU_TOKEN, "🔑 GPU 確認と GitHub トークン（トークンを入れ直すときは、このセルだけ再実行）"),
         code(HELPERS + IMAGE_LIBS + ACE_ENV, "🧰 ヘルパー"),
         md("### ワーカーのスクリプト（下の 4 セルはファイルを書き出すだけです）"),
         writefile("audio_post.py"),
