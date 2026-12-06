@@ -51,7 +51,7 @@ export const CHUCKER_RIM = 0.16;
 /** 往復の振れ幅（中心からの最大 x） */
 export const CHUCKER_RANGE = 1.75;
 /** 往復周期（秒, speed=1） */
-export const CHUCKER_PERIOD = 5.2;
+export const CHUCKER_PERIOD = 3.0;
 
 /* ---- 払い出し（コインシャワー/ジャックポット） ---- */
 /** 払い出しキューの上限（これを超えた分は捨てずに盤上上限までに収まるよう圧縮して降らせる） */

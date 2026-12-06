@@ -1247,16 +1247,19 @@ export class Stage implements StageAPI {
     const prev = this.silent;
     this.silent = true;
     this.fillInitialBoard();
-    for (let i = 0; i < seconds * 60; i++) {
-      if (i % 20 === 0) this.dropCoin(Math.random() * 2 - 1, 'dream');
-      this.step();
-    }
-    for (let i = 0; i < 240; i++) this.step();
+    // 投入を続けたまま、押し出し台が一番奥に来るのを待つ（最後の投入から 0.6 秒以上あけて空中のコインを着地させる）
     let last = this.pusherU;
-    for (let i = 0; i < 400; i++) {
-      this.step();
-      if (this.pusherU < last) break;
+    let lastDrop = 0;
+    for (let i = 0; i < seconds * 60 + 600; i++) {
+      const done = i >= seconds * 60;
+      if (done && i - lastDrop > 36 && this.pusherU < last) break;
       last = this.pusherU;
+      const pre = (1 - this.pusherU) * (PUSHER_PERIOD / this.pusherSpeed) * 60; // 奥に戻るまでのステップ数
+      if (i % 20 === 0 && !(done && pre < 40)) {
+        this.dropCoin(Math.random() * 2 - 1, 'dream');
+        lastDrop = i;
+      }
+      this.step();
     }
     this.silent = prev;
     return this.getSnapshot()
