@@ -52,13 +52,14 @@ describe('evaluateCondition', () => {
 
 describe('affection levels (data/affection.ts)', () => {
   it('uses agreed thresholds', () => {
-    expect(AFFECTION_THRESHOLDS).toEqual([0, 5, 15, 30, 60, 100, 160, 250]);
+    // 第2イテレーション：ハートコイン1枚=0.25 に合わせてしきい値を伸ばした（docs/BALANCE.md）
+    expect(AFFECTION_THRESHOLDS).toEqual([0, 5, 20, 60, 250, 1500, 5000, 12000]);
     expect(affectionLevel(0)).toBe(0);
     expect(affectionLevel(4.9)).toBe(0);
     expect(affectionLevel(5)).toBe(1);
-    expect(affectionLevel(9999)).toBe(AFFECTION_MAX_LEVEL);
-    expect(affectionProgress(10).progress).toBeCloseTo(0.5);
-    expect(affectionProgress(300).next).toBeNull();
+    expect(affectionLevel(99999)).toBe(AFFECTION_MAX_LEVEL);
+    expect(affectionProgress(12.5).progress).toBeCloseTo(0.5);
+    expect(affectionProgress(20000).next).toBeNull();
   });
 });
 
