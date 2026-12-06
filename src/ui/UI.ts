@@ -303,6 +303,11 @@ export class UI {
       }
       const h = { x: e.clientX, y: e.clientY, timer: 0, started: false };
       const repeat = () => {
+        // 長押し中に別の指などでモーダルが開いたら、裏で投入し続けない
+        if (this.modals.count > 0) {
+          this.holds.delete(e.pointerId);
+          return;
+        }
         h.started = true;
         dropAt(h.x, h.y, Math.random() < 0.5);
         h.timer = window.setTimeout(repeat, 85);
