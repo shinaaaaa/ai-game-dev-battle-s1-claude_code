@@ -2,7 +2,7 @@ import type { AudioAPI, BgmId, SeId } from '../core/contracts';
 import { bus } from '../core/events';
 import { store } from '../core/store';
 import { AudioAssetLoader } from './assets';
-import { BgmFilePlayer, BgmSequencer } from './bgm';
+import { BgmFilePlayer, BgmSequencer, resolveLoopPoints } from './bgm';
 import { SE, SE_LIMITS, SE_PRIORITY } from './se';
 import { compileSong, SONGS, type CompiledSong } from './songs';
 import { makeReverbIR } from './synth';
@@ -41,6 +41,9 @@ export class AudioManager implements AudioAPI {
   private reverbIn!: GainNode;
   private bgmWet!: GainNode;
   private seWet!: GainNode;
+  /** SE 用の短い残響（小部屋）。低負荷モードでは seWet と同じ */
+  private seRoom!: AudioNode;
+  private seRoomIn: GainNode | null = null;
 
   private songs = new Map<BgmId, CompiledSong>();
   private currentBgm: BgmPlayer | null = null;
@@ -169,7 +172,7 @@ export class AudioManager implements AudioAPI {
       lp.connect(outG).connect(this.master);
     } else {
       const conv = ctx.createConvolver();
-      conv.buffer = makeReverbIR(ctx, 2.0, 3);
+      conv.buffer = makeReverbIR(ctx, 2.2, 3, { preDelay: 0.018, damping: 0.6, early: 6 });
       const outG = ctx.createGain();
       outG.gain.value = 0.55;
       this.reverbIn.connect(conv).connect(outG).connect(this.master);
@@ -179,6 +182,20 @@ export class AudioManager implements AudioAPI {
     this.bgmWet.connect(this.reverbIn);
     this.seWet = ctx.createGain();
     this.seWet.connect(this.reverbIn);
+    if (this.lowPower) {
+      this.seRoom = this.seWet;
+    } else {
+      // コインの金属音用の小部屋（0.35 秒・明るめ）。SE 音量に追従させるため seWet の後ろではなく横に置き、
+      // 入口のゲインは SE 音量で seWet と一緒に動かす
+      const room = ctx.createConvolver();
+      room.buffer = makeReverbIR(ctx, 0.35, 2.4, { preDelay: 0.004, damping: 0.3, early: 4, seed: 77 });
+      const roomIn = ctx.createGain();
+      const roomOut = ctx.createGain();
+      roomOut.gain.value = 0.7;
+      roomIn.connect(room).connect(roomOut).connect(this.master);
+      this.seRoomIn = roomIn;
+      this.seRoom = roomIn;
+    }
 
     this.applySettings();
   }
@@ -222,6 +239,7 @@ export class AudioManager implements AudioAPI {
     set(this.bgmWet, bgm);
     set(this.seBus, se);
     set(this.seWet, se);
+    if (this.seRoomIn) set(this.seRoomIn, se);
     set(this.voiceBus, voice);
     if (!s.voiceEnabled) this.stopVoice();
     // 画質設定に連動した低負荷モード（'auto' のときは起動時の判定を維持）
@@ -255,7 +273,7 @@ export class AudioManager implements AudioAPI {
     const ctx = this.ctx!;
     const rate = (opts?.rate ?? 1) * (id === 'clink' || id === 'drop' ? 0.97 + Math.random() * 0.06 : 1);
     try {
-      const dur = fn({ ctx, out: this.seBus, wet: this.seWet, t: ctx.currentTime + 0.005, vol: opts?.volume ?? 1, rate });
+      const dur = fn({ ctx, out: this.seBus, wet: this.seWet, room: this.seRoom, t: ctx.currentTime + 0.005, vol: opts?.volume ?? 1, rate });
       this.seActive++;
       this.seCount.set(id, active + 1);
       window.setTimeout(() => {
@@ -276,11 +294,10 @@ export class AudioManager implements AudioAPI {
     }
     if (this.currentBgmId === id && this.currentBgm) return;
     this.currentBgmId = id;
-    const ctx = this.ctx!;
     const fileBuf = this.bgmFileCache.get(id);
     let next: BgmPlayer;
     if (fileBuf) {
-      next = new BgmFilePlayer(ctx, this.bgmBus, fileBuf, id);
+      next = this.makeFilePlayer(id, fileBuf);
     } else {
       next = this.makeSequencer(id);
       this.probeBgmFile(id);
@@ -325,9 +342,16 @@ export class AudioManager implements AudioAPI {
       if (!buf) return;
       this.bgmFileCache.set(id, buf);
       if (this.currentBgmId === id && this.currentBgm instanceof BgmSequencer && this.ctx) {
-        this.swapBgm(new BgmFilePlayer(this.ctx, this.bgmBus, buf, id));
+        this.swapBgm(this.makeFilePlayer(id, buf));
       }
     });
+  }
+
+  /** ファイル版 BGM。manifest.json の loops[id]（秒）があれば loopStart/loopEnd で継ぎ目なくループ */
+  private makeFilePlayer(id: BgmId, buf: AudioBuffer): BgmFilePlayer {
+    const loops = this.bgmFiles.getManifest()?.loops as Record<string, unknown> | undefined;
+    const loop = resolveLoopPoints(loops?.[id], buf.duration);
+    return new BgmFilePlayer(this.ctx!, this.bgmBus, buf, id, loop);
   }
 
   // ------------------------------------------------------------------ ボイス
@@ -394,6 +418,7 @@ export class AudioManager implements AudioAPI {
       unlocked: this.unlocked,
       bgm: this.currentBgmId,
       bgmKind: this.currentBgm ? (this.currentBgm instanceof BgmFilePlayer ? 'file' : 'synth') : null,
+      bgmLoop: this.currentBgm instanceof BgmFilePlayer ? this.currentBgm.loop : null,
       seActive: this.seActive,
       lowPower: this.lowPower,
       sampleRate: this.ctx?.sampleRate ?? 0,

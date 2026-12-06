@@ -32,6 +32,30 @@
       "ogg",
       "mp3"
     ],
+    "v_chucker_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_chucker_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_chucker_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_chucker_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_chucker_05": [
+      "ogg",
+      "mp3"
+    ],
+    "v_chucker_06": [
+      "ogg",
+      "mp3"
+    ],
     "v_collectBig_01": [
       "ogg",
       "mp3"
@@ -120,6 +144,38 @@
       "ogg",
       "mp3"
     ],
+    "v_jackpot_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_jackpot_05": [
+      "ogg",
+      "mp3"
+    ],
+    "v_jackpot_06": [
+      "ogg",
+      "mp3"
+    ],
+    "v_mission_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_mission_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_mission_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_mission_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_mission_05": [
+      "ogg",
+      "mp3"
+    ],
     "v_newItem_01": [
       "ogg",
       "mp3"
@@ -129,6 +185,30 @@
       "mp3"
     ],
     "v_newItem_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_outfit_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_outfit_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_outfit_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_outfit_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_outfit_05": [
+      "ogg",
+      "mp3"
+    ],
+    "v_outfit_06": [
       "ogg",
       "mp3"
     ],
@@ -176,6 +256,70 @@
       "ogg",
       "mp3"
     ],
+    "v_slotLose_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotLose_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotLose_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotLose_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotLose_05": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotReach_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotReach_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotReach_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotReach_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotReach_05": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotReach_06": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotWin_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotWin_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotWin_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotWin_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_slotWin_05": [
+      "ogg",
+      "mp3"
+    ],
     "v_start_01": [
       "ogg",
       "mp3"
@@ -185,6 +329,26 @@
       "mp3"
     ],
     "v_start_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_sugarExchange_01": [
+      "ogg",
+      "mp3"
+    ],
+    "v_sugarExchange_02": [
+      "ogg",
+      "mp3"
+    ],
+    "v_sugarExchange_03": [
+      "ogg",
+      "mp3"
+    ],
+    "v_sugarExchange_04": [
+      "ogg",
+      "mp3"
+    ],
+    "v_sugarExchange_05": [
       "ogg",
       "mp3"
     ],

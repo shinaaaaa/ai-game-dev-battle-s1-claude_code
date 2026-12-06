@@ -99,6 +99,11 @@ export class AudioAssetLoader {
     return this.manifestPromise;
   }
 
+  /** 読み込み済みの manifest（未取得・存在しない場合は null） */
+  getManifest(): AudioManifest | null {
+    return this.manifest ?? null;
+  }
+
   /** manifest が読めていて、その中に id が無い＝確実に存在しない */
   knownMissing(id: string): boolean {
     return !!this.manifest && !this.manifest.files[id];
