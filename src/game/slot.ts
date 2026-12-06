@@ -115,16 +115,17 @@ export function makeReels(role: SlotRoleId, rng: Rng = Math.random): { reels: [n
     return { reels: [s, s, s], reach: true };
   }
   if (rng() < SLOT_PARAMS.missReachRate) {
-    // リーチハズレ：左中が揃い、右だけずれる（月のリーチは期待感が高い）
+    // リーチハズレ：停止順は 左→右→中。左右が揃い、最後の中だけずれる
     const a = rnd();
     let c = rnd();
     if (c === a) c = (a + 1 + Math.floor(rng() * (n - 1))) % n;
-    return { reels: [a, a, c], reach: true };
+    return { reels: [a, c, a], reach: true };
   }
+  // リーチなし：左右（先に止まる2つ）は必ずずらす
   const a = rnd();
-  let b = rnd();
-  if (b === a) b = (a + 1 + Math.floor(rng() * (n - 1))) % n;
-  const c = rnd();
+  let c = rnd();
+  if (c === a) c = (a + 1 + Math.floor(rng() * (n - 1))) % n;
+  const b = rnd();
   return { reels: [a, b, c], reach: false };
 }
 

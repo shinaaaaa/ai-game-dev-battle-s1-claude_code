@@ -267,9 +267,9 @@ async function run() {
       const fever = await game(page, () => ({ d: __game.game.getDerived(), cls: document.getElementById('ui').classList.contains('in-fever') }));
       check('デバッグ: フィーバー強制', fever.d.inFever && fever.cls, `remain ${Math.round(fever.d.feverRemainMs)}ms`);
       await page.screenshot({ path: path.join(SHOTS, '390x844_fever_debug.png') });
-      await dbg.getByRole('button', { name: 'ルーレット' }).click();
+      await page.evaluate(() => __game.game.debug.forceSlot('fever'));
       await page.waitForTimeout(300);
-      check('デバッグ: ルーレット', await page.evaluate(() => document.querySelector('.roulette')?.classList.contains('show')));
+      check('デバッグ: スロット', await page.evaluate(() => !document.querySelector('.slot')?.classList.contains('idle')));
       await dbg.getByRole('button', { name: '全要素アンロック' }).click();
       const un = await game(page, () => ({
         locked: __game.game.getUpgrades().filter((u) => u.locked).length,

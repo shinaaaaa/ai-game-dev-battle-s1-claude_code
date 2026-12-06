@@ -153,10 +153,10 @@ describe('slot', () => {
       expect(triple).toBe(role !== 'miss');
       if (role !== 'miss') expect(reels[0]).toBe(SLOT_ROLES.find((r) => r.id === role)!.symbol);
       else if (reach) {
-        expect(reels[0]).toBe(reels[1]);
+        expect(reels[0]).toBe(reels[2]);
         reachMiss++;
       }
-      expect(reach).toBe(reels[0] === reels[1]);
+      expect(reach).toBe(reels[0] === reels[2]);
     }
     expect(reachMiss).toBeGreaterThan(200);
     expect(averageSpinMs()).toBeGreaterThan(2200);
