@@ -149,6 +149,7 @@ export class Game implements GameAPI {
     if (last) {
       const elapsed = (Date.now() - last) / 1000;
       if (elapsed >= BALANCE.offlineMinSeconds) returned = this.grantOffline(elapsed);
+      if (returned) this.save();
     }
     if (!returned) this.say('start');
 
@@ -189,7 +190,8 @@ export class Game implements GameAPI {
         if (this.hiddenAt !== null) {
           const sec = (Date.now() - this.hiddenAt) / 1000;
           this.hiddenAt = null;
-          if (sec >= BALANCE.offlineMinSeconds) this.grantOffline(sec);
+          // 付与したら即セーブして lastSavedAt を進める（次の定期セーブ前に落ちると、次回起動時に同じ時間ぶん再付与されるため）
+          if (sec >= BALANCE.offlineMinSeconds && this.grantOffline(sec)) this.save();
         }
       }
     };
