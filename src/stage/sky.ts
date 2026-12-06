@@ -68,7 +68,7 @@ export function createSkyMaterial(map: THREE.Texture): THREE.ShaderMaterial {
         float sp = 0.03 + uFever * 0.18;
         float n = noise(vec2(vUv.x * 3.0 + t * sp, t * 0.05));
         float n2 = noise(vec2(vUv.x * 7.0 - t * sp * 1.7, 3.0 + t * 0.07));
-        float center = 0.42 + 0.12 * sin(vUv.x * 3.2 + t * (0.15 + uFever * 0.8) + n * 2.5);
+        float center = 0.56 + 0.12 * sin(vUv.x * 3.2 + t * (0.15 + uFever * 0.8) + n * 2.5);
         float d = g - center;
         float band = exp(-d * d * 28.0) * (0.55 + 0.45 * n2);
         float rays = 0.65 + 0.35 * sin(vUv.x * 70.0 + n * 9.0 + t * 0.6);
@@ -77,7 +77,7 @@ export function createSkyMaterial(map: THREE.Texture): THREE.ShaderMaterial {
         aur = mix(aur, vec3(0.85, 0.70, 1.0), smoothstep(-0.02, -0.2, d));
         aur = mix(aur, vec3(1.0, 0.72, 0.86), smoothstep(0.55, 0.95, n2) * 0.6);
         aur = mix(aur, rainbow(vUv.x * 0.8 - t * 0.3 + g), uFever * 0.75);
-        col += aur * band * rays * (0.42 + uFever * 0.5) * (0.6 + 0.4 * upper);
+        col += aur * band * rays * (0.6 + uFever * 0.6) * (0.6 + 0.4 * upper);
 
         // 星（瞬く）
         vec2 sc = vec2(vUv.x * uAspect, vUv.y) * 70.0;
@@ -130,7 +130,7 @@ export function createSkyMaterial(map: THREE.Texture): THREE.ShaderMaterial {
       }
     `,
     depthWrite: false,
-    depthTest: false,
+    depthTest: true,
     fog: false,
   });
 }

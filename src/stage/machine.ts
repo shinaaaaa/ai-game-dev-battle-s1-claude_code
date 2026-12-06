@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FRONT_Z, GUTTER, HALF_W, PIT_Y, PUSHER_H, SIDE_OPEN_Z, WALL_TOP, WALL_Z } from './constants';
 import { canvasTexture, makeCanvas, roundRect, softStarPath, sparklePath } from './draw';
 import { CANOPY, canopyEdge, Decor, type GlowPoints } from './decor';
-import { fxQuality, holoPatch, mergeStatic, NEON, paint, PAL, updateFx } from './materials';
+import { fxQuality, fxUniforms, holoPatch, mergeStatic, NEON, paint, PAL, updateFx } from './materials';
 import { bus } from '../core/events';
 import { Sparkles } from './effects';
 
@@ -422,7 +422,7 @@ export class Machine {
         metalness: 0.15,
         envMapIntensity: 0.55,
       }),
-      { holo: 0.07, glitter: 1.4, glitterScale: 6.5, aurora: 0.35 },
+      { holo: 0.07, glitter: 1.4, glitterScale: 6.5, aurora: 0.6 },
     );
     const table = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, depth), this.tableMat);
     table.rotation.x = -Math.PI / 2;
@@ -654,7 +654,7 @@ export class Machine {
     // ── 飾り（屋根・ユニコーン・おかし・星くず・スポットライト） ──
     this.decor = new Decor();
     g.add(this.decor.group);
-    this.halos = this.decor.initHalos(bulbPos, 0.42);
+    this.halos = this.decor.initHalos(bulbPos, 0.62);
 
     // 受け皿のキラキラ
     this.traySparkles = new Sparkles(90, 0.26);
@@ -693,6 +693,7 @@ export class Machine {
   /** 画質（0..3）。low ではハロー・星くずを削る */
   setQuality(tier: number): void {
     fxQuality.tier = tier;
+    fxUniforms.uFxOn.value = tier > 0 ? 1 : 0;
     this.decor.setQuality(tier);
   }
 

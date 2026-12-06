@@ -40,7 +40,7 @@ interface Palette {
 const PALETTES: Record<CoinKind, Palette> = {
   // ゆめコイン：シャンパンゴールド〜ローズゴールド
   dream: {
-    inner: '#fffaf0', outer: '#f5cdb0', rim: '#fadcc0', rimDark: '#c08670',
+    inner: '#fff5dc', outer: '#efbe98', rim: '#f6d2ae', rimDark: '#b97b66',
     mark: '#ffe9c4', markLight: '#fffaf0', markDark: '#b06f66',
   },
   // ほし：レモンゴールド
@@ -387,7 +387,7 @@ interface CoinLook {
 }
 
 const LOOK: Record<CoinKind, CoinLook> = {
-  dream: { metalness: 0.62, roughness: 0.24, holo: 0.07, emissive: '#fff1de', emissiveIntensity: 0.1, glint: '#fff4e0', glintRate: 0.35 },
+  dream: { metalness: 0.8, roughness: 0.2, holo: 0.07, emissive: '#fff1de', emissiveIntensity: 0.07, glint: '#fff4e0', glintRate: 0.35 },
   star: { metalness: 0.7, roughness: 0.26, holo: 0.06, emissive: '#fff2a0', emissiveIntensity: 0.22, glint: '#fffbd0', glintRate: 0.9 },
   moon: { metalness: 0.85, roughness: 0.2, holo: 0.1, emissive: '#d9ccff', emissiveIntensity: 0.12, glint: '#ffffff', glintRate: 0.9 },
   heart: { metalness: 0.6, roughness: 0.28, holo: 0.06, emissive: '#ff9cc8', emissiveIntensity: 0.14, glint: '#ffe6f2', glintRate: 0.9 },

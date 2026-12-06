@@ -689,7 +689,21 @@ interface Prop {
   aspect: number;
   rot: number;
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number, stage: number) => void;
+  /** アトラス上の位置（px） */
+  ax: number;
+  ay: number;
 }
+
+/** 小物をまとめて描くアトラス（1ドローコール）。タップ判定は小物ごとの見えないメッシュで行う */
+const ATLAS = 512;
+const ATLAS_POS: Record<BackdropKey, [number, number]> = {
+  window_moon: [0, 0],
+  shop_door: [256, 0],
+  drip_clock: [352, 0],
+  photo_frame: [0, 256],
+  calendar: [112, 256],
+  window_sill: [208, 256],
+};
 
 export class Backdrop {
   readonly group = new THREE.Group();
@@ -705,6 +719,10 @@ export class Backdrop {
   private topY = 0;
   private customPhoto: HTMLImageElement | HTMLCanvasElement | null = null;
   private raycaster = new THREE.Raycaster();
+  private atlas: HTMLCanvasElement;
+  private atlasTex: THREE.CanvasTexture;
+  private propMesh: THREE.Mesh;
+  private propPos: Float32Array;
 
   constructor() {
     const [bc, bctx] = makeCanvas(BG_W, BG_H);
@@ -713,28 +731,56 @@ export class Backdrop {
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     this.skyMat = createSkyMaterial(tex);
     this.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.skyMat);
-    this.plane.renderOrder = -10;
+    // 不透明物の後に描く（盤面に隠れた画素は深度テストで省かれ、空のシェーダーを計算しない）
+    this.plane.renderOrder = 100;
     this.plane.frustumCulled = false;
     this.group.add(this.plane);
 
+    const [ac] = makeCanvas(ATLAS, ATLAS);
+    this.atlas = ac;
+    this.atlasTex = canvasTexture(ac);
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
     const add = (key: BackdropKey, sx: number, sy: number, size: number, aspect: number, px: number, draw: Prop['draw'], rot = 0) => {
       const [c] = makeCanvas(px, Math.round(px * aspect));
-      const t = canvasTexture(c);
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false }),
-      );
-      mesh.renderOrder = -8;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hitMat);
       mesh.name = key;
       this.group.add(mesh);
-      this.props.push({ key, mesh, canvas: c, tex: t, sx, sy, size, aspect, rot, draw });
+      const [ax, ay] = ATLAS_POS[key];
+      this.props.push({ key, mesh, canvas: c, tex: this.atlasTex, sx, sy, size, aspect, rot, draw, ax, ay });
     };
     add('window_moon', 0.7, 0.07, 0.15, 1, 256, (ctx, w, _h, s) => drawMoon(ctx, w, s));
     add('window_sill', 0.27, 0.152, 0.075, 1.25, 64, drawPot);
     add('photo_frame', 0.165, 0.15, 0.09, 1.25, 112, (ctx, w, h, s) => drawPhotoFrame(ctx, w, h, s, this.customPhoto));
     add('calendar', 0.06, 0.1, 0.1, 1.15, 96, drawCalendar);
     add('drip_clock', 0.83, 0.115, 0.07, 2.8, 64, drawDripClock);
-    add('shop_door', 0.94, 0.15, 0.12, 2.2, 96, drawDoor);
+    add('shop_door', 0.935, 0.13, 0.12, 2.2, 96, drawDoor);
+
+    // 見た目用の板（6枚の四角を1つのジオメトリに）
+    const n = this.props.length;
+    this.propPos = new Float32Array(n * 4 * 3);
+    const uvs = new Float32Array(n * 4 * 2);
+    const idx: number[] = [];
+    this.props.forEach((p, i) => {
+      const u0 = p.ax / ATLAS;
+      const u1 = (p.ax + p.canvas.width) / ATLAS;
+      const v1 = 1 - p.ay / ATLAS;
+      const v0 = 1 - (p.ay + p.canvas.height) / ATLAS;
+      // 左上, 右上, 左下, 右下
+      uvs.set([u0, v1, u1, v1, u0, v0, u1, v0], i * 8);
+      const b = i * 4;
+      idx.push(b, b + 2, b + 1, b + 2, b + 3, b + 1);
+    });
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(this.propPos, 3).setUsage(THREE.DynamicDrawUsage));
+    pg.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    pg.setIndex(idx);
+    this.propMesh = new THREE.Mesh(
+      pg,
+      new THREE.MeshBasicMaterial({ map: this.atlasTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }),
+    );
+    this.propMesh.renderOrder = -8;
+    this.propMesh.frustumCulled = false;
+    this.group.add(this.propMesh);
 
     // しずく時計のしずく
     this.drop = new THREE.Mesh(
@@ -787,6 +833,18 @@ export class Backdrop {
     p.mesh.position.set((p.sx + dx - 0.5) * this.planeW, this.topY - p.sy * this.texH, 0.02);
     p.mesh.scale.set(p.size * this.planeW, p.size * this.planeW * p.aspect, 1);
     p.mesh.rotation.z = p.rot + tilt;
+    // 見た目の四角を更新
+    const i = this.props.indexOf(p);
+    if (i < 0 || !this.propPos) return;
+    const hw = p.mesh.scale.x / 2;
+    const hh = p.mesh.scale.y / 2;
+    const c = Math.cos(p.mesh.rotation.z);
+    const sn = Math.sin(p.mesh.rotation.z);
+    const corners = [[-hw, hh], [hw, hh], [-hw, -hh], [hw, -hh]];
+    corners.forEach(([x, y], k) => {
+      this.propPos.set([p.mesh.position.x + x * c - y * sn, p.mesh.position.y + x * sn + y * c, 0.02], (i * 4 + k) * 3);
+    });
+    (this.propMesh.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
   }
 
   /** 転生回数で小物の状態を更新（変化したときだけ描き直す） */
@@ -800,6 +858,9 @@ export class Backdrop {
   private redraw(p: Prop): void {
     const ctx = p.canvas.getContext('2d')!;
     p.draw(ctx, p.canvas.width, p.canvas.height, this.stage);
+    const actx = this.atlas.getContext('2d')!;
+    actx.clearRect(p.ax, p.ay, p.canvas.width, p.canvas.height);
+    actx.drawImage(p.canvas, p.ax, p.ay);
     p.tex.needsUpdate = true;
     this.layoutProp(p);
   }

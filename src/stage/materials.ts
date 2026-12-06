@@ -28,6 +28,8 @@ export const NEON = [PAL.pink, PAL.mint, PAL.lemon, PAL.sky, PAL.lavender];
 export const fxUniforms = {
   uTime: { value: 0 },
   uFever: { value: 0 },
+  /** 0 のときホロ・ラメの計算を省く（low 画質） */
+  uFxOn: { value: 1 },
 };
 
 /** 画質（0..3）。low(0) ではきらめき・粒子を大きく削る */
@@ -64,6 +66,7 @@ uniform float uHolo;
 uniform float uGlitter;
 uniform float uGlitterScale;
 uniform float uAurora;
+uniform float uFxOn;
 varying vec3 vHoloPos;
 float holoHash(vec3 p) {
   p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));
@@ -91,6 +94,7 @@ export function holoPatch<T extends THREE.MeshStandardMaterial>(mat: T, o: HoloO
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = fxUniforms.uTime;
     shader.uniforms.uFever = fxUniforms.uFever;
+    shader.uniforms.uFxOn = fxUniforms.uFxOn;
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vHoloPos;\n${o.extraVertexDecl ?? ''}`)
@@ -114,12 +118,12 @@ export function holoPatch<T extends THREE.MeshStandardMaterial>(mat: T, o: HoloO
         {
           vec3 hv = normalize(vViewPosition);
           float fres = 1.0 - abs(dot(normal, hv));
-          if (uHolo > 0.0) {
+          if (uHolo * uFxOn > 0.0) {
             float ht = fres * 1.3 + dot(vHoloPos, vec3(0.16, 0.05, 0.11)) + uTime * 0.04;
             vec3 hc = mix(holoRainbow(ht), vec3(1.0), 0.35);
             totalEmissiveRadiance += hc * uHolo * (0.3 + 0.7 * fres * fres);
           }
-          if (uGlitter > 0.0) {
+          if (uGlitter * uFxOn > 0.0) {
             vec3 gp = vHoloPos * uGlitterScale;
             vec3 cell = floor(gp);
             float h = holoHash(cell);

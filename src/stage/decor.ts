@@ -447,7 +447,7 @@ function buildBeams(): THREE.Mesh {
         vec3 col = 0.5 + 0.5 * cos(6.28318 * (vIdx * 0.25 + uTime * 0.15 + vec3(0.0, 0.33, 0.67)));
         col = mix(col, vec3(1.0), 0.25);
         float edge = 1.0 - abs(vUv.x * 2.0 - 1.0);
-        float a = pow(edge, 1.6) * smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.85, vUv.y) * 0.22 * uFever;
+        float a = pow(edge, 1.6) * smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.85, vUv.y) * 0.34 * uFever;
         gl_FragColor = vec4(col * a, 1.0);
       }
     `,
@@ -478,6 +478,7 @@ export class Decor {
   private beams: THREE.Mesh;
   private m4 = new THREE.Matrix4();
   private hc = new THREE.Color();
+  private horseCol: THREE.Color[] = [];
 
   constructor() {
     const g = this.group;
@@ -491,7 +492,8 @@ export class Decor {
     const xs = [-2.42, -1.92, 1.92, 2.42];
     xs.forEach((x, i) => {
       this.horseBase.push(new THREE.Vector3(x, 1.12, WALL_Z + 0.04));
-      this.horses.setColorAt(i, new THREE.Color(NEON[(i * 2 + 1) % 5]));
+      this.horseCol.push(new THREE.Color(NEON[(i * 2 + 1) % 5]));
+      this.horses.setColorAt(i, this.horseCol[i]);
     });
     this.horses.frustumCulled = false;
     this.horses.renderOrder = 2;
@@ -528,6 +530,8 @@ export class Decor {
     for (const p of parts) for (const k of Object.keys(p.attributes)) if (!['position', 'normal', 'color'].includes(k)) p.deleteAttribute(k);
     const candy = new THREE.Mesh(mergeGeometries(parts, false)!, candyMaterial());
     parts.forEach((p) => p.dispose());
+    // 飾りなので、うしろの考察用小物のタップは通す
+    candy.userData.noOcclude = true;
     g.add(candy);
 
     // 星くず（常にゆっくり舞う）
@@ -576,7 +580,7 @@ export class Decor {
       this.horses.setMatrixAt(i, this.m4);
       if (fever > 0.01) {
         this.hc.setHSL((time * 0.3 + i * 0.25) % 1, 0.9, 0.82);
-        this.hc.lerp(new THREE.Color(NEON[(i * 2 + 1) % 5]), 1 - fever);
+        this.hc.lerp(this.horseCol[i], 1 - fever);
         this.horses.setColorAt(i, this.hc);
       }
     }
