@@ -86,6 +86,10 @@ export interface GameAPI {
   rebirth(): boolean;
   /** キャラクタータップ時の会話 */
   talkToChara(): void;
+  /** 指定トリガーのセリフを喋らせる（クールダウン等で喋らなければ false） */
+  say(trigger: import('../data/schema').VoiceTrigger): boolean;
+  /** なかよし度の詳細（UI表示用） */
+  getAffection(): { value: number; level: number; name: string; progress: number; next: number | null };
   /** 現在のコイン1枚あたり価値など、HUD表示用の派生値 */
   getDerived(): { coinValue: number; autoDropPerSec: number; specialRate: number; feverReady: boolean; inFever: boolean; feverRemainMs: number };
   save(): void;
