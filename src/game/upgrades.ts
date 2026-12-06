@@ -3,7 +3,7 @@ import { formatDuration, formatMult, formatNumber, formatPercent } from './forma
 
 /**
  * アップグレード定義（純粋データ＋計算式）。
- * - currency 'coins'  : 通常強化（転生でリセット）
+ * - currency 'sugar'  : 通常強化（スターシュガー）（転生でリセット）
  * - currency 'shards' : 月のかけらによる永続強化（id は m_ で始まる）
  * コストは指数（base * growth^level）、効果は乗算的に伸びるよう設計。
  */
@@ -15,7 +15,7 @@ export type UpgradeId =
 
 export interface UpgradeDef {
   id: UpgradeId;
-  currency: 'coins' | 'shards';
+  currency: 'sugar' | 'shards';
   name: string;
   description: string;
   icon: string;
@@ -46,7 +46,7 @@ const x = (v: number) => formatMult(v);
 export const UPGRADES: readonly UpgradeDef[] = [
   // ───────── 通常強化（ゆめコイン） ─────────
   {
-    id: 'honey', currency: 'coins', icon: '🍯',
+    id: 'honey', currency: 'sugar', icon: '🍯',
     name: 'ゆめのはちみつ',
     description: 'ゆめコインにとろ～りはちみつ。コインの価値がアップ！10レベルごとに2倍のボーナス。',
     maxLevel: 500, baseCost: 50, growth: 1.33,
@@ -54,7 +54,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     format: x,
   },
   {
-    id: 'spoon', currency: 'coins', icon: '🥄',
+    id: 'spoon', currency: 'sugar', icon: '🥄',
     name: 'ほしのスプーン',
     description: '1回のタップでおとせるコインの枚数がふえるよ。',
     maxLevel: 6, baseCost: 250, growth: 7,
@@ -62,7 +62,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     format: (v) => `${v}まい`,
   },
   {
-    id: 'orgel', currency: 'coins', icon: '🎶',
+    id: 'orgel', currency: 'sugar', icon: '🎶',
     name: 'ねむねむオルゴール',
     description: 'オルゴールが鳴るあいだ、無料のコインが自動でおちてくる（オートドロップ）。',
     maxLevel: 25, baseCost: 90, growth: 1.7,
@@ -70,7 +70,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     format: (v) => (v <= 0 ? 'なし' : `${v.toFixed(1)}まい/秒`),
   },
   {
-    id: 'gear', currency: 'coins', icon: '⚙️',
+    id: 'gear', currency: 'sugar', icon: '⚙️',
     name: 'くるくるゼンマイ',
     description: 'スターシュガー・プッシャーの動きがはやくなる。',
     maxLevel: 10, baseCost: 200, growth: 2.3,
@@ -78,7 +78,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     format: x,
   },
   {
-    id: 'syrup', currency: 'coins', icon: '🧪',
+    id: 'syrup', currency: 'sugar', icon: '🧪',
     name: 'きらきらシロップ',
     description: 'ほし・つき・ハートなど、とくべつなコインがでやすくなる。',
     maxLevel: 25, baseCost: 250, growth: 1.85,
@@ -88,7 +88,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 300 ゆめコインで解放',
   },
   {
-    id: 'cream', currency: 'coins', icon: '🍦',
+    id: 'cream', currency: 'sugar', icon: '🍦',
     name: 'のびのびクリーム',
     description: 'プッシャーがぐーんと前までのびて、たくさん押し出す。',
     maxLevel: 10, baseCost: 400, growth: 2.4,
@@ -98,7 +98,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 1000 ゆめコインで解放',
   },
   {
-    id: 'lamp', currency: 'coins', icon: '🪔',
+    id: 'lamp', currency: 'sugar', icon: '🪔',
     name: 'つきあかりランプ',
     description: 'スターシャワーのゲージがたまりやすくなる。',
     maxLevel: 15, baseCost: 600, growth: 1.9,
@@ -108,7 +108,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 1500 ゆめコインで解放',
   },
   {
-    id: 'fence', currency: 'coins', icon: '🍭',
+    id: 'fence', currency: 'sugar', icon: '🍭',
     name: 'わたあめフェンス',
     description: 'ふわふわの壁で、横からこぼれるコインをへらす。',
     maxLevel: 5, baseCost: 800, growth: 4,
@@ -118,7 +118,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 2500 ゆめコインで解放',
   },
   {
-    id: 'hourglass', currency: 'coins', icon: '⏳',
+    id: 'hourglass', currency: 'sugar', icon: '⏳',
     name: 'ながれぼしの砂時計',
     description: 'スターシャワー（フィーバー）がながく続く。',
     maxLevel: 20, baseCost: 1500, growth: 2.0,
@@ -128,7 +128,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 4000 ゆめコインで解放',
   },
   {
-    id: 'cards', currency: 'coins', icon: '🔮',
+    id: 'cards', currency: 'sugar', icon: '🔮',
     name: 'ほしうらないカード',
     description: 'ほしコインのルーレットでもらえるごほうびがふえる。',
     maxLevel: 30, baseCost: 2500, growth: 1.8,
@@ -138,7 +138,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 6000 ゆめコインで解放',
   },
   {
-    id: 'sensor', currency: 'coins', icon: '🧭',
+    id: 'sensor', currency: 'sugar', icon: '🧭',
     name: 'たからものコンパス',
     description: 'スイーツや思い出の品が盤面にあらわれやすくなる。',
     maxLevel: 16, baseCost: 3000, growth: 2.0,
@@ -148,7 +148,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     unlockHint: 'るいけい 1万 ゆめコインで解放',
   },
   {
-    id: 'pillow', currency: 'coins', icon: '🛏️',
+    id: 'pillow', currency: 'sugar', icon: '🛏️',
     name: 'おやすみまくら',
     description: 'おでかけ中（オフライン）にミルティが集めてくれるコインがふえる。',
     maxLevel: 14, baseCost: 8000, growth: 2.2,

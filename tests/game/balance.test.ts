@@ -33,7 +33,7 @@ describe('upgrade cost curve', () => {
   it('every upgrade id is unique and permanent ones use shards', () => {
     expect(new Set(UPGRADES.map((u) => u.id)).size).toBe(UPGRADES.length);
     for (const u of UPGRADES) expect(u.currency === 'shards').toBe(u.id.startsWith('m_'));
-    expect(UPGRADES.filter((u) => u.currency === 'coins').length).toBeGreaterThanOrEqual(10);
+    expect(UPGRADES.filter((u) => u.currency === 'sugar').length).toBeGreaterThanOrEqual(10);
     expect(UPGRADES.filter((u) => u.currency === 'shards').length).toBeGreaterThanOrEqual(5);
   });
 

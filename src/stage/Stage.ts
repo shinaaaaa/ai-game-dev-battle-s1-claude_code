@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
-import type { PusherParams, StageAPI } from '../core/contracts';
+import type { ChuckerParams, PusherParams, StageAPI } from '../core/contracts';
 import type { BoardSnapshot, CoinKind, QualityLevel } from '../core/types';
 import { bus } from '../core/events';
 import { store } from '../core/store';
@@ -793,6 +793,14 @@ export class Stage implements StageAPI {
   setPusher(params: PusherParams): void {
     this.pusherSpeed = THREE.MathUtils.clamp(params.speed, 0.2, 4);
     this.strokeTarget = THREE.MathUtils.clamp(params.stroke, 0.3, 1.6);
+  }
+
+  /** TODO(iter2): ほしのゲート（チャッカー）。Stage 担当が実装 */
+  setChucker(_params: ChuckerParams): void {}
+
+  /** TODO(iter2): 払い出し。暫定で投入口から落とす */
+  payout(count: number, kind: CoinKind = 'dream'): void {
+    for (let i = 0; i < count; i++) this.dropCoin(Math.random() * 1.6 - 0.8, kind);
   }
 
   setSideGuard(level: number): void {

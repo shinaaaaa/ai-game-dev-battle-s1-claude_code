@@ -684,7 +684,7 @@ export class Game implements GameAPI {
       const level = Math.min(def.maxLevel, d.upgrades[def.id] ?? 0);
       const maxed = level >= def.maxLevel;
       const cost = maxed ? 0 : upgradeCost(def, level);
-      const wallet = def.currency === 'coins' ? d.coins : d.moonShards;
+      const wallet = def.currency === 'sugar' ? d.coins : d.moonShards;
       const { locked, hint } = this.isUpgradeLocked(def.id);
       return {
         id: def.id,
@@ -714,7 +714,7 @@ export class Game implements GameAPI {
       return false;
     }
     const cost = upgradeCost(def, level);
-    if (def.currency === 'coins') {
+    if (def.currency === 'sugar') {
       if (d.coins < cost) return this.fail();
       d.coins -= cost;
     } else {

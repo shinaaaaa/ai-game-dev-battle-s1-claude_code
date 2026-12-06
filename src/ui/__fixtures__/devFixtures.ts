@@ -76,11 +76,11 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
 
   // 疑似アップグレード（Game がスタブのときだけ）
   const defs = [
-    { id: 'value', name: 'ゆめの重さ', description: 'コイン1まいの価値があがる', icon: '🪙', currency: 'coins' as const, base: 50, max: 50 },
-    { id: 'multi', name: 'ふたごの流れ星', description: '一度にでるコインがふえる', icon: '🌠', currency: 'coins' as const, base: 300, max: 10 },
-    { id: 'auto', name: 'おてつだいユニコーン', description: '自動でコインを投入してくれる', icon: '🦄', currency: 'coins' as const, base: 1000, max: 30 },
-    { id: 'guard', name: 'わたあめガード', description: '横から落ちにくくなる', icon: '☁️', currency: 'coins' as const, base: 5000, max: 5 },
-    { id: 'secret', name: 'ひみつのレシピ', description: '？？？', icon: '📜', currency: 'coins' as const, base: 1e6, max: 1, locked: true },
+    { id: 'value', name: 'ゆめの重さ', description: 'コイン1まいの価値があがる', icon: '🪙', currency: 'sugar' as const, base: 50, max: 50 },
+    { id: 'multi', name: 'ふたごの流れ星', description: '一度にでるコインがふえる', icon: '🌠', currency: 'sugar' as const, base: 300, max: 10 },
+    { id: 'auto', name: 'おてつだいユニコーン', description: '自動でコインを投入してくれる', icon: '🦄', currency: 'sugar' as const, base: 1000, max: 30 },
+    { id: 'guard', name: 'わたあめガード', description: '横から落ちにくくなる', icon: '☁️', currency: 'sugar' as const, base: 5000, max: 5 },
+    { id: 'secret', name: 'ひみつのレシピ', description: '？？？', icon: '📜', currency: 'sugar' as const, base: 1e6, max: 1, locked: true },
     { id: 'moonvalue', name: '満月のめぐみ', description: 'すべての獲得量が永続アップ', icon: '🌕', currency: 'shards' as const, base: 1, max: 20 },
   ];
   const g = game as any;
@@ -91,7 +91,7 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
     defs.map((d) => {
       const lv = store.data.upgrades[d.id] ?? 0;
       const c = cost(d);
-      const wallet = d.currency === 'coins' ? store.data.coins : store.data.moonShards;
+      const wallet = d.currency === 'sugar' ? store.data.coins : store.data.moonShards;
       return {
         id: d.id, name: d.name, description: d.description, icon: d.icon, level: lv, maxLevel: d.max, cost: c,
         currency: d.currency, affordable: wallet >= c, effectText: `x${(1 + lv * 0.5).toFixed(1)} → x${(1.5 + lv * 0.5).toFixed(1)}`,
@@ -101,7 +101,7 @@ export function installUiFixtures(game: GameAPI, refresh: () => void): void {
   g.buyUpgrade = (id: string) => {
     const d = defs.find((x) => x.id === id)!;
     const c = cost(d);
-    const key = d.currency === 'coins' ? 'coins' : 'moonShards';
+    const key = d.currency === 'sugar' ? 'coins' : 'moonShards';
     if (store.data[key] < c) return false;
     store.data[key] -= c;
     store.data.upgrades[id] = (store.data.upgrades[id] ?? 0) + 1;
