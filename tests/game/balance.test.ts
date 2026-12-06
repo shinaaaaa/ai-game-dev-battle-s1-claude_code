@@ -8,7 +8,7 @@ import { OUTFITS } from '../../src/game/outfits';
 import {
   SLOT_ROLES, SLOT_SYMBOLS, averageSpinMs, makeReels, pickSlotRole, slotProbabilities,
 } from '../../src/game/slot';
-import { contextFromSave } from '../../src/game/unlock';
+import { contextFromSave, describeCondition, evaluateCondition } from '../../src/game/unlock';
 import { BET_TABLE, UPGRADES, UPGRADE_MAP, niceRound, upgradeCost } from '../../src/game/upgrades';
 import { defaultSave } from '../../src/core/store';
 import { simulate, simulateRebirths } from './sim';
@@ -229,5 +229,28 @@ describe('balance targets (economy simulation)', () => {
     expect(total).toBeLessThanOrEqual(25 * 3600);
     for (let i = 1; i < rs.length; i++) expect(rs[i].seconds).toBeGreaterThan(rs[0].seconds);
     expect(rs[6].seconds).toBeGreaterThan(rs[1].seconds);
+  });
+});
+
+describe('iteration-2 conditions & set bonuses', () => {
+  it('mission / outfit conditions', () => {
+    const d = defaultSave();
+    d.missions = { ms_a: { done: true, claimed: false } };
+    d.outfits = ['default', 'pajama'];
+    const ctx = contextFromSave(d);
+    expect(evaluateCondition({ type: 'mission', missionId: 'ms_a' }, ctx)).toBe(true);
+    expect(evaluateCondition({ type: 'mission', missionId: 'ms_b' }, ctx)).toBe(false);
+    expect(evaluateCondition({ type: 'outfit', outfitId: 'pajama' }, ctx)).toBe(true);
+    expect(evaluateCondition({ type: 'outfit', outfitId: 'yukata' }, ctx)).toBe(false);
+    expect(conditionProgress({ type: 'outfit', outfitId: 'pajama' }, ctx)).toEqual({ current: 1, target: 1 });
+    expect(describeCondition({ type: 'outfit', outfitId: 'yukata' }, undefined, undefined, () => 'ゆかた')).toContain('ゆかた');
+  });
+  it('completed sets give small bonuses', () => {
+    const base = { upgrades: {}, rebirths: 0, affection: 0 };
+    const a = computeStats(base);
+    const b = computeStats({ ...base, completedSets: ['set_macaron', 'set_constellation', 'set_dawn', 'nope'] });
+    expect(b.sugarMult).toBeCloseTo(a.sugarMult * 1.05 * 1.05);
+    expect(b.chuckerWidth).toBeCloseTo(1.05);
+    expect(computeStats({ ...base, completedSets: ['nope'] }).sugarMult).toBe(a.sugarMult);
   });
 });

@@ -1,4 +1,4 @@
-import type { UnlockCondition } from '../data/schema';
+import type { OutfitId, UnlockCondition } from '../data/schema';
 import type { UnlockContext } from './unlock';
 
 /**
@@ -8,7 +8,7 @@ import type { UnlockContext } from './unlock';
  * 報酬のシュガーは「シュガー単位」（＝解放済み最大ベット × はちみつ × めぐみ）の倍数で、
  * 受け取った時点の単位で計算する（インフレしても価値が目減りしない）。
  */
-export type OutfitId = 'default' | 'pajama' | 'magical' | 'gothic' | 'yukata';
+export type { OutfitId };
 
 export interface MissionReward {
   /** シュガー単位の倍数 */
@@ -137,6 +137,10 @@ export function conditionProgress(c: UnlockCondition, ctx: UnlockContext): { cur
       return { current: ctx.upgradeLevel(c.upgradeId), target: c.value };
     case 'stat':
       return { current: ctx.stat(c.key), target: c.value };
+    case 'mission':
+      return { current: ctx.missionDone(c.missionId) ? 1 : 0, target: 1 };
+    case 'outfit':
+      return { current: ctx.hasOutfit(c.outfitId) ? 1 : 0, target: 1 };
     case 'all': {
       let worst = { current: 1, target: 1 };
       let worstRatio = Infinity;

@@ -4,7 +4,7 @@ import type {
 import { bus } from '../core/events';
 import { defaultSave, store } from '../core/store';
 import type { CoinKind } from '../core/types';
-import { COIN_INFO, COLLECTIBLES, DIARY, PROFILE, VOICE_LINES } from '../data';
+import { COIN_INFO, COLLECTIBLES, COLLECTION_SETS, DIARY, PROFILE, VOICE_LINES } from '../data';
 import type { CollectibleDef, DiaryEntry, ProfileEntry, VoiceLine, VoiceTrigger } from '../data/schema';
 import {
   BALANCE, computeStats, exchangeSugar, medalReward, offlineReward, pickSpecialKind, rebirthRequirement,
@@ -339,7 +339,13 @@ export class Game implements GameAPI {
   }
 
   private recompute(): void {
-    this.stats = computeStats(store.data);
+    this.stats = computeStats({ ...store.data, completedSets: this.completedSets() });
+  }
+
+  /** そろえたコレクションセット */
+  private completedSets(): string[] {
+    const c = store.data.collection;
+    return COLLECTION_SETS.filter((s) => s.itemIds.length > 0 && s.itemIds.every((id) => (c[id]?.count ?? 0) > 0)).map((s) => s.id);
   }
 
   private applyStageParams(): void {
@@ -360,7 +366,7 @@ export class Game implements GameAPI {
   }
 
   private rollKind(): CoinKind {
-    return rollCoinKind(this.effectiveSpecialRate(), this.rng);
+    return rollCoinKind(this.effectiveSpecialRate(), this.rng, this.stats.unicornWeight);
   }
 
   private randomX(): number {
@@ -573,9 +579,25 @@ export class Game implements GameAPI {
       this.se('item');
       this.say('newItem');
       this.addAffection(1 * this.stats.affectionMult);
+      this.checkSetComplete(itemId);
     }
     this.unlockDirty = true;
     this.markDirty();
+  }
+
+  /** アイテム入手でセットがそろったら効果を反映して知らせる */
+  private checkSetComplete(itemId: string): void {
+    const c = store.data.collection;
+    for (const s of COLLECTION_SETS) {
+      if (!s.itemIds.includes(itemId)) continue;
+      if (s.itemIds.every((id) => (c[id]?.count ?? 0) > 0)) {
+        this.addStat('setsCompleted', 1);
+        bus.emit('toast', { text: `セット「${s.name}」がそろった！ ${s.bonusText}`, icon: '🎁' });
+        this.se('unlock');
+        this.recompute();
+        this.applyStageParams();
+      }
+    }
   }
 
   // ───────────────────────── ほしのゲート・スロット ─────────────────────────
@@ -962,7 +984,7 @@ export class Game implements GameAPI {
 
   private missionReward(def: MissionDef): { sugar: number; shards: number; outfit?: string } {
     const s = this.stats;
-    const unit = BET_TABLE[s.betMaxLevel] * s.sugarMult;
+    const unit = BET_TABLE[s.betMaxLevel] * s.sugarMult * s.missionRewardMult;
     return {
       sugar: def.reward.sugarUnits ? Math.max(1, Math.round(def.reward.sugarUnits * unit)) : 0,
       shards: def.reward.shards ?? 0,
@@ -985,7 +1007,7 @@ export class Game implements GameAPI {
       return {
         id: def.id,
         name: t.name,
-        description: t.description || describeCondition(def.condition),
+        description: t.description || describeCondition(def.condition, this.itemName, (id) => missionText(id).name, (id) => outfitText(id).name),
         category: def.category,
         done: !!st?.done,
         claimed: !!st?.claimed,
@@ -996,6 +1018,8 @@ export class Game implements GameAPI {
       };
     });
   }
+
+  private itemName = (id: string): string => this.data.collectibles.find((c) => c.id === id)?.name ?? '？？？';
 
   claimMission(id: string): boolean {
     this.lastInputAt = this.clock;
@@ -1032,6 +1056,7 @@ export class Game implements GameAPI {
         bus.emit('mission:complete', { missionId: def.id });
         this.se('unlock');
         this.sayNew('mission');
+        this.unlockDirty = true;
         bus.emit('toast', { text: `おねがいごと達成！「${missionText(def.id).name}」`, icon: '⭐' });
         this.markDirty();
       }
@@ -1079,6 +1104,7 @@ export class Game implements GameAPI {
     bus.emit('toast', { text: `あたらしいいしょう「${outfitText(id).name}」を手に入れた！`, icon: '👗' });
     this.se('unlock');
     this.sayNew('outfit');
+    this.unlockDirty = true;
     this.markDirty();
     return true;
   }
@@ -1204,12 +1230,12 @@ export class Game implements GameAPI {
 
   /** 第2イテレーションのトリガー（VoiceTrigger 型への追加はシナリオ担当）。該当行が無ければ喋らない */
   private sayNew(trigger: NewTrigger): boolean {
-    return this.say(trigger as unknown as VoiceTrigger);
+    return this.say(trigger);
   }
 
   /** 任意トリガーで喋らせる。喋ったら true（該当行もフォールバックも無ければ false） */
   say(trigger: VoiceTrigger): boolean {
-    if (!VOICE_PRIORITY.has(trigger) && this.clock - this.lastVoiceAt < VOICE_COOLDOWN_MS) return false;
+    if (!VOICE_PRIORITY.has(trigger) && this.clock - this.lastVoiceAt < VOICE_COOLDOWN_MS / this.stats.talkRate) return false;
     const line = pickVoiceLine(this.data.voiceLines, trigger, store.data.affection, this.lastVoiceId, this.rng);
     if (line) {
       this.lastVoiceAt = this.clock;
@@ -1407,6 +1433,6 @@ export class Game implements GameAPI {
 
   /** ランダムな特殊コインを落とす（デバッグパネル用） */
   debugDropRandomSpecial(): void {
-    this.dropFree(pickSpecialKind(this.rng));
+    this.dropFree(pickSpecialKind(this.rng, this.stats.unicornWeight));
   }
 }

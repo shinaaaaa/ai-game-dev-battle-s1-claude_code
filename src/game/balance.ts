@@ -72,8 +72,8 @@ export const BALANCE = {
   /** オート未強化でも放置中にミルティが回してくれる回数/秒 */
   offlineBaseAutoRate: 0.2,
   affectionPerHeart: 0.25,
-  /** なかよし度による全シュガー獲得ボーナス（1レベルあたり） */
-  affectionValueBonus: 0.03,
+  /** なかよし度による全シュガー獲得ボーナス（1レベルあたり。しきい値 0/5/20/60/250/1500/5000/12000 で最大 +35%） */
+  affectionValueBonus: 0.05,
   /** シミュレーション・オフライン用：手前落下期待値とゲート入賞率（物理の近似） */
   simCollectRatio: 0.8,
   simGateRate: 0.12,
@@ -112,9 +112,50 @@ export interface Stats {
   sideGuard: number;
   shardMult: number;
   affectionMult: number;
+  /** ミルティのおしゃべり頻度（発話クールダウンの割り算） */
+  talkRate: number;
+  /** ミッション報酬の倍率 */
+  missionRewardMult: number;
+  /** 特殊コイン内のユニコーンの重み倍率 */
+  unicornWeight: number;
 }
 
-export type StatsInput = Pick<SaveData, 'upgrades' | 'rebirths' | 'affection'> & { flags?: SaveData['flags'] };
+export type StatsInput = Pick<SaveData, 'upgrades' | 'rebirths' | 'affection'> & {
+  flags?: SaveData['flags'];
+  /** そろえたコレクションセットの ID（src/data/sets.ts） */
+  completedSets?: readonly string[];
+};
+
+/**
+ * コレクションセットのボーナス（そろえると小さな効果。テキストは src/data/sets.ts の bonusText）。
+ * stat 名 → 倍率。未知のセット ID は効果なし。
+ */
+export const SET_BONUSES: Readonly<Record<string, Partial<Record<SetBonusStat, number>>>> = {
+  set_macaron: { sugarMult: 1.05 },
+  set_showcase: { itemRate: 1.15 },
+  set_constellation: { chuckerWidth: 1.05 },
+  set_fortune: { slotLuck: 1.05 },
+  set_white_room: { affectionMult: 1.2 },
+  set_promise: { shardMult: 1.1 },
+  set_picturebook: { talkRate: 1.4 },
+  set_bedtime: { offlineEff: 1.15 },
+  set_postoffice: { missionReward: 1.2 },
+  set_unicorn: { unicornWeight: 1.5 },
+  set_workshop: { exchangeMult: 1.1 },
+  set_moon: { poolRate: 1.15 },
+  set_dawn: { globalMult: 1.05 },
+};
+
+export type SetBonusStat =
+  | 'sugarMult' | 'globalMult' | 'itemRate' | 'chuckerWidth' | 'slotLuck' | 'affectionMult' | 'shardMult'
+  | 'talkRate' | 'offlineEff' | 'missionReward' | 'unicornWeight' | 'exchangeMult' | 'poolRate';
+
+function setBonus(sets: readonly string[] | undefined, key: SetBonusStat): number {
+  let m = 1;
+  if (!sets) return m;
+  for (const id of sets) m *= SET_BONUSES[id]?.[key] ?? 1;
+  return m;
+}
 
 /** 選択中のベットレベル（未選択なら解放済み最大） */
 export function selectedBetLevel(d: StatsInput): number {
@@ -128,11 +169,13 @@ export function computeStats(d: StatsInput): Stats {
   const L = d.upgrades;
   const e = (id: UpgradeId) => effectOf(L, id);
   const affLv = affectionLevel(d.affection);
+  const sb = (k: SetBonusStat) => setBonus(d.completedSets, k);
   const globalMult =
+    sb('globalMult') *
     e('m_bless') *
     (1 + BALANCE.rebirthPassivePerCount * d.rebirths) *
     (1 + BALANCE.affectionValueBonus * affLv);
-  const sugarMult = e('honey') * globalMult;
+  const sugarMult = e('honey') * globalMult * sb('sugarMult');
   const betMaxLevel = Math.min(BET_TABLE.length - 1, L['bet'] ?? 0);
   const betLevel = selectedBetLevel(d);
   const bet = BET_TABLE[betLevel];
@@ -158,22 +201,25 @@ export function computeStats(d: StatsInput): Stats {
     feverMult: e('m_seed'),
     feverDurationMs: e('hourglass') * 1000,
     gaugeMult: e('lamp') / Math.pow(Math.max(1, (2.5 * perTap + autoRate) / BALANCE.gaugeDilutionBase), BALANCE.gaugeDilutionExp),
-    slotLuck: e('clover') * e('m_luck'),
+    slotLuck: e('clover') * e('m_luck') * sb('slotLuck'),
     slotRewardMult: e('cards'),
     jackpotWinRate: Math.min(BALANCE.jackpotWinMax, e('moonkey') * e('m_luck')),
-    poolRate: e('pot') * e('m_pot'),
+    poolRate: e('pot') * e('m_pot') * sb('poolRate'),
     exchangeRate: e('oven'),
-    exchangeMult: e('m_oven'),
-    chuckerWidth: e('gate_wide') * e('m_gate'),
+    exchangeMult: e('m_oven') * sb('exchangeMult'),
+    chuckerWidth: e('gate_wide') * e('m_gate') * sb('chuckerWidth'),
     chuckerSpeed: e('gate_slow'),
-    itemRate: e('sensor'),
-    offlineEff: e('pillow'),
+    itemRate: e('sensor') * sb('itemRate'),
+    offlineEff: e('pillow') * sb('offlineEff'),
     offlineCapHours: e('m_pillow'),
     pusherSpeed: e('gear'),
     pusherStroke: e('cream'),
     sideGuard: e('fence'),
-    shardMult: e('m_vessel'),
-    affectionMult: e('m_ribbon'),
+    shardMult: e('m_vessel') * sb('shardMult'),
+    affectionMult: e('m_ribbon') * sb('affectionMult'),
+    talkRate: sb('talkRate'),
+    missionRewardMult: sb('missionReward'),
+    unicornWeight: sb('unicornWeight'),
   };
 }
 
@@ -209,13 +255,13 @@ export function estimatedGateRate(stats: Stats): number {
 type Rng = () => number;
 
 /** 投入コインの種類を抽選 */
-export function rollCoinKind(specialRate: number, rng: Rng = Math.random): CoinKind {
+export function rollCoinKind(specialRate: number, rng: Rng = Math.random, unicornWeight = 1): CoinKind {
   if (rng() >= specialRate) return 'dream';
-  return pickSpecialKind(rng);
+  return pickSpecialKind(rng, unicornWeight);
 }
 
-export function pickSpecialKind(rng: Rng = Math.random): Exclude<CoinKind, 'dream'> {
-  const w = BALANCE.specialWeights;
+export function pickSpecialKind(rng: Rng = Math.random, unicornWeight = 1): Exclude<CoinKind, 'dream'> {
+  const w = { ...BALANCE.specialWeights, unicorn: BALANCE.specialWeights.unicorn * unicornWeight };
   const total = Object.values(w).reduce((a, b) => a + b, 0);
   let r = rng() * total;
   for (const [k, v] of Object.entries(w) as [Exclude<CoinKind, 'dream'>, number][]) {

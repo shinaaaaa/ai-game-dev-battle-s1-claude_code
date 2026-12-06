@@ -1,5 +1,4 @@
-import type { UnlockCondition } from '../data/schema';
-import type { OutfitId } from './missions';
+import type { OutfitId, UnlockCondition } from '../data/schema';
 
 export type { OutfitId };
 

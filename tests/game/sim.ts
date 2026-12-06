@@ -227,7 +227,7 @@ export function simulate(o: SimOptions): SimResult {
         const ctx = {
           totalEarned: st.totalEarned, affection: d.affection, collectionCount: Math.min(70, t / 90), feverCount: st.fevers,
           rebirths: d.rebirths, hasItem: () => false, upgradeLevel: (id: string) => d.upgrades[id] ?? 0,
-          stat: (k: string) => (st as Record<string, number>)[k] ?? 0,
+          stat: (k: string) => (st as Record<string, number>)[k] ?? 0, missionDone: () => false, hasOutfit: () => false,
         };
         let best: { id: string; cost: number } | null = null;
         for (const u of UPGRADES) {

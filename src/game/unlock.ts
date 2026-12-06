@@ -52,6 +52,10 @@ export interface UnlockContext {
   hasItem(itemId: string): boolean;
   upgradeLevel(upgradeId: string): number;
   stat(key: string): number;
+  /** ミッションを達成済み（done）か */
+  missionDone(missionId: string): boolean;
+  /** 衣装を獲得済みか */
+  hasOutfit(outfitId: string): boolean;
 }
 
 export function contextFromSave(d: SaveData): UnlockContext {
@@ -64,6 +68,8 @@ export function contextFromSave(d: SaveData): UnlockContext {
     hasItem: (id) => (d.collection[id]?.count ?? 0) > 0,
     upgradeLevel: (id) => d.upgrades[id] ?? 0,
     stat: (k) => d.stats[k] ?? 0,
+    missionDone: (id) => !!d.missions?.[id]?.done,
+    hasOutfit: (id) => Array.isArray(d.outfits) && d.outfits.includes(id),
   };
 }
 
@@ -88,6 +94,10 @@ export function evaluateCondition(c: UnlockCondition | undefined | null, ctx: Un
       return ctx.upgradeLevel(c.upgradeId) >= c.value;
     case 'stat':
       return ctx.stat(c.key) >= c.value;
+    case 'mission':
+      return ctx.missionDone(c.missionId);
+    case 'outfit':
+      return ctx.hasOutfit(c.outfitId);
     case 'all':
       return c.conditions.every((cc) => evaluateCondition(cc, ctx));
     default:
@@ -97,7 +107,30 @@ export function evaluateCondition(c: UnlockCondition | undefined | null, ctx: Un
 }
 
 /** 条件をプレイヤー向けの短い日本語にする（ヒント表示のフォールバック用） */
-export function describeCondition(c: UnlockCondition, itemName?: (id: string) => string): string {
+/** stat キーの表示名（describeCondition 用） */
+export const STAT_LABELS: Record<string, string> = {
+  dropped: 'コインを投入',
+  chuckerIn: 'ほしのゲートに入賞',
+  slotSpins: 'スロットをまわす',
+  slotWins: 'スロットで当たり',
+  jackpotStarts: 'ムーンジャックポットに挑戦',
+  jackpotWins: 'ムーンジャックポット当選',
+  sugarEarned: 'スターシュガーを集める',
+  exchanged: 'ゆめコインを両替',
+  omake: 'ミルティのおまけ',
+  itemsCollected: 'たからものを拾う',
+  missionsClaimed: 'おねがいごとのごほうび',
+  diaryCount: '日記を読む',
+  talks: 'ミルティとおはなし',
+  upgradesBought: 'きょうかする',
+};
+
+export function describeCondition(
+  c: UnlockCondition,
+  itemName?: (id: string) => string,
+  missionName?: (id: string) => string,
+  outfitName?: (id: string) => string,
+): string {
   switch (c.type) {
     case 'always':
       return 'さいしょから';
@@ -116,9 +149,13 @@ export function describeCondition(c: UnlockCondition, itemName?: (id: string) =>
     case 'upgradeLevel':
       return `きょうか Lv.${c.value}`;
     case 'stat':
-      return `${c.key} ${formatNumber(c.value)}`;
+      return `${STAT_LABELS[c.key] ?? c.key} ${formatNumber(c.value)}`;
+    case 'mission':
+      return `おねがいごと「${missionName ? missionName(c.missionId) : c.missionId}」をかなえる`;
+    case 'outfit':
+      return `いしょう「${outfitName ? outfitName(c.outfitId) : c.outfitId}」を手に入れる`;
     case 'all':
-      return c.conditions.map((cc) => describeCondition(cc, itemName)).join(' & ');
+      return c.conditions.map((cc) => describeCondition(cc, itemName, missionName, outfitName)).join(' & ');
     default:
       return '？？？';
   }
