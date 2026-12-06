@@ -179,7 +179,7 @@ describe('Game', () => {
   it('upgrades: buy, lock, insufficient funds', () => {
     game.start();
     const ups = game.getUpgrades();
-    expect(ups.filter((u) => u.currency === 'coins').length).toBeGreaterThanOrEqual(10);
+    expect(ups.filter((u) => u.currency === 'sugar').length).toBeGreaterThanOrEqual(10);
     expect(ups.find((u) => u.id === 'syrup')!.locked).toBe(true);
     expect(ups.find((u) => u.id === 'm_bless')!.locked).toBe(true);
     const honey = ups.find((u) => u.id === 'honey')!;

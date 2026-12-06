@@ -1,4 +1,4 @@
-import type { PusherParams, StageAPI } from '../core/contracts';
+import type { ChuckerParams, PusherParams, StageAPI } from '../core/contracts';
 import { store } from '../core/store';
 import type { BoardSnapshot, CoinKind, QualityLevel } from '../core/types';
 
@@ -29,6 +29,7 @@ export class StageProxy implements StageAPI {
     if (this.pusher) real.setPusher(this.pusher);
     if (this.guard !== null) real.setSideGuard(this.guard);
     if (this.fever) real.setFever(true);
+    if (this.chucker) real.setChucker(this.chucker);
     if (this.paused) real.setPaused(true);
   }
 
@@ -52,6 +53,14 @@ export class StageProxy implements StageAPI {
   setPusher(params: PusherParams): void {
     this.pusher = { ...params };
     this.real?.setPusher(params);
+  }
+  private chucker: ChuckerParams | null = null;
+  setChucker(params: ChuckerParams): void {
+    this.chucker = params;
+    this.real?.setChucker(params);
+  }
+  payout(count: number, kind?: CoinKind): void {
+    this.real?.payout(count, kind);
   }
   setSideGuard(level: number): void {
     this.guard = level;

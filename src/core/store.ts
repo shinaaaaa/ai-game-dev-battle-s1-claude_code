@@ -26,6 +26,12 @@ export const defaultSave = (): SaveData => {
   return {
     version: SAVE_VERSION,
     coins: 100,
+    sugar: 0,
+    slotStock: 0,
+    jackpotPool: 0,
+    missions: {},
+    outfits: ['default'],
+    outfit: 'default',
     totalEarned: 0,
     totalDropped: 0,
     upgrades: {},

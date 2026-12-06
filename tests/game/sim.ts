@@ -75,7 +75,7 @@ export function simulate(o: SimOptions): SimResult {
       };
       let best: { id: string; cost: number } | null = null;
       for (const u of UPGRADES) {
-        if (u.currency !== 'coins') continue;
+        if (u.currency !== 'sugar') continue;
         const lv = d.upgrades[u.id] ?? 0;
         if (lv >= u.maxLevel) continue;
         if (u.unlock && !evaluateCondition(u.unlock, ctx)) continue;

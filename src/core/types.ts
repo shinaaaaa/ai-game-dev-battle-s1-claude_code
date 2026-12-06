@@ -37,7 +37,13 @@ export interface Settings {
 
 export interface SaveData {
   version: number;
-  coins: number;          // 所持ゆめコイン（投入用ストック）
+  coins: number;          // 所持ゆめコイン（投入用メダル＝残機）
+  sugar: number;          // スターシュガー（強化用通貨）
+  slotStock: number;      // スロット保留数
+  jackpotPool: number;    // ジャックポットプール
+  missions: Record<string, { done: boolean; claimed: boolean }>;
+  outfits: string[];      // 獲得済み衣装
+  outfit: string;         // 着用中の衣装
   totalEarned: number;    // 累計獲得
   totalDropped: number;   // 累計投入
   upgrades: Record<string, number>; // UpgradeId -> level

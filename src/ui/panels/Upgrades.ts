@@ -115,7 +115,7 @@ export function openUpgrades(ctx: UiCtx, initialTab: Tab = 'coins'): void {
     if (maxed) r.cost.textContent = 'さいだい！';
     else if (u.locked) r.cost.textContent = '？？？';
     else {
-      r.cost.innerHTML = u.currency === 'coins' ? ICONS.coin : ICONS.shard;
+      r.cost.innerHTML = u.currency === 'sugar' ? ICONS.coin : ICONS.shard;
       r.cost.append(el('b', '', formatNumber(u.cost)));
     }
   };

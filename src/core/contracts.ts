@@ -15,6 +15,13 @@ export interface PusherParams {
   stroke: number;
 }
 
+export interface ChuckerParams {
+  /** 往復速度（1.0 = 基準） */
+  speed: number;
+  /** 入賞口の幅（1.0 = 基準） */
+  width: number;
+}
+
 export interface StageAPI {
   /** container 内に canvas を生成し、物理ワールドを初期化 */
   init(container: HTMLElement): Promise<void>;
@@ -25,6 +32,10 @@ export interface StageAPI {
   setPusher(params: PusherParams): void;
   /** サイドガード（横落ち防止壁）の高さ。0 = なし, 1 = 最大 */
   setSideGuard(level: number): void;
+  /** ほしのゲート（チャッカー）の設定。通過時は bus に 'chucker:in' を emit */
+  setChucker(params: ChuckerParams): void;
+  /** 払い出し演出：盤面奥（押し出し台の上）へ count 枚を勢いよく放出する（コインシャワー/ジャックポット） */
+  payout(count: number, kind?: CoinKind): void;
   /** フィーバー演出（照明・パーティクル・盤面色）ON/OFF */
   setFever(on: boolean): void;
   setQuality(q: QualityLevel): void;
@@ -71,7 +82,7 @@ export interface UpgradeView {
   level: number;
   maxLevel: number;
   cost: number;
-  currency: 'coins' | 'shards';
+  currency: 'sugar' | 'shards';
   affordable: boolean;
   effectText: string; // 例: "x1.5 → x2.0"
   locked: boolean;

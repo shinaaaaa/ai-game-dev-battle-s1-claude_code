@@ -34,6 +34,23 @@ export interface GameEvents {
   'state:changed': Record<string, never>;
   'settings:changed': Record<string, never>;
   'toast': { text: string; icon?: string };
+  // ── 第2イテレーション追加 ──
+  /** 投入コインがほしのゲート（チャッカー）を通過した（Stage → Game） */
+  'chucker:in': { kind: CoinKind; screenX: number; screenY: number };
+  /** スロット保留数の変化 */
+  'slot:stock': { count: number };
+  /** スロット抽選開始。reels は最終停止図柄 index（SLOT_SYMBOLS）、reach はリーチ演出の有無 */
+  'slot:start': { reels: [number, number, number]; reach: boolean; resultId: string };
+  /** スロット停止・役確定 */
+  'slot:result': { resultId: string; label: string };
+  'jackpot:start': { pool: number };
+  'jackpot:result': { win: boolean; amount: number };
+  /** ジャックポットプールの変化 */
+  'jackpot:pool': { pool: number };
+  'reward:sugar': { amount: number; screenX: number; screenY: number };
+  'mission:complete': { missionId: string };
+  'outfit:unlocked': { outfitId: string };
+  'outfit:changed': { outfitId: string };
 }
 
 type Handler<T> = (payload: T) => void;
