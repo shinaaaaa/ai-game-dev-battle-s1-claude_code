@@ -10,5 +10,9 @@
   "params": {
     "outfit": "gothic",
     "n_cand": 4
-  }
+  },
+  "status": "running",
+  "attempts": 1,
+  "claimed_by": "466ee2fd52fb-ecd315",
+  "started_at": "2026-12-07T21:04:59+09:00"
 }
