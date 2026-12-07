@@ -1,0 +1,178 @@
+{
+  "job": {
+    "id": "20261207-211030-outfit-x3p2",
+    "type": "outfit",
+    "branch": "assets/colab-jobs",
+    "base": "claude/stoic-brahmagupta-o6ivvn",
+    "priority": 0,
+    "note": "衣装の作り直し（fp16確認済み）",
+    "created_at": "2026-12-07T12:10:30.677Z",
+    "created_by": "Claude",
+    "params": {
+      "outfit": "gothic",
+      "n_cand": 4
+    },
+    "status": "running",
+    "attempts": 1,
+    "claimed_by": "466ee2fd52fb-f27955",
+    "started_at": "2026-12-07T21:18:47+09:00"
+  },
+  "result": {
+    "files": [
+      "public/assets/chara/milty_gothic_normal.webp",
+      "public/assets/chara/milty_gothic_smile.webp",
+      "public/assets/chara/milty_gothic_joy.webp",
+      "public/assets/chara/milty_generation.json"
+    ],
+    "expr": {
+      "smile": {
+        "method": "inpaint_face",
+        "strength": 0.62,
+        "face_box": [
+          324,
+          254,
+          551,
+          481
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, smile, open mouth, happy, :d, gothic lolita, gothic fashion, black and deep purple gothic lolita dress, black lace, black frills, black corset, layered black skirt, lace-up bodice, black ribbon choker with crescent moon charm, lavender accents, black lace gloves, black thighhighs, moon and star motifs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682240,
+            "pen": 0.09381607912854806,
+            "fg": {
+              "area": 0.504,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.4309825897216797,
+            "identity": 99.1293716430664,
+            "score": 26.067538939487175
+          },
+          {
+            "seed": 202682241,
+            "pen": 0.10378264082068211,
+            "fg": {
+              "area": 0.503,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.684967041015625,
+            "identity": 98.6839828491211,
+            "score": 27.78899461137658
+          }
+        ]
+      },
+      "joy": {
+        "method": "inpaint_face",
+        "strength": 0.72,
+        "face_box": [
+          324,
+          254,
+          551,
+          481
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, laughing, open mouth, closed eyes, ^_^, very happy, blush, gothic lolita, gothic fashion, black and deep purple gothic lolita dress, black lace, black frills, black corset, layered black skirt, lace-up bodice, black ribbon choker with crescent moon charm, lavender accents, black lace gloves, black thighhighs, moon and star motifs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682340,
+            "pen": 0.10645943735656416,
+            "fg": {
+              "area": 0.502,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.8770160675048828,
+            "identity": 97.79010772705078,
+            "score": 27.038032711996465
+          },
+          {
+            "seed": 202682341,
+            "pen": 0.09157053521520409,
+            "fg": {
+              "area": 0.506,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.08648300170898438,
+            "identity": 98.4465103149414,
+            "score": 29.226175054994755
+          }
+        ]
+      }
+    },
+    "normal": {
+      "prompt": "1girl, solo, original, safe, gentle smile, closed mouth, gothic lolita, gothic fashion, black and deep purple gothic lolita dress, black lace, black frills, black corset, layered black skirt, lace-up bodice, black ribbon choker with crescent moon charm, lavender accents, black lace gloves, black thighhighs, moon and star motifs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, masterpiece, high score, great score, absurdres",
+      "report": [
+        {
+          "seed": 20261214,
+          "how": "img2img",
+          "pen": 0.17832726746036753,
+          "fg": {
+            "area": 0.482,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 3.6251888275146484,
+          "chara": 32.12249755859375,
+          "identity": 93.54473114013672,
+          "score": 40.094982440181234
+        },
+        {
+          "seed": 20261215,
+          "how": "txt2img",
+          "pen": 0.09337074477034357,
+          "fg": {
+            "area": 0.504,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 15.283658981323242,
+          "chara": 28.234588623046875,
+          "identity": 78.74092102050781,
+          "score": 58.629554059917155
+        },
+        {
+          "seed": 20261216,
+          "how": "img2img",
+          "pen": 0.14545676007222563,
+          "fg": {
+            "area": 0.494,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 3.368732452392578,
+          "chara": 31.144826889038086,
+          "identity": 93.07301330566406,
+          "score": 39.20370953784037
+        },
+        {
+          "seed": 20261217,
+          "how": "txt2img",
+          "pen": 1.7930403446513687,
+          "fg": {
+            "area": 0.621,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 12.341714859008789,
+          "chara": 28.600671768188477,
+          "identity": 85.11962890625,
+          "score": 52.75049813038525
+        }
+      ]
+    },
+    "preview": "colab_out/preview_20261207-211030-outfit-x3p2.jpg"
+  },
+  "minutes": 3.7,
+  "finished_at": "2026-12-07T21:22:36+09:00"
+}
