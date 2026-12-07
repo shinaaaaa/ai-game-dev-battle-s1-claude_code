@@ -1,0 +1,183 @@
+{
+  "id": "20261207-211025-outfit-twsm",
+  "status": "ok",
+  "result": {
+    "status": "ok",
+    "branch": "assets/colab-jobs",
+    "commit": "ae6eb4e0f496ceabd16c4ef4e51a42f377d88829",
+    "files": [
+      "public/assets/chara/milty_pajama_normal.webp",
+      "public/assets/chara/milty_pajama_smile.webp",
+      "public/assets/chara/milty_pajama_joy.webp",
+      "public/assets/chara/milty_generation.json",
+      "colab_out/preview_20261207-211025-outfit-twsm.jpg",
+      "colab_out/jobs/20261207-211025-outfit-twsm.json"
+    ],
+    "minutes": 3.9,
+    "preview": "colab_out/preview_20261207-211025-outfit-twsm.jpg",
+    "summary": "outfit: milty_pajama_normal, milty_pajama_smile, milty_pajama_joy"
+  },
+  "detail": {
+    "files": [
+      "public/assets/chara/milty_pajama_normal.webp",
+      "public/assets/chara/milty_pajama_smile.webp",
+      "public/assets/chara/milty_pajama_joy.webp",
+      "public/assets/chara/milty_generation.json"
+    ],
+    "expr": {
+      "smile": {
+        "method": "inpaint_face",
+        "strength": 0.62,
+        "face_box": [
+          203,
+          250,
+          605,
+          652
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, smile, open mouth, happy, :d, pajamas, pastel lavender pajamas with yellow star print, long sleeves, button-up pajama shirt, pajama pants, fluffy collar, holding a star-shaped pillow, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682240,
+            "pen": 1.5344022074129828,
+            "fg": {
+              "area": 0.608,
+              "edge_side": 0.011,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.5562744140625,
+            "identity": 99.05557250976562,
+            "score": 24.291583510360454
+          },
+          {
+            "seed": 202682241,
+            "pen": 1.5954489256779947,
+            "fg": {
+              "area": 0.609,
+              "edge_side": 0.011,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.5827789306640625,
+            "identity": 99.02964782714844,
+            "score": 24.156498095806377
+          }
+        ]
+      },
+      "joy": {
+        "method": "inpaint_face",
+        "strength": 0.72,
+        "face_box": [
+          203,
+          250,
+          605,
+          652
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, laughing, open mouth, closed eyes, ^_^, very happy, blush, pajamas, pastel lavender pajamas with yellow star print, long sleeves, button-up pajama shirt, pajama pants, fluffy collar, holding a star-shaped pillow, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682340,
+            "pen": 1.561988416925644,
+            "fg": {
+              "area": 0.608,
+              "edge_side": 0.011,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.8895683288574219,
+            "identity": 98.83342742919922,
+            "score": 25.864118989690567
+          },
+          {
+            "seed": 202682341,
+            "pen": 1.5675533153831556,
+            "fg": {
+              "area": 0.609,
+              "edge_side": 0.011,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.1310367584228516,
+            "identity": 99.0549545288086,
+            "score": 25.321341147202293
+          }
+        ]
+      }
+    },
+    "normal": {
+      "prompt": "1girl, solo, original, safe, gentle smile, closed mouth, pajamas, pastel lavender pajamas with yellow star print, long sleeves, button-up pajama shirt, pajama pants, fluffy collar, holding a star-shaped pillow, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+      "report": [
+        {
+          "seed": 20261214,
+          "how": "img2img",
+          "pen": 0.19947877538963654,
+          "fg": {
+            "area": 0.5,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 9.91094970703125,
+          "chara": 31.98796272277832,
+          "identity": 91.30078125,
+          "score": 52.04400476800636
+        },
+        {
+          "seed": 20261215,
+          "how": "txt2img",
+          "pen": 0.22368235442768225,
+          "fg": {
+            "area": 0.524,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 10.359701156616211,
+          "chara": 30.945608139038086,
+          "identity": 84.05875396728516,
+          "score": 50.79409089233746
+        },
+        {
+          "seed": 20261216,
+          "how": "img2img",
+          "pen": 0.12644993322815323,
+          "fg": {
+            "area": 0.492,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 9.306814193725586,
+          "chara": 31.8270206451416,
+          "identity": 91.03689575195312,
+          "score": 50.79450858575378
+        },
+        {
+          "seed": 20261217,
+          "how": "txt2img",
+          "pen": 1.422962328598626,
+          "fg": {
+            "area": 0.605,
+            "edge_side": 0.011,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 13.072736740112305,
+          "chara": 33.92741775512695,
+          "identity": 88.52505493164062,
+          "score": 57.03200021107422
+        }
+      ]
+    },
+    "preview": "colab_out/preview_20261207-211025-outfit-twsm.jpg"
+  },
+  "log_tail": [
+    "\n======================================================================",
+    "▶ ジョブ 20261207-211025-outfit-twsm  type=outfit  試行 1/3  衣装の作り直し（fp16確認済み）",
+    "  params: {\"outfit\": \"pajama\", \"n_cand\": 4}",
+    "結果ブランチ: assets/colab-jobs（起点 assets/colab-jobs）",
+    "✅ ジョブ 20261207-211025-outfit-twsm 完了: outfit: milty_pajama_normal, milty_pajama_smile, milty_pajama_joy（3.9 分）→ assets/colab-jobs ae6eb4e0"
+  ]
+}
