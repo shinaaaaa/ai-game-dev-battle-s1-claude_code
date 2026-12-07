@@ -114,6 +114,42 @@
         "n_cand": 4
       },
       "at": "2026-12-07T19:08:19+09:00"
+    },
+    {
+      "job": "20261207-211025-outfit-twsm",
+      "type": "outfit",
+      "params": {
+        "outfit": "pajama",
+        "n_cand": 4
+      },
+      "at": "2026-12-07T21:14:40+09:00"
+    },
+    {
+      "job": "20261207-211028-outfit-dv9l",
+      "type": "outfit",
+      "params": {
+        "outfit": "magical",
+        "n_cand": 4
+      },
+      "at": "2026-12-07T21:18:38+09:00"
+    },
+    {
+      "job": "20261207-211030-outfit-x3p2",
+      "type": "outfit",
+      "params": {
+        "outfit": "gothic",
+        "n_cand": 4
+      },
+      "at": "2026-12-07T21:22:36+09:00"
+    },
+    {
+      "job": "20261207-211033-outfit-u806",
+      "type": "outfit",
+      "params": {
+        "outfit": "yukata",
+        "n_cand": 4
+      },
+      "at": "2026-12-07T21:26:39+09:00"
     }
   ]
 }
