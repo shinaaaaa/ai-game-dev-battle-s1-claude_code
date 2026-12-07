@@ -1,0 +1,183 @@
+{
+  "id": "20261207-211028-outfit-dv9l",
+  "status": "ok",
+  "result": {
+    "status": "ok",
+    "branch": "assets/colab-jobs",
+    "commit": "4a4870d370b85a8e6d3485caca854af4806f9fb9",
+    "files": [
+      "public/assets/chara/milty_magical_normal.webp",
+      "public/assets/chara/milty_magical_smile.webp",
+      "public/assets/chara/milty_magical_joy.webp",
+      "public/assets/chara/milty_generation.json",
+      "colab_out/preview_20261207-211028-outfit-dv9l.jpg",
+      "colab_out/jobs/20261207-211028-outfit-dv9l.json"
+    ],
+    "minutes": 3.8,
+    "preview": "colab_out/preview_20261207-211028-outfit-dv9l.jpg",
+    "summary": "outfit: milty_magical_normal, milty_magical_smile, milty_magical_joy"
+  },
+  "detail": {
+    "files": [
+      "public/assets/chara/milty_magical_normal.webp",
+      "public/assets/chara/milty_magical_smile.webp",
+      "public/assets/chara/milty_magical_joy.webp",
+      "public/assets/chara/milty_generation.json"
+    ],
+    "expr": {
+      "smile": {
+        "method": "inpaint_face",
+        "strength": 0.62,
+        "face_box": [
+          285,
+          175,
+          586,
+          476
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, smile, open mouth, happy, :d, magical girl, magical girl costume, pastel pink and mint frilly dress, layered tulle skirt, big ribbon on chest, star brooch, white gloves, puffy sleeves, holding a magic wand with a star, sparkles, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682240,
+            "pen": 0.3800136666343395,
+            "fg": {
+              "area": 0.512,
+              "edge_side": 0.007,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.9126605987548828,
+            "identity": 99.33993530273438,
+            "score": 27.140315427298763
+          },
+          {
+            "seed": 202682241,
+            "pen": 0.37715185868715856,
+            "fg": {
+              "area": 0.514,
+              "edge_side": 0.007,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.8694553375244141,
+            "identity": 99.39396667480469,
+            "score": 27.26739979994321
+          }
+        ]
+      },
+      "joy": {
+        "method": "inpaint_face",
+        "strength": 0.72,
+        "face_box": [
+          285,
+          175,
+          586,
+          476
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, laughing, open mouth, closed eyes, ^_^, very happy, blush, magical girl, magical girl costume, pastel pink and mint frilly dress, layered tulle skirt, big ribbon on chest, star brooch, white gloves, puffy sleeves, holding a magic wand with a star, sparkles, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682340,
+            "pen": 0.3779580403607246,
+            "fg": {
+              "area": 0.513,
+              "edge_side": 0.007,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.16838645935058594,
+            "identity": 99.0439682006836,
+            "score": 28.914266271467888
+          },
+          {
+            "seed": 202682341,
+            "pen": 0.3957035907989342,
+            "fg": {
+              "area": 0.52,
+              "edge_side": 0.007,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.4915027618408203,
+            "identity": 98.82833099365234,
+            "score": 28.024038802694715
+          }
+        ]
+      }
+    },
+    "normal": {
+      "prompt": "1girl, solo, original, safe, gentle smile, closed mouth, magical girl, magical girl costume, pastel pink and mint frilly dress, layered tulle skirt, big ribbon on chest, star brooch, white gloves, puffy sleeves, holding a magic wand with a star, sparkles, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+      "report": [
+        {
+          "seed": 20261214,
+          "how": "img2img",
+          "pen": 0.379440326091725,
+          "fg": {
+            "area": 0.511,
+            "edge_side": 0.007,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 6.932863235473633,
+          "chara": 31.698429107666016,
+          "identity": 90.76396179199219,
+          "score": 45.686805325153394
+        },
+        {
+          "seed": 20261215,
+          "how": "txt2img",
+          "pen": 6.193928245430067,
+          "fg": {
+            "area": 0.6,
+            "edge_side": 0.214,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 8.470563888549805,
+          "chara": 29.221784591674805,
+          "identity": 83.29596710205078,
+          "score": 40.33772668468468
+        },
+        {
+          "seed": 20261216,
+          "how": "img2img",
+          "pen": 0.4252086766723552,
+          "fg": {
+            "area": 0.491,
+            "edge_side": 0.004,
+            "edge_top": 0.004,
+            "components": 1
+          },
+          "outfit_gain": 4.197549819946289,
+          "chara": 31.47208023071289,
+          "identity": 91.74921417236328,
+          "score": 40.34881857552491
+        },
+        {
+          "seed": 20261217,
+          "how": "txt2img",
+          "pen": 5.700422902500353,
+          "fg": {
+            "area": 0.613,
+            "edge_side": 0.07,
+            "edge_top": 0.062,
+            "components": 1
+          },
+          "outfit_gain": 8.565784454345703,
+          "chara": 28.91358184814453,
+          "identity": 83.44379425048828,
+          "score": 40.96616912325648
+        }
+      ]
+    },
+    "preview": "colab_out/preview_20261207-211028-outfit-dv9l.jpg"
+  },
+  "log_tail": [
+    "\n======================================================================",
+    "▶ ジョブ 20261207-211028-outfit-dv9l  type=outfit  試行 1/3  衣装の作り直し（fp16確認済み）",
+    "  params: {\"outfit\": \"magical\", \"n_cand\": 4}",
+    "結果ブランチ: assets/colab-jobs（起点 assets/colab-jobs）",
+    "✅ ジョブ 20261207-211028-outfit-dv9l 完了: outfit: milty_magical_normal, milty_magical_smile, milty_magical_joy（3.8 分）→ assets/colab-jobs 4a4870d3"
+  ]
+}
