@@ -55,6 +55,8 @@ CHARA_DIR = "public/assets/chara"
 TYPES = ("chara", "outfit", "bg", "bgm")
 
 TOKEN = os.environ.get("GH_TOKEN", "")
+# GPU メモリの断片化を減らす（torch を読み込む前に設定）
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 LOG_TAIL: collections.deque[str] = collections.deque(maxlen=800)
 
 

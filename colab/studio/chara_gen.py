@@ -385,7 +385,13 @@ def load_pipes(device: str):
         pipe = StableDiffusionXLPipeline.from_single_file(path, **kw)
     pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(pipe.scheduler.config)
     # 修正版 VAE が無い場合も、SDXL の VAE は config.force_upcast により decode 時に自動で fp32 になる
-    pipe = pipe.to(device)
+    low_vram = False
+    if device == "cuda":
+        total_gb = torch.cuda.get_device_properties(0).total_memory / 1024**3
+        low_vram = total_gb < 20 or os.environ.get("STUDIO_LOW_VRAM") == "1"
+        log(f"GPU メモリ {total_gb:.1f}GB → " + ("省メモリモード（使う部品だけ GPU に載せる）" if low_vram else "通常モード"))
+    if not low_vram:
+        pipe = pipe.to(device)
     pipe.set_progress_bar_config(disable=True)
     i2i = StableDiffusionXLImg2ImgPipeline.from_pipe(pipe)
     i2i.set_progress_bar_config(disable=True)
@@ -396,6 +402,18 @@ def load_pipes(device: str):
             inp.set_progress_bar_config(disable=True)
         except Exception as e:  # noqa: BLE001
             log(f"[warn] inpaint パイプラインを作れませんでした（表情は img2img 方式になります）: {e!r}")
+    if low_vram:
+        # T4（15GB）など：部品ごとに GPU へ出し入れする。from_pipe で作ったものは個別にフックを付け直す
+        for pl in (pipe, i2i, inp):
+            if pl is not None:
+                pl.enable_model_cpu_offload()
+        try:
+            pipe.vae.enable_tiling()
+            pipe.vae.enable_slicing()
+        except Exception:  # noqa: BLE001
+            pass
+    if device == "cuda":
+        log(f"  読み込み後の GPU 使用量 {torch.cuda.memory_allocated() / 1024**3:.1f}GB")
     return pipe, i2i, inp
 
 
