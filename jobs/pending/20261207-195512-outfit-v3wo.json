@@ -1,0 +1,14 @@
+{
+  "id": "20261207-195512-outfit-v3wo",
+  "type": "outfit",
+  "branch": "assets/colab-jobs",
+  "base": "claude/stoic-brahmagupta-o6ivvn",
+  "priority": 0,
+  "note": "新しい基準立ち絵に合わせて衣装を作り直し（T4省メモリで再実行）",
+  "created_at": "2026-12-07T10:55:12.249Z",
+  "created_by": "Claude",
+  "params": {
+    "outfit": "gothic",
+    "n_cand": 4
+  }
+}
