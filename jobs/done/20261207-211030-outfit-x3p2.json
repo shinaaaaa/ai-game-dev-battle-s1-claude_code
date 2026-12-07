@@ -1,0 +1,35 @@
+{
+  "id": "20261207-211030-outfit-x3p2",
+  "type": "outfit",
+  "branch": "assets/colab-jobs",
+  "base": "claude/stoic-brahmagupta-o6ivvn",
+  "priority": 0,
+  "note": "衣装の作り直し（fp16確認済み）",
+  "created_at": "2026-12-07T12:10:30.677Z",
+  "created_by": "Claude",
+  "params": {
+    "outfit": "gothic",
+    "n_cand": 4
+  },
+  "status": "ok",
+  "attempts": 1,
+  "claimed_by": "466ee2fd52fb-f27955",
+  "started_at": "2026-12-07T21:18:47+09:00",
+  "finished_at": "2026-12-07T21:22:39+09:00",
+  "result": {
+    "status": "ok",
+    "branch": "assets/colab-jobs",
+    "commit": "10ab01e69f2778a85bf5613a61e2f245038b4278",
+    "files": [
+      "public/assets/chara/milty_gothic_normal.webp",
+      "public/assets/chara/milty_gothic_smile.webp",
+      "public/assets/chara/milty_gothic_joy.webp",
+      "public/assets/chara/milty_generation.json",
+      "colab_out/preview_20261207-211030-outfit-x3p2.jpg",
+      "colab_out/jobs/20261207-211030-outfit-x3p2.json"
+    ],
+    "minutes": 3.7,
+    "preview": "colab_out/preview_20261207-211030-outfit-x3p2.jpg",
+    "summary": "outfit: milty_gothic_normal, milty_gothic_smile, milty_gothic_joy"
+  }
+}
