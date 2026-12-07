@@ -1,0 +1,58 @@
+{
+  "id": "20261207-210027-outfit-so2j",
+  "status": "failed",
+  "result": {
+    "status": "failed",
+    "error": "AcceleratorError(\"CUDA error: out of memory\\nSearch for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\n\")",
+    "minutes": 0.1,
+    "traceback": "TEPS,\n         ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                  guidance_scale=GUIDANCE, generator=self._g(seed + retry * 7919)).images[0]\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/diffusers/pipelines/stable_diffusion_xl/pipeline_stable_diffusion_xl_img2img.py\", line 1399, in __call__\n    noise_pred = self.unet(\n                 ~~~~~~~~~^\n        latent_model_input,\n        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n        return_dict=False,\n        ^^^^^^^^^^^^^^^^^^\n    )[0]\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/diffusers/utils/peft_utils.py\", line 352, in wrapper\n    result = forward_fn(self, *args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/diffusers/models/unets/unet_2d_condition.py\", line 1208, in forward\n    sample = upsample_block(\n        hidden_states=sample,\n    ...<6 lines>...\n        encoder_attention_mask=encoder_attention_mask,\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/diffusers/models/unets/unet_2d_blocks.py\", line 2469, in forward\n    hidden_states = upsampler(hidden_states, upsample_size)\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/diffusers/models/upsampling.py\", line 168, in forward\n    hidden_states = F.interpolate(hidden_states, scale_factor=2.0, mode=\"nearest\")\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py\", line 5214, in interpolate\n    return torch._C._nn.upsample_nearest2d(input, output_size, scale_factors)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntorch.AcceleratorError: CUDA error: out of memory\nSearch for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\n\n",
+    "gpu_diag": {
+      "allocated_gb": 13.94,
+      "reserved_gb": 14.43,
+      "max_allocated_gb": 14.37,
+      "total_gb": 14.56,
+      "components": {
+        "text_encoder": {
+          "gb": 0.46,
+          "dtype": "float32",
+          "device": "cuda:0"
+        },
+        "text_encoder_2": {
+          "gb": 2.59,
+          "dtype": "float32",
+          "device": "cuda:0"
+        },
+        "unet": {
+          "gb": 9.56,
+          "dtype": "float32",
+          "device": "cuda:0"
+        },
+        "vae": {
+          "gb": 0.31,
+          "dtype": "float32",
+          "device": "cuda:0"
+        },
+        "clip_scorer": {
+          "gb": 0.8,
+          "dtype": "float16",
+          "device": "cuda:0"
+        }
+      },
+      "versions": {
+        "torch": "2.14.1+cu130",
+        "diffusers": "0.43.0",
+        "transformers": "5.24.0"
+      }
+    }
+  },
+  "detail": null,
+  "log_tail": [
+    "\n======================================================================",
+    "▶ ジョブ 20261207-210027-outfit-so2j  type=outfit  試行 1/3  衣装の作り直し（fp16修正後の再実行）",
+    "  params: {\"outfit\": \"magical\", \"n_cand\": 4}",
+    "結果ブランチ: assets/colab-jobs（起点 assets/colab-jobs）",
+    "GPU 診断: {\"allocated_gb\": 13.94, \"reserved_gb\": 14.43, \"max_allocated_gb\": 14.37, \"total_gb\": 14.56, \"components\": {\"text_encoder\": {\"gb\": 0.46, \"dtype\": \"float32\", \"device\": \"cuda:0\"}, \"text_encoder_2\": {\"gb\": 2.59, \"dtype\": \"float32\", \"device\": \"cuda:0\"}, \"unet\": {\"gb\": 9.56, \"dtype\": \"float32\", \"device\": \"cuda:0\"}, \"vae\": {\"gb\": 0.31, \"dtype\": \"float32\", \"device\": \"cuda:0\"}, \"clip_scorer\": {\"gb\": 0.8, \"dtype\": \"float16\", \"device\": \"cuda:0\"}}, \"versions\": {\"torch\": \"2.14.1+cu130\", \"diffusers\": \"0.43.0\", \"transformers\": \"5.24.0\"}}",
+    "（画像モデルを解放）",
+    "❌ ジョブ 20261207-210027-outfit-so2j 失敗: AcceleratorError(\"CUDA error: out of memory\\nSearch for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\n\")"
+  ]
+}
