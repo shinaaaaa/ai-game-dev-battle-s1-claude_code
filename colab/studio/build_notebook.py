@@ -118,12 +118,22 @@ def gh_api(path):
 
 try:
     info = gh_api(f"/repos/{REPO}")
-    can_push = bool(info.get("permissions", {}).get("push"))
+    # API の permissions.push は「ユーザーの権限」。トークン自体が書けるかは git の受信口で確かめる
+    import base64 as _b64
+    _auth = _b64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(
+                f"https://github.com/{REPO}.git/info/refs?service=git-receive-pack",
+                headers={"Authorization": f"Basic {_auth}", "User-Agent": "git/2.40"}), timeout=30) as _r:
+            can_push = _r.status == 200
+    except urllib.error.HTTPError as _e:
+        can_push = False if _e.code in (401, 403, 404) else bool(info.get("permissions", {}).get("push"))
     print("GitHub: リポジトリ確認 OK", "(push 権限あり)" if can_push else "")
     if not can_push:
         raise SystemExit("❌ このトークンにはこのリポジトリへの書き込み（push）権限がありません。\n"
                          f"   Fine-grained token なら Repository access に {REPO} を含め、"
-                         "Permissions → Contents を「Read and write」にして作り直し、このセルからやり直してください。")
+                         "Repository permissions → Contents を「Read and write」に（Classic token ならスコープ repo）して作り直し、"
+                         "このセルだけ再実行してください（ページの再読み込みは不要）。")
 except urllib.error.HTTPError as e:
     raise SystemExit(f"❌ トークンの確認に失敗しました（HTTP {e.code}）。トークンが正しいか（期限切れ・コピー漏れがないか）確認して、"
                      "このセルからやり直してください。")

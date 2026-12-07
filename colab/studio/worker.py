@@ -779,5 +779,42 @@ def main() -> int:
     return 0
 
 
+TOKEN_HELP = (
+    "❌ GitHub トークンに、このリポジトリへの書き込み（push）権限がありません。\n"
+    "   Fine-grained token: Repository access に対象リポジトリを含め、Repository permissions → Contents を「Read and write」に。\n"
+    "   Classic token: スコープ「repo」（公開リポジトリなら「public_repo」）にチェック。\n"
+    "   作り直したら、ページは再読み込みせずに「🔑」セル → 「🤖」セルの順に再実行してください。"
+)
+
+
+def check_push_access(repo_slug: str) -> bool | None:
+    """トークンで git の受信口（git-receive-pack）に入れるか確かめる。True=書ける / False=拒否 / None=判定不能。
+    API の permissions.push は「ユーザーの権限」なので、トークンの権限不足を見抜けない。"""
+    import base64
+    import urllib.error
+    import urllib.request
+
+    auth = base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+    req = urllib.request.Request(f"https://github.com/{repo_slug}.git/info/refs?service=git-receive-pack",
+                                 headers={"Authorization": f"Basic {auth}", "User-Agent": "git/2.40"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status == 200
+    except urllib.error.HTTPError as e:
+        return False if e.code in (401, 403, 404) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    _slug = next((sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--repo-slug"), "")
+    if _slug and "--remote-url" not in sys.argv and check_push_access(_slug) is False:
+        log(TOKEN_HELP)
+        sys.exit(EXIT_AUTH)
+    try:
+        sys.exit(main())
+    except GitError as e:
+        if "書き込み権限" in str(e) or "403" in str(e):
+            log(TOKEN_HELP)
+            sys.exit(EXIT_AUTH)
+        raise
