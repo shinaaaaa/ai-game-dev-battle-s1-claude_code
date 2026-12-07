@@ -10,5 +10,9 @@
   "params": {
     "outfit": "magical",
     "n_cand": 4
-  }
+  },
+  "status": "running",
+  "attempts": 1,
+  "claimed_by": "466ee2fd52fb-f27955",
+  "started_at": "2026-12-07T21:14:48+09:00"
 }
