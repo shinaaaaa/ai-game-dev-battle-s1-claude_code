@@ -385,18 +385,31 @@ def load_pipes(device: str):
         pipe = StableDiffusionXLPipeline.from_single_file(path, **kw)
     pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(pipe.scheduler.config)
     # 修正版 VAE が無い場合も、SDXL の VAE は config.force_upcast により decode 時に自動で fp32 になる
-    # 新しい diffusers / transformers v5 では torch_dtype が効かず fp32（約 14GB）で読まれることがある。
-    # 部品ごとに GPU へ送りながら fp16 に変換する（CPU 側で全体を変換すると RAM 不足で落ちる）
-    def _to(m, dt):
-        if m is not None:
-            m.to(device=device, dtype=dt)
+    # diffusers 0.43 / transformers 5 では torch_dtype も .to(dtype=...) も効かず fp32（約 14GB）のままになる。
+    # 重みのテンソルを 1 つずつ fp16 にして GPU へ移す（RAM・VRAM とも fp32 全体を二重に持たない）
+    def _half_move(m, dt):
+        import torch.nn as nn
+
+        if m is None:
+            return
+        with torch.no_grad():
+            for sub in m.modules():
+                for name, prm in list(sub._parameters.items()):
+                    if prm is not None:
+                        sub._parameters[name] = nn.Parameter(prm.data.to(device=device, dtype=dt if prm.is_floating_point() else prm.dtype),
+                                                             requires_grad=False)
+                for name, buf in list(sub._buffers.items()):
+                    if buf is not None:
+                        sub._buffers[name] = buf.to(device=device, dtype=dt if buf.is_floating_point() else buf.dtype)
+        gc.collect()
 
     if device == "cuda":
         for name in ("text_encoder", "text_encoder_2", "unet"):
-            _to(getattr(pipe, name, None), torch.float16)
-            gc.collect()
-        _to(pipe.vae, torch.float16 if "vae" in kw else torch.float32)
-    pipe = pipe.to(device)
+            _half_move(getattr(pipe, name, None), torch.float16)
+        _half_move(pipe.vae, torch.float16 if "vae" in kw else torch.float32)
+        torch.cuda.empty_cache()
+    else:
+        pipe = pipe.to(device)
     try:
         pipe.vae.enable_tiling()
         pipe.vae.enable_slicing()
