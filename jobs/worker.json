@@ -1,8 +1,8 @@
 {
   "worker_id": "466ee2fd52fb-152458",
-  "state": "idle",
-  "job": null,
-  "heartbeat_at": "2026-12-07T21:02:27+09:00",
+  "state": "running",
+  "job": "20261207-210024-outfit-gvcw",
+  "heartbeat_at": "2026-12-07T21:02:32+09:00",
   "started_at": "2026-12-07T21:02:07+09:00",
   "gpu": "Tesla T4",
   "processed": 1,
