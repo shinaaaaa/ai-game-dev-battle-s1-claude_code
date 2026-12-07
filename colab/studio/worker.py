@@ -686,7 +686,7 @@ def main() -> int:
     models = Models(repo.path, args.ace_python)
     recover(q, worker_id)
     # モデル読み込み（初回は数GBのダウンロードで10分以上かかる）より前に、起動したことを知らせる
-    q.heartbeat("starting", extra={"started_at": now(), "processed": 0, "poll_sec": args.poll})
+    q.heartbeat("starting", extra={"started_at": now(), "processed": 0, "poll_sec": args.poll, "gpu": "", "gpu_diag": {}})
     if args.preload != "none":
         try:
             models.image() if args.preload == "image" else models.bgm_server()
@@ -699,7 +699,15 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
     processed = 0
-    q.heartbeat("idle", extra={"started_at": now(), "gpu": gpu, "processed": processed, "poll_sec": args.poll})
+    diag = {}
+    try:
+        import chara_gen as _cg
+
+        diag = _cg.gpu_report(models.studio)
+        log(f"GPU 診断: {json.dumps(diag, ensure_ascii=False)}")
+    except Exception as e:  # noqa: BLE001
+        log(f"[warn] GPU 診断に失敗: {e!r}")
+    q.heartbeat("idle", extra={"started_at": now(), "gpu": gpu, "processed": processed, "poll_sec": args.poll, "gpu_diag": diag})
     last_hb = time.time()
     poll = max(30, min(60, args.poll))
     restart_seen = _restart_marker(q)
@@ -763,11 +771,19 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             msg = mask(repr(e))
+            diag = {}
             if "out of memory" in msg.lower():
+                try:
+                    import chara_gen as _cg
+
+                    diag = _cg.gpu_report(models.studio)
+                    log(f"GPU 診断: {json.dumps(diag, ensure_ascii=False)}")
+                except Exception:  # noqa: BLE001
+                    pass
                 models.free_image()
                 models.stop_bgm()
             result = {"status": "failed", "error": msg, "minutes": round((time.time() - t0) / 60, 1),
-                      "traceback": mask(traceback.format_exc())[-3000:]}
+                      "traceback": mask(traceback.format_exc())[-3000:], "gpu_diag": diag}
             log(f"❌ ジョブ {job['id']} 失敗: {msg}")
         hb_stop.set()
         processed += 1

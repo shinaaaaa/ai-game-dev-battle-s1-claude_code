@@ -420,6 +420,48 @@ def load_pipes(device: str):
     return pipe, i2i, inp
 
 
+def gpu_report(studio=None) -> dict:
+    """GPU メモリと各部品の精度・大きさ（原因調査用。ジョブ結果と heartbeat に載せる）"""
+    out: dict = {}
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return out
+        out["allocated_gb"] = round(torch.cuda.memory_allocated() / 1024**3, 2)
+        out["reserved_gb"] = round(torch.cuda.memory_reserved() / 1024**3, 2)
+        out["max_allocated_gb"] = round(torch.cuda.max_memory_allocated() / 1024**3, 2)
+        out["total_gb"] = round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 2)
+        comps = {}
+        pipe = getattr(studio, "pipe", None) if studio is not None else None
+        mods = {}
+        if pipe is not None:
+            for n in ("text_encoder", "text_encoder_2", "unet", "vae"):
+                m = getattr(pipe, n, None)
+                if m is not None:
+                    mods[n] = m
+        sc = getattr(studio, "sc", None) if studio is not None else None
+        if sc is not None and getattr(sc, "clip", None) is not None:
+            mods["clip_scorer"] = sc.clip
+        for n, m in mods.items():
+            ps = list(m.parameters())
+            gb = sum(p.numel() * p.element_size() for p in ps) / 1024**3
+            dts = sorted({str(p.dtype).replace("torch.", "") for p in ps})
+            devs = sorted({str(p.device) for p in ps})
+            comps[n] = {"gb": round(gb, 2), "dtype": ",".join(dts), "device": ",".join(devs)}
+        out["components"] = comps
+        try:
+            import diffusers
+            import transformers
+
+            out["versions"] = {"torch": torch.__version__, "diffusers": diffusers.__version__, "transformers": transformers.__version__}
+        except Exception:  # noqa: BLE001
+            pass
+    except Exception as e:  # noqa: BLE001
+        out["error"] = repr(e)
+    return out
+
+
 class Gen:
     """txt2img / img2img のラッパー。
 
