@@ -581,6 +581,40 @@ def execute(models: Models, repo: Repo, job: dict, work_root: Path) -> dict:
             "preview": res.get("preview"), "summary": summarize(job, res), "detail": res}
 
 
+STUDIO_FILES = ["audio_post.py", "chara_gen.py", "bgm_gen.py", "worker.py"]
+
+
+def sync_scripts(repo_slug: str) -> bool:
+    """main の最新コミットを SHA で指定して colab/studio/*.py を取り込む（raw の CDN キャッシュで古い版を掴まないため）。
+    worker.py 自身が変わったら True（呼び出し側で再起動）。他のファイルは import 前なので書き換えるだけでよい。"""
+    import urllib.request
+
+    here = Path(__file__).resolve().parent
+    hdr = {"Accept": "application/vnd.github+json", "User-Agent": "asset-worker"}
+    if TOKEN:
+        hdr["Authorization"] = f"Bearer {TOKEN}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo_slug}/commits/main", headers=hdr), timeout=30) as r:
+            sha = json.load(r)["sha"]
+    except Exception as e:  # noqa: BLE001
+        log(f"[warn] 最新コミットを確認できません（手元のスクリプトで続行）: {mask(repr(e))}")
+        return False
+    changed = []
+    for f in STUDIO_FILES:
+        try:
+            with urllib.request.urlopen(f"https://raw.githubusercontent.com/{repo_slug}/{sha}/colab/studio/{f}", timeout=30) as r:
+                body = r.read()
+            compile(body, f, "exec")
+            dst = here / f
+            if not dst.exists() or dst.read_bytes() != body:
+                dst.write_bytes(body)
+                changed.append(f)
+        except Exception as e:  # noqa: BLE001
+            log(f"[warn] {f} を取り込めません: {mask(repr(e))}")
+    log(f"📌 スクリプト: main@{sha[:7]}" + (f"（更新: {', '.join(changed)}）" if changed else "（最新）"))
+    return "worker.py" in changed
+
+
 # ====================================================================== メインループ
 EXIT_RESTART = 75  # 起動セルが最新スクリプトを取り込んで、すぐ起動し直す
 EXIT_AUTH = 77     # トークンの問題。起動セルは再起動せず、入れ直し方を案内する
@@ -675,6 +709,9 @@ def main() -> int:
     a.add_argument("--preload", choices=["none", "image", "bgm"], default="image", help="起動時に読み込んでおくモデル")
     args = a.parse_args()
 
+    if not args.remote_url and sync_scripts(args.repo_slug):
+        log("🔄 worker.py が新しくなったので起動し直します")
+        return EXIT_RESTART
     url = args.remote_url or f"https://x-access-token:{TOKEN}@github.com/{args.repo_slug}.git"
     root = Path(args.root)
     worker_id = f"{socket.gethostname()[:12]}-{uuid.uuid4().hex[:6]}"
