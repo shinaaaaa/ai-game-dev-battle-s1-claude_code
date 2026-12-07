@@ -1,14 +1,51 @@
 {
   "worker_id": "466ee2fd52fb-ecd315",
-  "state": "starting",
+  "state": "idle",
   "job": null,
-  "heartbeat_at": "2026-12-07T21:03:37+09:00",
-  "started_at": "2026-12-07T21:03:36+09:00",
-  "gpu": "",
+  "heartbeat_at": "2026-12-07T21:04:37+09:00",
+  "started_at": "2026-12-07T21:04:36+09:00",
+  "gpu": "Tesla T4",
   "processed": 0,
   "poll_sec": 45,
   "job_minutes": 20,
   "last_job": "20261207-210024-outfit-gvcw",
   "last_status": "failed",
-  "gpu_diag": {}
+  "gpu_diag": {
+    "allocated_gb": 13.72,
+    "reserved_gb": 13.79,
+    "max_allocated_gb": 13.72,
+    "total_gb": 14.56,
+    "components": {
+      "text_encoder": {
+        "gb": 0.46,
+        "dtype": "float32",
+        "device": "cuda:0"
+      },
+      "text_encoder_2": {
+        "gb": 2.59,
+        "dtype": "float32",
+        "device": "cuda:0"
+      },
+      "unet": {
+        "gb": 9.56,
+        "dtype": "float32",
+        "device": "cuda:0"
+      },
+      "vae": {
+        "gb": 0.31,
+        "dtype": "float32",
+        "device": "cuda:0"
+      },
+      "clip_scorer": {
+        "gb": 0.8,
+        "dtype": "float16",
+        "device": "cuda:0"
+      }
+    },
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "diffusers": "0.43.0",
+      "transformers": "5.24.0"
+    }
+  }
 }
