@@ -1,0 +1,183 @@
+{
+  "id": "20261207-211033-outfit-u806",
+  "status": "ok",
+  "result": {
+    "status": "ok",
+    "branch": "assets/colab-jobs",
+    "commit": "fbed7528b3f8eb7e6361b5c9f4345e6fcf8b9881",
+    "files": [
+      "public/assets/chara/milty_yukata_normal.webp",
+      "public/assets/chara/milty_yukata_smile.webp",
+      "public/assets/chara/milty_yukata_joy.webp",
+      "public/assets/chara/milty_generation.json",
+      "colab_out/preview_20261207-211033-outfit-u806.jpg",
+      "colab_out/jobs/20261207-211033-outfit-u806.json"
+    ],
+    "minutes": 3.8,
+    "preview": "colab_out/preview_20261207-211033-outfit-u806.jpg",
+    "summary": "outfit: milty_yukata_normal, milty_yukata_smile, milty_yukata_joy"
+  },
+  "detail": {
+    "files": [
+      "public/assets/chara/milty_yukata_normal.webp",
+      "public/assets/chara/milty_yukata_smile.webp",
+      "public/assets/chara/milty_yukata_joy.webp",
+      "public/assets/chara/milty_generation.json"
+    ],
+    "expr": {
+      "smile": {
+        "method": "inpaint_face",
+        "strength": 0.62,
+        "face_box": [
+          230,
+          193,
+          646,
+          609
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, smile, open mouth, happy, :d, yukata, japanese clothes, kimono, long yukata, wrapped front collar, long wide sleeves, indigo and lavender yukata with white stars and crescent moon pattern, pink obi, big bow obi at back, obi sash, holding a paper fan, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682240,
+            "pen": 0.16884587211059787,
+            "fg": {
+              "area": 0.494,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.5007820129394531,
+            "identity": 98.23258972167969,
+            "score": 28.048976012044673
+          },
+          {
+            "seed": 202682241,
+            "pen": 0.1742579194014382,
+            "fg": {
+              "area": 0.494,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 0.26624107360839844,
+            "identity": 97.55473327636719,
+            "score": 29.757764747529713
+          }
+        ]
+      },
+      "joy": {
+        "method": "inpaint_face",
+        "strength": 0.72,
+        "face_box": [
+          230,
+          193,
+          646,
+          609
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, laughing, open mouth, closed eyes, ^_^, very happy, blush, yukata, japanese clothes, kimono, long yukata, wrapped front collar, long wide sleeves, indigo and lavender yukata with white stars and crescent moon pattern, pink obi, big bow obi at back, obi sash, holding a paper fan, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202682340,
+            "pen": 0.17382185963790597,
+            "fg": {
+              "area": 0.492,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 1.5046138763427734,
+            "identity": 96.07551574707031,
+            "score": 32.41036755534012
+          },
+          {
+            "seed": 202682341,
+            "pen": 0.17512084418010665,
+            "fg": {
+              "area": 0.491,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 1.958658218383789,
+            "identity": 95.23905944824219,
+            "score": 33.293242536252016
+          }
+        ]
+      }
+    },
+    "normal": {
+      "prompt": "1girl, solo, original, safe, gentle smile, closed mouth, yukata, japanese clothes, kimono, long yukata, wrapped front collar, long wide sleeves, indigo and lavender yukata with white stars and crescent moon pattern, pink obi, big bow obi at back, obi sash, holding a paper fan, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+      "report": [
+        {
+          "seed": 20261214,
+          "how": "img2img",
+          "pen": 0.22154311950803196,
+          "fg": {
+            "area": 0.495,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 5.041179656982422,
+          "chara": 32.86833190917969,
+          "identity": 91.33639526367188,
+          "score": 42.55541458312869
+        },
+        {
+          "seed": 20261215,
+          "how": "txt2img",
+          "pen": 0.17045525503452952,
+          "fg": {
+            "area": 0.494,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 8.627323150634766,
+          "chara": 29.8864688873291,
+          "identity": 81.36366271972656,
+          "score": 46.39104739236537
+        },
+        {
+          "seed": 20261216,
+          "how": "img2img",
+          "pen": 0.17680485024091253,
+          "fg": {
+            "area": 0.5,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 3.7465667724609375,
+          "chara": 32.43906784057617,
+          "identity": 93.51407623291016,
+          "score": 40.42656810508135
+        },
+        {
+          "seed": 20261217,
+          "how": "txt2img",
+          "pen": 6.07897178841723,
+          "fg": {
+            "area": 0.678,
+            "edge_side": 0.086,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "outfit_gain": 8.21664047241211,
+          "chara": 31.63001251220703,
+          "identity": 85.36479187011719,
+          "score": 41.1845108775984
+        }
+      ]
+    },
+    "preview": "colab_out/preview_20261207-211033-outfit-u806.jpg"
+  },
+  "log_tail": [
+    "\n======================================================================",
+    "▶ ジョブ 20261207-211033-outfit-u806  type=outfit  試行 1/3  衣装の作り直し（fp16確認済み）",
+    "  params: {\"outfit\": \"yukata\", \"n_cand\": 4}",
+    "結果ブランチ: assets/colab-jobs（起点 assets/colab-jobs）",
+    "✅ ジョブ 20261207-211033-outfit-u806 完了: outfit: milty_yukata_normal, milty_yukata_smile, milty_yukata_joy（3.8 分）→ assets/colab-jobs fbed7528"
+  ]
+}
