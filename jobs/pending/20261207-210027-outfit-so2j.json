@@ -1,0 +1,14 @@
+{
+  "id": "20261207-210027-outfit-so2j",
+  "type": "outfit",
+  "branch": "assets/colab-jobs",
+  "base": "claude/stoic-brahmagupta-o6ivvn",
+  "priority": 0,
+  "note": "衣装の作り直し（fp16修正後の再実行）",
+  "created_at": "2026-12-07T12:00:27.570Z",
+  "created_by": "Claude",
+  "params": {
+    "outfit": "magical",
+    "n_cand": 4
+  }
+}
