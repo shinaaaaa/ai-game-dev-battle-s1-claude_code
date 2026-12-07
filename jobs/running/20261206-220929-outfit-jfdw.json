@@ -10,5 +10,9 @@
   "params": {
     "outfit": "yukata",
     "n_cand": 4
-  }
+  },
+  "status": "running",
+  "attempts": 1,
+  "claimed_by": "466ee2fd52fb-62a891",
+  "started_at": "2026-12-07T19:52:19+09:00"
 }
