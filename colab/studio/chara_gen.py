@@ -357,6 +357,10 @@ class Scorer:
 # ---------------------------------------------------------------- 生成
 
 
+CODE_VERSION = "fp16-tensorwise-3"
+LOAD_INFO: dict = {}
+
+
 def load_pipes(device: str):
     import torch
     from diffusers import AutoencoderKL, EulerAncestralDiscreteScheduler, StableDiffusionXLImg2ImgPipeline, StableDiffusionXLPipeline
@@ -403,6 +407,14 @@ def load_pipes(device: str):
                         sub._buffers[name] = buf.to(device=device, dtype=dt if buf.is_floating_point() else buf.dtype)
         gc.collect()
 
+    LOAD_INFO.clear()
+    LOAD_INFO["code"] = CODE_VERSION
+    LOAD_INFO["device"] = str(device)
+    try:
+        LOAD_INFO["dtype_before"] = {n: str(next(getattr(pipe, n).parameters()).dtype) for n in ("text_encoder", "text_encoder_2", "unet", "vae")
+                                     if getattr(pipe, n, None) is not None}
+    except Exception as e:  # noqa: BLE001
+        LOAD_INFO["dtype_before"] = repr(e)
     if device == "cuda":
         for name in ("text_encoder", "text_encoder_2", "unet"):
             _half_move(getattr(pipe, name, None), torch.float16)
@@ -418,6 +430,8 @@ def load_pipes(device: str):
     if device == "cuda":
         dts = {n: str(next(getattr(pipe, n).parameters()).dtype).replace("torch.", "")
                for n in ("text_encoder", "text_encoder_2", "unet", "vae") if getattr(pipe, n, None) is not None}
+        LOAD_INFO["dtype_after"] = dts
+        LOAD_INFO["allocated_after_gb"] = round(torch.cuda.memory_allocated() / 1024**3, 2)
         log(f"  部品の精度 {dts} / GPU 使用量 {torch.cuda.memory_allocated() / 1024**3:.1f}GB"
             f"（全体 {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f}GB）")
     pipe.set_progress_bar_config(disable=True)
@@ -463,6 +477,7 @@ def gpu_report(studio=None) -> dict:
             devs = sorted({str(p.device) for p in ps})
             comps[n] = {"gb": round(gb, 2), "dtype": ",".join(dts), "device": ",".join(devs)}
         out["components"] = comps
+        out["load_info"] = dict(LOAD_INFO)
         try:
             import diffusers
             import transformers

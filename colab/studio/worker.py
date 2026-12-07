@@ -582,6 +582,7 @@ def execute(models: Models, repo: Repo, job: dict, work_root: Path) -> dict:
 
 
 STUDIO_FILES = ["audio_post.py", "chara_gen.py", "bgm_gen.py", "worker.py"]
+SCRIPT_SHA = ""
 
 
 def sync_scripts(repo_slug: str) -> bool:
@@ -611,6 +612,8 @@ def sync_scripts(repo_slug: str) -> bool:
                 changed.append(f)
         except Exception as e:  # noqa: BLE001
             log(f"[warn] {f} を取り込めません: {mask(repr(e))}")
+    global SCRIPT_SHA
+    SCRIPT_SHA = sha[:7]
     log(f"📌 スクリプト: main@{sha[:7]}" + (f"（更新: {', '.join(changed)}）" if changed else "（最新）"))
     return "worker.py" in changed
 
@@ -744,7 +747,7 @@ def main() -> int:
         log(f"GPU 診断: {json.dumps(diag, ensure_ascii=False)}")
     except Exception as e:  # noqa: BLE001
         log(f"[warn] GPU 診断に失敗: {e!r}")
-    q.heartbeat("idle", extra={"started_at": now(), "gpu": gpu, "processed": processed, "poll_sec": args.poll, "gpu_diag": diag})
+    q.heartbeat("idle", extra={"started_at": now(), "gpu": gpu, "processed": processed, "poll_sec": args.poll, "gpu_diag": diag, "script_sha": SCRIPT_SHA})
     last_hb = time.time()
     poll = max(30, min(60, args.poll))
     restart_seen = _restart_marker(q)
