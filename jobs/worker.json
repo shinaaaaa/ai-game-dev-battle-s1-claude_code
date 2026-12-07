@@ -1,15 +1,70 @@
 {
   "worker_id": "466ee2fd52fb-f27955",
-  "state": "starting",
+  "state": "idle",
   "job": null,
-  "heartbeat_at": "2026-12-07T21:08:57+09:00",
-  "started_at": "2026-12-07T21:08:56+09:00",
-  "gpu": "",
+  "heartbeat_at": "2026-12-07T21:09:55+09:00",
+  "started_at": "2026-12-07T21:09:54+09:00",
+  "gpu": "Tesla T4",
   "processed": 0,
   "poll_sec": 45,
   "job_minutes": 20,
   "last_job": "20261207-210030-outfit-2phd",
   "last_status": "failed",
-  "gpu_diag": {},
-  "script_sha": "289a2f4"
+  "gpu_diag": {
+    "allocated_gb": 7.26,
+    "reserved_gb": 7.26,
+    "max_allocated_gb": 7.26,
+    "total_gb": 14.56,
+    "components": {
+      "text_encoder": {
+        "gb": 0.23,
+        "dtype": "float16",
+        "device": "cuda:0"
+      },
+      "text_encoder_2": {
+        "gb": 1.29,
+        "dtype": "float16",
+        "device": "cuda:0"
+      },
+      "unet": {
+        "gb": 4.78,
+        "dtype": "float16",
+        "device": "cuda:0"
+      },
+      "vae": {
+        "gb": 0.16,
+        "dtype": "float16",
+        "device": "cuda:0"
+      },
+      "clip_scorer": {
+        "gb": 0.8,
+        "dtype": "float16",
+        "device": "cuda:0"
+      }
+    },
+    "load_info": {
+      "code": "fp16-after-from-pipe-4",
+      "device": "cuda",
+      "dtype_before": {
+        "text_encoder": "torch.float16",
+        "text_encoder_2": "torch.float16",
+        "unet": "torch.float16",
+        "vae": "torch.float16"
+      },
+      "shared": true,
+      "dtype_after": {
+        "text_encoder": "float16",
+        "text_encoder_2": "float16",
+        "unet": "float16",
+        "vae": "float16"
+      },
+      "allocated_after_gb": 6.46
+    },
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "diffusers": "0.43.0",
+      "transformers": "5.24.0"
+    }
+  },
+  "script_sha": "bf44bfa"
 }
