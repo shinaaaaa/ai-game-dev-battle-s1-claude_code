@@ -2,10 +2,10 @@
   "worker_id": "c98fba69989e-8105e1",
   "state": "running",
   "job": "20261206-220918-chara-maz9",
-  "heartbeat_at": "2026-12-07T18:53:09+09:00",
+  "heartbeat_at": "2026-12-07T19:03:11+09:00",
   "started_at": "2026-12-07T18:43:00+09:00",
   "gpu": "NVIDIA L4",
   "processed": 0,
   "poll_sec": 45,
-  "job_minutes": 10
+  "job_minutes": 20
 }
