@@ -1,13 +1,13 @@
 {
   "worker_id": "466ee2fd52fb-62a891",
-  "state": "running",
-  "job": "20261206-220929-outfit-jfdw",
-  "heartbeat_at": "2026-12-07T19:52:22+09:00",
+  "state": "idle",
+  "job": null,
+  "heartbeat_at": "2026-12-07T19:53:08+09:00",
   "started_at": "2026-12-07T19:50:16+09:00",
   "gpu": "Tesla T4",
-  "processed": 3,
+  "processed": 4,
   "poll_sec": 45,
   "job_minutes": 20,
-  "last_job": "20261206-220926-outfit-kz7l",
+  "last_job": "20261206-220929-outfit-jfdw",
   "last_status": "failed"
 }
