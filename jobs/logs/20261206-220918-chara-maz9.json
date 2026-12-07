@@ -1,0 +1,680 @@
+{
+  "id": "20261206-220918-chara-maz9",
+  "status": "ok",
+  "result": {
+    "status": "ok",
+    "branch": "assets/colab-jobs",
+    "commit": "06527855e3281741c1579c27aa34c57a14d639cf",
+    "files": [
+      "public/assets/chara/milty_normal.webp",
+      "public/assets/chara/milty_smile.webp",
+      "public/assets/chara/milty_joy.webp",
+      "public/assets/chara/milty_surprise.webp",
+      "public/assets/chara/milty_wink.webp",
+      "public/assets/chara/milty_sleepy.webp",
+      "public/assets/chara/milty_sad.webp",
+      "public/assets/chara/milty_shy.webp",
+      "public/assets/chara/milty_fever.webp",
+      "public/assets/chara/milty_generation.json",
+      "colab_out/preview_20261206-220918-chara-maz9.jpg",
+      "colab_out/jobs/20261206-220918-chara-maz9.json"
+    ],
+    "minutes": 25.2,
+    "preview": "colab_out/preview_20261206-220918-chara-maz9.jpg",
+    "summary": "chara: milty_normal, milty_smile, milty_joy, milty_surprise, milty_wink, milty_sleepy, milty_sad, milty_shy, milty_fever"
+  },
+  "detail": {
+    "files": [
+      "public/assets/chara/milty_normal.webp",
+      "public/assets/chara/milty_smile.webp",
+      "public/assets/chara/milty_joy.webp",
+      "public/assets/chara/milty_surprise.webp",
+      "public/assets/chara/milty_wink.webp",
+      "public/assets/chara/milty_sleepy.webp",
+      "public/assets/chara/milty_sad.webp",
+      "public/assets/chara/milty_shy.webp",
+      "public/assets/chara/milty_fever.webp",
+      "public/assets/chara/milty_generation.json"
+    ],
+    "expr": {
+      "smile": {
+        "method": "inpaint_face",
+        "strength": 0.62,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, smile, open mouth, happy, :d, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612240,
+            "pen": 0.19206948607117913,
+            "fg": {
+              "area": 0.496,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -2.0722885131835938,
+            "identity": 99.16737365722656,
+            "score": 24.377421328137803
+          },
+          {
+            "seed": 202612241,
+            "pen": 0.18113178677317876,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.8919353485107422,
+            "identity": 98.9632568359375,
+            "score": 27.278006892731213
+          },
+          {
+            "seed": 202612242,
+            "pen": 0.23124514357575454,
+            "fg": {
+              "area": 0.478,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.5631694793701172,
+            "identity": 98.85887145996094,
+            "score": 25.518492595987233
+          },
+          {
+            "seed": 202612243,
+            "pen": 0.18859933802485407,
+            "fg": {
+              "area": 0.496,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.09820556640625,
+            "identity": 99.34918212890625,
+            "score": 26.870641384631394
+          }
+        ]
+      },
+      "joy": {
+        "method": "inpaint_face",
+        "strength": 0.72,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, laughing, open mouth, closed eyes, ^_^, very happy, blush, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612340,
+            "pen": 0.17644767176522413,
+            "fg": {
+              "area": 0.499,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.2745704650878906,
+            "identity": 98.9253158569336,
+            "score": 28.814720922595125
+          },
+          {
+            "seed": 202612341,
+            "pen": 0.18132271926855403,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 0.517791748046875,
+            "identity": 98.68321990966797,
+            "score": 30.71812262374902
+          },
+          {
+            "seed": 202612342,
+            "pen": 0.17937777097974172,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -0.41140174865722656,
+            "identity": 98.56805419921875,
+            "score": 28.362534117142815
+          },
+          {
+            "seed": 202612343,
+            "pen": 0.2007063560129596,
+            "fg": {
+              "area": 0.494,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 0.14287567138671875,
+            "identity": 99.18399047851562,
+            "score": 29.911679966008524
+          }
+        ]
+      },
+      "surprise": {
+        "method": "inpaint_face",
+        "strength": 0.75,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, surprised, shocked, wide-eyed, small pupils, open mouth, :o, raised eyebrows, sweatdrop, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612440,
+            "pen": 0.18376470349212526,
+            "fg": {
+              "area": 0.497,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.6557464599609375,
+            "identity": 98.7103500366211,
+            "score": 43.56870645739655
+          },
+          {
+            "seed": 202612441,
+            "pen": 0.18230042414602798,
+            "fg": {
+              "area": 0.497,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.729856491088867,
+            "identity": 97.78016662597656,
+            "score": 38.476390791369106
+          },
+          {
+            "seed": 202612442,
+            "pen": 0.1810296451615956,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.792423248291016,
+            "identity": 98.38591766357422,
+            "score": 43.815803774638205
+          },
+          {
+            "seed": 202612443,
+            "pen": 0.17830653243026684,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.775524139404297,
+            "identity": 98.85436248779297,
+            "score": 43.91681256241836
+          }
+        ]
+      },
+      "wink": {
+        "method": "inpaint_face",
+        "strength": 0.72,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, one eye closed, wink, ;), smile, open mouth, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612540,
+            "pen": 0.223699396603515,
+            "fg": {
+              "area": 0.479,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.5877838134765625,
+            "identity": 97.85989379882812,
+            "score": 38.10372827673633
+          },
+          {
+            "seed": 202612541,
+            "pen": 0.1753974249456003,
+            "fg": {
+              "area": 0.499,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": -1.0291061401367188,
+            "identity": 98.57467651367188,
+            "score": 26.824240178814165
+          },
+          {
+            "seed": 202612542,
+            "pen": 0.18229219894637994,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.9165515899658203,
+            "identity": 97.91304779052734,
+            "score": 38.98300111312637
+          },
+          {
+            "seed": 202612543,
+            "pen": 0.1811515887903592,
+            "fg": {
+              "area": 0.497,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.092477798461914,
+            "identity": 98.58958435058594,
+            "score": 37.126918212540204
+          }
+        ]
+      },
+      "sleepy": {
+        "method": "inpaint_face",
+        "strength": 0.75,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, sleepy, half-closed eyes, drowsy, yawning, open mouth, tears in eye corners, droopy eyebrows, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612640,
+            "pen": 0.19084296988152727,
+            "fg": {
+              "area": 0.496,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.476053237915039,
+            "identity": 97.7634048461914,
+            "score": 37.82831157876349
+          },
+          {
+            "seed": 202612641,
+            "pen": 0.22742756674061781,
+            "fg": {
+              "area": 0.49,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.649993896484375,
+            "identity": 96.8373794555664,
+            "score": 42.94877101114024
+          },
+          {
+            "seed": 202612642,
+            "pen": 0.22712458210847886,
+            "fg": {
+              "area": 0.49,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.681171417236328,
+            "identity": 97.61595153808594,
+            "score": 38.260589422408124
+          },
+          {
+            "seed": 202612643,
+            "pen": 0.18900544027706245,
+            "fg": {
+              "area": 0.496,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 4.713886260986328,
+            "identity": 97.62044525146484,
+            "score": 40.881843787628206
+          }
+        ]
+      },
+      "sad": {
+        "method": "inpaint_face",
+        "strength": 0.78,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, sad, crying, tears, teary eyes, frown, downturned eyebrows, worried, trembling mouth, looking down, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612740,
+            "pen": 0.21825362026320017,
+            "fg": {
+              "area": 0.491,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 6.16802978515625,
+            "identity": 97.43113708496094,
+            "score": 44.4311619681157
+          },
+          {
+            "seed": 202612741,
+            "pen": 0.18195160407512456,
+            "fg": {
+              "area": 0.494,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 4.516475677490234,
+            "identity": 97.74664306640625,
+            "score": 40.43323050957234
+          },
+          {
+            "seed": 202612742,
+            "pen": 0.21839253901195788,
+            "fg": {
+              "area": 0.482,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.093626022338867,
+            "identity": 98.78947448730469,
+            "score": 42.15251486302661
+          },
+          {
+            "seed": 202612743,
+            "pen": 0.22765613491350423,
+            "fg": {
+              "area": 0.479,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.798490524291992,
+            "identity": 97.69961547851562,
+            "score": 43.57845481937116
+          }
+        ]
+      },
+      "shy": {
+        "method": "inpaint_face",
+        "strength": 0.7,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, embarrassed, shy, heavy blush, full-face blush, looking away, wavy mouth, nervous, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612840,
+            "pen": 0.19744569845664972,
+            "fg": {
+              "area": 0.495,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 9.205423355102539,
+            "identity": 95.65022277832031,
+            "score": 51.51117952279579
+          },
+          {
+            "seed": 202612841,
+            "pen": 0.18955721858523455,
+            "fg": {
+              "area": 0.496,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 8.491817474365234,
+            "identity": 95.75689697265625,
+            "score": 49.76705555912473
+          },
+          {
+            "seed": 202612842,
+            "pen": 0.22691763683169053,
+            "fg": {
+              "area": 0.49,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 9.815357208251953,
+            "identity": 95.36444854736328,
+            "score": 52.92080994800717
+          },
+          {
+            "seed": 202612843,
+            "pen": 0.18194979472893058,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 8.35394287109375,
+            "identity": 94.78680419921875,
+            "score": 49.13894864277107
+          }
+        ]
+      },
+      "fever": {
+        "method": "inpaint_face",
+        "strength": 0.8,
+        "face_box": [
+          289,
+          182,
+          592,
+          485
+        ],
+        "face_detect": "animeface",
+        "prompt": "1girl, solo, original, safe, excited, wide grin, open mouth, star-shaped pupils, +_+, glowing eyes, sparkling eyes, sparkles, rainbow gradient hair tips, baby pink dress, puffy short sleeves, star embroidery, scalloped hem, white apron with mint green frills, macaron-shaped pocket, big waist bow, lavender round collar, crescent moon brooch, white thighhighs, petite girl, young, long wavy twintails, mint green hair, gradient hair, lavender hair tips, see-through bangs, yellow star hair clips, headband with a single small white unicorn horn in the center, tiny pink bow on headband, big droopy eyes, pink eyes, light blue gradient eyes, sparkling eyes, light blush, single white ribbon tied on left wrist only, bare right wrist, cowboy shot, standing, facing viewer, looking at viewer, front view, centered, simple background, white background, pastel colors, soft lighting, masterpiece, high score, great score, absurdres",
+        "report": [
+          {
+            "seed": 202612940,
+            "pen": 0.17761955301879517,
+            "fg": {
+              "area": 0.499,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 3.869535446166992,
+            "identity": 98.6019058227539,
+            "score": 39.07679080922485
+          },
+          {
+            "seed": 202612941,
+            "pen": 0.1796238176932985,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.984874725341797,
+            "identity": 98.30455017089844,
+            "score": 44.27392804693072
+          },
+          {
+            "seed": 202612942,
+            "pen": 0.22376095705155197,
+            "fg": {
+              "area": 0.478,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 5.429403305053711,
+            "identity": 98.9026107788086,
+            "score": 43.020530539225305
+          },
+          {
+            "seed": 202612943,
+            "pen": 0.17945650951962766,
+            "fg": {
+              "area": 0.498,
+              "edge_side": 0.0,
+              "edge_top": 0.0,
+              "components": 1
+            },
+            "expr_gain": 4.135700225830078,
+            "identity": 98.43160247802734,
+            "score": 39.68927479846377
+          }
+        ]
+      }
+    },
+    "base": {
+      "seed": 20261214,
+      "candidates": [
+        {
+          "seed": 20261207,
+          "pen": 2.215500976626325,
+          "fg": {
+            "area": 0.52,
+            "edge_side": 0.085,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "clip": 43.07761764526367,
+          "score": 40.86211666863735
+        },
+        {
+          "seed": 20261208,
+          "pen": 7.235270256827903,
+          "fg": {
+            "area": 0.659,
+            "edge_side": 0.132,
+            "edge_top": 0.018,
+            "components": 1
+          },
+          "clip": 44.97271728515625,
+          "score": 37.73744702832835
+        },
+        {
+          "seed": 20261209,
+          "pen": 21.120499959137067,
+          "fg": {
+            "area": 0.722,
+            "edge_side": 0.242,
+            "edge_top": 0.233,
+            "components": 1
+          },
+          "clip": 44.29908752441406,
+          "score": 23.178587565276995
+        },
+        {
+          "seed": 20261210,
+          "pen": 5.460555591639647,
+          "fg": {
+            "area": 0.669,
+            "edge_side": 0.063,
+            "edge_top": 0.006,
+            "components": 1
+          },
+          "clip": 43.63510513305664,
+          "score": 38.174549541416994
+        },
+        {
+          "seed": 20261211,
+          "pen": 0.08137204497321138,
+          "fg": {
+            "area": 0.537,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "clip": 42.87792205810547,
+          "score": 42.796550013132254
+        },
+        {
+          "seed": 20261212,
+          "pen": 15.469274251733578,
+          "fg": {
+            "area": 0.739,
+            "edge_side": 0.365,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "clip": 40.87628936767578,
+          "score": 25.4070151159422
+        },
+        {
+          "seed": 20261213,
+          "pen": 6.168387592649699,
+          "fg": {
+            "area": 0.567,
+            "edge_side": 0.146,
+            "edge_top": 0.061,
+            "components": 1
+          },
+          "clip": 43.248985290527344,
+          "score": 37.08059769787764
+        },
+        {
+          "seed": 20261214,
+          "pen": 0.22686685591811973,
+          "fg": {
+            "area": 0.479,
+            "edge_side": 0.0,
+            "edge_top": 0.0,
+            "components": 1
+          },
+          "clip": 44.104923248291016,
+          "score": 43.8780563923729
+        }
+      ]
+    },
+    "preview": "colab_out/preview_20261206-220918-chara-maz9.jpg"
+  },
+  "log_tail": [
+    "\n======================================================================",
+    "▶ ジョブ 20261206-220918-chara-maz9  type=chara  試行 2/3  角1本・左手首だけ白リボン・表情差分を強めて基準から作り直し",
+    "  params: {\"expressions\": [\"normal\", \"smile\", \"joy\", \"surprise\", \"wink\", \"sleepy\", \"sad\", \"shy\", \"fever\"], \"new_base\": true, \"n_base\": 8, \"n_cand\": 4}",
+    "結果ブランチ: assets/colab-jobs（起点 claude/stoic-brahmagupta-o6ivvn）",
+    "基準立ち絵を 8 枚から選び直します（seed 20261207〜）",
+    "✅ ジョブ 20261206-220918-chara-maz9 完了: chara: milty_normal, milty_smile, milty_joy, milty_surprise, milty_wink, milty_sleepy, milty_sad, milty_shy, milty_fever（25.2 分）→ assets/colab-jobs 06527855"
+  ]
+}
