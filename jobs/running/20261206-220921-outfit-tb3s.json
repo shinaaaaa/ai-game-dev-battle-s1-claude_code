@@ -10,5 +10,9 @@
   "params": {
     "outfit": "pajama",
     "n_cand": 4
-  }
+  },
+  "status": "running",
+  "attempts": 1,
+  "claimed_by": "c98fba69989e-8105e1",
+  "started_at": "2026-12-07T19:08:29+09:00"
 }
