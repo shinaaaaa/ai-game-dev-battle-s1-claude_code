@@ -1,8 +1,8 @@
 {
   "worker_id": "c98fba69989e-8105e1",
-  "state": "idle",
-  "job": null,
-  "heartbeat_at": "2026-12-07T19:08:25+09:00",
+  "state": "running",
+  "job": "20261206-220921-outfit-tb3s",
+  "heartbeat_at": "2026-12-07T19:08:31+09:00",
   "started_at": "2026-12-07T18:43:00+09:00",
   "gpu": "NVIDIA L4",
   "processed": 1,
