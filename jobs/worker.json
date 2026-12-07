@@ -1,9 +1,9 @@
 {
-  "worker_id": "466ee2fd52fb-a9ea7a",
+  "worker_id": "466ee2fd52fb-66d791",
   "state": "starting",
   "job": null,
-  "heartbeat_at": "2026-12-07T20:06:18+09:00",
-  "started_at": "2026-12-07T20:06:17+09:00",
+  "heartbeat_at": "2026-12-07T20:07:52+09:00",
+  "started_at": "2026-12-07T20:07:51+09:00",
   "gpu": "Tesla T4",
   "processed": 0,
   "poll_sec": 45,
