@@ -357,7 +357,7 @@ class Scorer:
 # ---------------------------------------------------------------- 生成
 
 
-CODE_VERSION = "fp16-tensorwise-3"
+CODE_VERSION = "fp16-after-from-pipe-4"
 LOAD_INFO: dict = {}
 
 
@@ -407,6 +407,17 @@ def load_pipes(device: str):
                         sub._buffers[name] = buf.to(device=device, dtype=dt if buf.is_floating_point() else buf.dtype)
         gc.collect()
 
+    # from_pipe は共有部品の精度を書き換えることがある（diffusers 0.43 で fp32 に戻った）。先に作ってから最後に fp16 化する
+    pipe.set_progress_bar_config(disable=True)
+    i2i = StableDiffusionXLImg2ImgPipeline.from_pipe(pipe, torch_dtype=torch.float16)
+    i2i.set_progress_bar_config(disable=True)
+    inp = None
+    if StableDiffusionXLInpaintPipeline is not None:
+        try:
+            inp = StableDiffusionXLInpaintPipeline.from_pipe(pipe, torch_dtype=torch.float16)
+            inp.set_progress_bar_config(disable=True)
+        except Exception as e:  # noqa: BLE001
+            log(f"[warn] inpaint パイプラインを作れませんでした（表情は img2img 方式になります）: {e!r}")
     LOAD_INFO.clear()
     LOAD_INFO["code"] = CODE_VERSION
     LOAD_INFO["device"] = str(device)
@@ -419,6 +430,18 @@ def load_pipes(device: str):
         for name in ("text_encoder", "text_encoder_2", "unet"):
             _half_move(getattr(pipe, name, None), torch.float16)
         _half_move(pipe.vae, torch.float16 if "vae" in kw else torch.float32)
+        # img2img / inpaint が別の部品を持っていたら、それも fp16 化（通常は共有）
+        shared = {}
+        for pl_name, pl in (("i2i", i2i), ("inp", inp)):
+            if pl is None:
+                continue
+            for name in ("text_encoder", "text_encoder_2", "unet", "vae"):
+                m = getattr(pl, name, None)
+                same = m is getattr(pipe, name, None)
+                shared[f"{pl_name}.{name}"] = same
+                if m is not None and not same:
+                    _half_move(m, torch.float16 if (name != "vae" or "vae" in kw) else torch.float32)
+        LOAD_INFO["shared"] = all(shared.values()) if shared else None
         torch.cuda.empty_cache()
     else:
         pipe = pipe.to(device)
@@ -434,16 +457,6 @@ def load_pipes(device: str):
         LOAD_INFO["allocated_after_gb"] = round(torch.cuda.memory_allocated() / 1024**3, 2)
         log(f"  部品の精度 {dts} / GPU 使用量 {torch.cuda.memory_allocated() / 1024**3:.1f}GB"
             f"（全体 {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f}GB）")
-    pipe.set_progress_bar_config(disable=True)
-    i2i = StableDiffusionXLImg2ImgPipeline.from_pipe(pipe)
-    i2i.set_progress_bar_config(disable=True)
-    inp = None
-    if StableDiffusionXLInpaintPipeline is not None:
-        try:
-            inp = StableDiffusionXLInpaintPipeline.from_pipe(pipe)
-            inp.set_progress_bar_config(disable=True)
-        except Exception as e:  # noqa: BLE001
-            log(f"[warn] inpaint パイプラインを作れませんでした（表情は img2img 方式になります）: {e!r}")
     return pipe, i2i, inp
 
 
