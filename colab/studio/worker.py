@@ -35,6 +35,7 @@ import shlex
 import shutil
 import socket
 import subprocess
+import threading
 import sys
 import time
 import traceback
@@ -89,6 +90,7 @@ def git(args: list[str], cwd: Path, check: bool = True, quiet: bool = True) -> s
 class Queue:
     def __init__(self, path: Path, url: str, worker_id: str):
         self.path, self.url, self.worker_id = path, url, worker_id
+        self.lock = threading.RLock()  # ジョブ中の heartbeat スレッドと本体が同じ作業ツリーを触らないように
 
     def setup(self):
         if (self.path / ".git").exists():
@@ -139,6 +141,10 @@ class Queue:
     def transact(self, message: str, mutate, tries: int = 6):
         """sync → mutate(queue) → commit → push。push が競合したら最初からやり直す。
         mutate が False を返したら何もしない（例: 他で取られた）。戻り値は mutate の戻り値。"""
+        with self.lock:
+            return self._transact(message, mutate, tries)
+
+    def _transact(self, message: str, mutate, tries: int):
         for i in range(tries):
             self.sync()
             res = mutate(self)
@@ -699,7 +705,8 @@ def main() -> int:
 
     while True:
         try:
-            q.sync()
+            with q.lock:
+                q.sync()
             paused = (q.path / "jobs" / "PAUSE").exists()
             names = [] if paused else order(q)
         except Exception as e:  # noqa: BLE001
@@ -738,6 +745,14 @@ def main() -> int:
         log("  params: " + json.dumps(job.get("params") or {}, ensure_ascii=False)[:800])
         q.heartbeat("running", job["id"], {"processed": processed})
         t0 = time.time()
+        # ジョブ中も 10 分ごとに heartbeat（長いジョブと切断を見分けるため）
+        hb_stop = threading.Event()
+
+        def _hb_loop(jid=job["id"], stop=hb_stop):
+            while not stop.wait(600):
+                q.heartbeat("running", jid, {"processed": processed, "job_minutes": round((time.time() - t0) / 60)})
+
+        threading.Thread(target=_hb_loop, daemon=True).start()
         try:
             if job.get("type") not in TYPES:
                 raise ValueError(f"未知のジョブ種別: {job.get('type')}（{TYPES}）")
@@ -752,6 +767,7 @@ def main() -> int:
             result = {"status": "failed", "error": msg, "minutes": round((time.time() - t0) / 60, 1),
                       "traceback": mask(traceback.format_exc())[-3000:]}
             log(f"❌ ジョブ {job['id']} 失敗: {msg}")
+        hb_stop.set()
         processed += 1
         try:
             finish(q, name, job, result)

@@ -299,7 +299,7 @@ function status(url, a) {
       const w = JSON.parse(readFileSync(wp, 'utf8'));
       const age = Math.round((Date.now() - Date.parse(w.heartbeat_at)) / 60000);
       console.log(`worker: ${w.worker_id} ${w.state}${w.job ? ` (${w.job})` : ''}  heartbeat ${age} 分前  GPU ${w.gpu || '?'}  処理 ${w.processed ?? 0} 件`);
-      if (w.state !== 'running' && age > (w.state === 'starting' ? 40 : 20)) console.log('  ⚠️ heartbeat が 20 分以上前です。Colab が切断されている可能性があります（Run all で再開できます）');
+      if (age > (w.state === 'starting' ? 40 : 20)) console.log('  ⚠️ heartbeat が 20 分以上前です。Colab が切断されている可能性があります（Run all で再開できます）');
     } else console.log('worker: まだ一度も起動していません');
     if (existsSync(join(dir, 'jobs', 'PAUSE'))) console.log('⏸  PAUSE 中（node tools/colab_job.mjs resume で再開）');
     for (const state of ['pending', 'running']) {
