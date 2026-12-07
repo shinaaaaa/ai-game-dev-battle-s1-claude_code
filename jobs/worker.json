@@ -1,8 +1,8 @@
 {
   "worker_id": "466ee2fd52fb-5e219f",
-  "state": "idle",
+  "state": "restarting",
   "job": null,
-  "heartbeat_at": "2026-12-07T20:56:17+09:00",
+  "heartbeat_at": "2026-12-07T21:00:55+09:00",
   "started_at": "2026-12-07T20:56:16+09:00",
   "gpu": "Tesla T4",
   "processed": 0,
