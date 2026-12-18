@@ -23,6 +23,7 @@ npm run dev
 ```
 
 ## ドキュメント
+- [docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md) — 資産の所在と再利用ガイド（別プロジェクトへの引き継ぎ用）
 - [企画・開発計画書](docs/PLAN.md)
 - キャラクター・世界観設定資料（docs/CHARACTER_WORLD.md）
 - マネタイズ設計書（docs/MONETIZATION.md）
